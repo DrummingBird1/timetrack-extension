@@ -1,6 +1,6 @@
 // Documentation that exists in six languages drifts silently unless something checks it.
 // These tests fail the build when the READMEs, the marketing site or the release metadata
-// fall out of step — the discipline CLAUDE.md asks for, enforced.
+// fall out of step — the discipline AGENTS.md asks for, enforced.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -88,7 +88,7 @@ pnpm test:e2e                                # real-browser tests
 pwsh build.ps1                               # builds the upload zip from extension/
 ```
 
-Para la arquitectura, el modelo de datos y un mapa completo de archivos, consulte **[CLAUDE.md](CLAUDE.md)**; para contribuir (o añadir un idioma), consulte **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Para la arquitectura, el modelo de datos y un mapa completo de archivos, consulte **[AGENTS.md](AGENTS.md)**; para contribuir (o añadir un idioma), consulte **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## 📁 Estructura
 

@@ -112,7 +112,7 @@ pnpm test:e2e                                # בדיקות בדפדפן אמי�
 pwsh build.ps1                               # יוצר zip להעלאה מתוך extension/
 ```
 
-לפרטי ארכיטקטורה, מודל הנתונים ומפת הקבצים ראו **[CLAUDE.md](CLAUDE.md)**; להשתתפות (או הוספת שפה) ראו **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+לפרטי ארכיטקטורה, מודל הנתונים ומפת הקבצים ראו **[AGENTS.md](AGENTS.md)**; להשתתפות (או הוספת שפה) ראו **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## 📁 מבנה
 

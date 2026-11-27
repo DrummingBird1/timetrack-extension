@@ -9,7 +9,7 @@
 // rather than just a re-labeled template. Add a new icon to THEMES below for
 // releases that don't fit the existing ones; run this for every future release
 // and commit the output to store-assets/promo/releases/v<version>.svg (see the
-// "Release banners" note in CLAUDE.md).
+// "Release banners" note in AGENTS.md).
 
 import { markSvg } from './tools/brand.mjs';
 import fs from 'node:fs';

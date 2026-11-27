@@ -55,7 +55,7 @@ Firefox runs MV3 but differs from Chrome in ways that affect this extension:
 6. **`minimum_chrome_version`** is ignored (harmless).
 7. The service worker's *ephemeral* assumptions (state kept in `storage.session`, the
    1-minute `alarms` tick) fit event pages too, but the cold-start timing differs and
-   must be re-tested — in particular the segment-cap invariant in `CLAUDE.md`.
+   must be re-tested — in particular the segment-cap invariant in `AGENTS.md`.
 
 Estimate: a day or two for the manifest variant, the two fallbacks and a Firefox pass
 over the E2E suite (Puppeteer supports Firefox via WebDriver BiDi, but extension
