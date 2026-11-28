@@ -41,6 +41,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 - The dashboard tells the tracker to reload its settings after a restore.
 
 ### Added
+- **Sync between your devices** (optional, off by default). Time, tags and categories from your computers are
+  shown together, and limits, budgets and goals count the total. Sync goes through your own WebDAV folder, a
+  folder that a service such as Dropbox or Drive keeps in step, or Google Sync (recent days only; the cloud
+  backup then keeps about half as much). It follows backup encryption. Before connecting you see what each
+  device brings and can leave one out; you can stop or remove a device, or disconnect, which deletes this
+  computer's files from the channel. The popup and dashboard say when totals include other devices. Importing
+  or restoring on a synced computer warns before anything would be counted twice.
 - A daily time limit for a tag, with the same 80% warning, notification and snooze as the other limits.
 - Tags can be edited and renamed; a rename keeps the tag's budget and limit, and an empty number field
   keeps its value (0 removes it).
@@ -52,8 +59,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
   only for that one server, and the access is removed when you change or clear the address.
 
 ### Changed
-- Groundwork for combining your devices (no visible change yet): data schema 5 keeps other devices' days
-  apart from this device's own and adds them only when shown; backups carry them in a separate section.
+- Data schema 5 keeps other devices' days apart from this device's own and adds them only when shown;
+  file, folder and server backups carry them in a separate section. Days you tracked are not changed.
+- The privacy policy describes sync between devices.
 - Every restore is checked against the backup's checksum first (it now also covers sessions, focus history
   and settings). A damaged backup is restored only if you confirm.
 - The cloud and server restore preview starts on "Merge" without settings; choosing "Replace" shows how many

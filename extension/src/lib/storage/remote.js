@@ -15,8 +15,10 @@ import { dayKey } from '../utils.js';
 export const MAX_PEERS = 10;
 
 /**
- * @typedef {{ name: string, state: 'active' | 'archived' | 'ignored', lastData?: number, restored?: boolean }} Peer
- *   restored: archived only because it came from a backup, so hearing from it makes it active again
+ * @typedef {{ name: string, state: 'active' | 'archived' | 'ignored', lastData?: number, restored?: boolean, seq?: number }} Peer
+ *   restored: not archived by the user (it came from a backup, or that device stopped publishing),
+ *     so hearing from it makes it active again
+ *   seq: the newest list of days applied from it
  * @typedef {{ peers: Record<string, Peer>, remoteIndex: Record<string, string[]>, aliases: Record<string, string> }} MergeState
  * @typedef {object} RemoteUpdate
  * @property {string} [name]
@@ -77,6 +79,7 @@ export async function applyRemoteUnlocked(id, { name, days, listed = undefined, 
     ...(peer || { state: newState, ...(newState === 'archived' ? { restored: true } : {}) }),
     name: cleanDeviceName(name) || peer?.name || `Device ${id.slice(0, 4)}`,
     lastData: Date.now(),
+    ...(Math.max(seq, peer?.seq || 0) ? { seq: Math.max(seq, peer?.seq || 0) } : {}),
   });
 
   const { retentionDays } = await getSettings();
@@ -130,13 +133,28 @@ export function removePeer(id) {
   });
 }
 
-/** 'archived' keeps the history and stops updates; 'active' receives them again. */
-export function setPeerState(id, next) {
+/** Never read this device in: also for one that has nothing cached here yet (chosen before the first sync). */
+export function ignorePeer(id, name = '') {
+  return withDataLock(async () => {
+    if (!isDeviceId(id) || id === (await ensureDeviceIdUnlocked()).deviceId) return;
+    const state = await getMergeState();
+    const known = Object.hasOwn(state.peers, id) ? state.peers[id] : null;
+    await dropDays(state, id);
+    state.peers[id] = { name: known?.name || cleanDeviceName(name) || `Device ${id.slice(0, 4)}`, state: 'ignored' };
+    await saveState(state);
+  });
+}
+
+/**
+ * 'archived' keeps the history and stops updates; 'active' receives them again. With `resumable`, the
+ * archive was not the user's choice, and hearing from the device again undoes it.
+ */
+export function setPeerState(id, next, { resumable = false } = {}) {
   return withDataLock(async () => {
     const state = await getMergeState();
     if (!Object.hasOwn(state.peers, id)) return;
     const { restored, ...peer } = state.peers[id];
-    state.peers[id] = { ...peer, state: next };
+    state.peers[id] = { ...peer, state: next, ...(resumable ? { restored: true } : {}) };
     await saveState(state);
   });
 }

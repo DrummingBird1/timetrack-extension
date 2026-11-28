@@ -114,7 +114,7 @@ above and no required one (enforced by `dist/tests/package.test.js`).
 - **Authentication / personal / financial / health / location / etc.:** None.
 - **Certifications (must all be true and checked):**
   - ☑ I do **not** sell or transfer user data to third parties (outside the user's
-    own opt-in backup target).
+    own opt-in backup or device-sync target).
   - ☑ I do **not** use or transfer data for purposes unrelated to the single purpose.
   - ☑ I do **not** use or transfer data to determine creditworthiness or for lending.
 - **Data handling:** stored locally; transmitted only to a user-configured backup
@@ -126,6 +126,11 @@ above and no required one (enforced by `dist/tests/package.test.js`).
   The extension stores a random install ID (included in backups) and the date each
   achievement was reached; neither identifies the user. The first eight characters of that
   ID are part of the names of WebDAV and local-folder backup files.
+  **Device sync** (optional, off by default): when the user connects their own devices, each writes
+  its per-day domain times and visit counts, tags, site categories, device name and random install ID
+  to a place the user chose (their WebDAV server, a folder on their computer, or their Chrome sync
+  storage) and reads what their other devices wrote there. It is encrypted when backup encryption is
+  on; file names, sizes and times are visible either way. The developer receives nothing.
   Link the privacy policy URL.
 
 ---

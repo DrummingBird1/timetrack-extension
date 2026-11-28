@@ -1,5 +1,5 @@
 // Backup restore flow plus file export / import (JSON, CSV).
-import { getSettings, getIndex, getDays, exportAll, importAll, importSettingsOnly, summarizeSnapshot, countDaysLostByReplace, getPreReplaceInfo, undoLastReplace, DEFAULT_SETTINGS } from '../lib/storage.js';
+import { getSettings, getIndex, getDays, exportAll, importAll, importSettingsOnly, summarizeSnapshot, countDaysLostByReplace, getPreReplaceInfo, undoLastReplace, getMergeState, getLocalIndex, getMeta, getDeviceId, addAncestor, DEFAULT_SETTINGS } from '../lib/storage.js';
 import { verifySnapshot, filterSnapshotRange, checksumState } from '../lib/integrity.js';
 import { restoreFromSync, peekSync, listDavVersions, peekDavVersion } from '../lib/backup.js';
 import { isEncrypted, decryptJSON } from '../lib/crypto.js';
@@ -68,6 +68,29 @@ async function afterDataChange() {
   await send('settingsChanged');          // the worker re-applies the idle interval and the backup targets
 }
 
+// ---- a backup and the devices that are synced ----
+/** A backup of a device that is already synced would copy its time into this device's own. Ask first. */
+async function confirmPeerBackup(writer) {
+  const peers = (await getMergeState()).peers;
+  const peer = Object.hasOwn(peers, writer) ? peers[writer] : null;
+  return peer?.state !== 'active' || confirm(t('devices.importPeer', { n: peer.name }));
+}
+
+/** No history of its own yet (demo days don't count). */
+async function isNewInstall() {
+  const demo = new Set((await getMeta()).demoDays || []);
+  return (await getLocalIndex()).every((key) => demo.has(key));
+}
+
+/**
+ * After a synced install's backup was restored into a new one: if it was the same computer, its id
+ * is remembered as a former id of this one, so its old files are never added on top.
+ */
+async function offerFormerId({ device, synced }, wasNew) {
+  if (!wasNew || !synced || !device || device === await getDeviceId() || (await getMeta()).ancestors?.includes(device)) return;
+  if (confirm(t('devices.wasThis'))) await addAncestor(device);
+}
+
 /**
  * The preview before a cloud or server restore. "Merge" is the default and leaves the settings alone.
  * @param {(choice: { mode: string, includeSettings: boolean, allowDamaged: boolean }) => Promise<void>} onConfirm
@@ -96,6 +119,7 @@ function showRestorePreview(preview, onConfirm) {
       </select>
     </div>
     <label class="check-row"><input type="checkbox" id="restoreSettingsToo"> ${t('restore.settingsToo')}</label>
+    ${settings.merge.enabled ? `<p class="set-desc">${t('devices.settingsPaired')}</p>` : ''}
     <p class="restore-warning hidden" id="restoreLost" role="status"></p>
     ${preview.checksum === 'mismatch' ? `<p class="restore-warning" role="alert">${t('restore.damaged')}</p>` : ''}
     <div class="btn-group" style="justify-content:flex-end;margin-top:16px">
@@ -121,7 +145,10 @@ function showRestorePreview(preview, onConfirm) {
     }
     closeRestoreModal();
     try {
+      if (!(await confirmPeerBackup(preview.device))) return;
+      const wasNew = await isNewInstall();
       await onConfirm(choice);
+      await offerFormerId(preview, wasNew);
     } catch (e) {
       toast(errorText(e), 'error');
     }
@@ -241,9 +268,13 @@ export async function handleImport(e) {
       snapshot = filterSnapshotRange(snapshot, { from, to });
       mode = 'merge';                                  // a partial restore must never delete the days outside the range
     }
+    const writer = summarizeSnapshot(snapshot);
+    if (!(await confirmPeerBackup(writer.device))) return;
     if (mode === 'replace' && !(await confirmReplace(Object.keys(snapshot.days || {})))) return;
     const includeSettings = scope === 'all' && $('#importSettingsToo').checked;
+    const wasNew = scope === 'all' && await isNewInstall();
     const r = await importAll(snapshot, { mode, includeSettings, allowDamaged });
+    await offerFormerId(writer, wasNew);
     await afterDataChange();
     const modeLabel = mode === 'merge' ? t('import.merge') : t('import.replace');
     const msg = mode === 'merge' && r.domainsChanged != null
@@ -288,6 +319,8 @@ export async function handleCsvImport(e) {
     const { days, skipped } = parseUsageCsv(await file.text());
     const count = Object.keys(days).length;
     const mode = $('#importMode').value;
+    // A CSV exported on a synced computer holds the others' time too, with nothing to tell it apart.
+    if (Object.values((await getMergeState()).peers).some((peer) => peer.state !== 'ignored') && !confirm(t('devices.csvPaired'))) return;
     if (mode === 'replace' && !(await confirmReplace(Object.keys(days)))) return;
     const r = await importAll({ app: 'TimeTrack', version: 4, days }, { mode, includeSettings: false });
     await afterDataChange();

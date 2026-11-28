@@ -14,6 +14,7 @@ import { renderBudgetEditor, wireBudgets } from './budgets.js';
 import { renderTagEditor, wireTags } from './tags.js';
 import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
 import { renderDav, wireDav } from './davVersions.js';
+import { renderDevices, wireDevices } from './devices.js';
 import { startRestoreFlow, exportData, exportCsv, handleImport, handleVerify, handleCsvImport, undoReplace } from './dataio.js';
 
 // ---------------- SETTINGS ----------------
@@ -62,6 +63,8 @@ export function fillSettingsForm() {
   renderTagEditor();
   renderLocalFolder();
   renderDav();
+  renderDevices();
+  $('#importSettingsPaired').classList.toggle('hidden', !settings.merge.enabled);
   renderBlacklist();
   filterSettings();
 }
@@ -121,6 +124,18 @@ export async function renderStorageInfo() {
 async function persist(patch) {
   setSettings(await saveSettings(patch));
   await send('settingsChanged');
+}
+
+/**
+ * Before deleting everything on a synced computer: offer to delete what it published as well.
+ * False when the user then decides not to delete after all.
+ */
+async function withdrawBeforeClearing() {
+  if (!confirm(t('devices.clearFiles'))) return true;
+  const result = await send('syncDisconnect', { keepOthers: false });
+  if (result?.disconnected) return true;
+  const msg = Object.values(result?.channels || {}).filter((c) => !c.ok).map((c) => c.message || c.error).join(' · ');
+  return confirm(t('devices.clearFilesFailed', { msg }));
 }
 
 export function wireSettings() {
@@ -245,9 +260,12 @@ export function wireSettings() {
 
   $('#clearData').addEventListener('click', async () => {
     if (!confirm(t('confirm.clear'))) return;
+    if (settings.merge.enabled && !(await withdrawBeforeClearing())) return;
     await clearAllData();
+    setSettings(await getSettings());          // device sync went off with the data
     setAllCache(null);
     await actions.refresh();
+    fillSettingsForm();
     renderStorageInfo();
     toast(t('toast.cleared'), 'success');
   });
@@ -256,6 +274,7 @@ export function wireSettings() {
   wireTags();
   wireLocalFolder();
   wireDav();
+  wireDevices();
   $('#setFocusStrict').addEventListener('change', (e) => persist({ focus: { strict: e.target.checked } }));
   $('#scheduleAdd').addEventListener('click', addScheduleEntry);
   $('#catAdd').addEventListener('click', addCategoryMapping);

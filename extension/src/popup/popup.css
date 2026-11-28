@@ -190,3 +190,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Totals that include other devices say so */
+.devices-note { margin: 6px 14px 8px; font-size: 11px; line-height: 1.45; color: var(--text-dim); }

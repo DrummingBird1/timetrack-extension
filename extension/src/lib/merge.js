@@ -21,7 +21,8 @@ function sameHourly(a, b) {
   const hours = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...hours].every((h) => tenths(a[h]) === tenths(b[h]));
 }
-const sameRecord = (a, b) => distinctive(a.t) && tenths(a.t) === tenths(b.t) && (a.v || 0) === (b.v || 0) && sameHourly(a.dh, b.dh);
+/** Whether two devices' records of one site on one day are the same history. */
+export const sameRecord = (a, b) => distinctive(a.t) && tenths(a.t) === tenths(b.t) && (a.v || 0) === (b.v || 0) && sameHourly(a.dh, b.dh);
 
 /** A fixed order for the devices' records, so the result can't depend on which device is "local". */
 function inFixedOrder(records) {

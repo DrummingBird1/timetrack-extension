@@ -10,7 +10,7 @@ import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
 import { prunableDays, removeDaysUnlocked } from './maintenance.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
-import { sanitizeSnapshot } from '../snapshot.js';
+import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
 
 /**
  * A backup's settings laid over this device's: only what the backup holds changes, so restoring an
@@ -248,6 +248,9 @@ export function summarizeSnapshot(snapshot) {
     lastDay: keys[keys.length - 1] || null,
     totalSeconds,
     siteCount: sites.size,
+    // Which install wrote it, and whether that one was syncing with others (then its files may still be out there).
+    device: isDeviceId(snapshot?.device) ? snapshot.device : '',
+    synced: !!(snapshot?.settings?.merge?.enabled || snapshot?.remote),
   };
 }
 

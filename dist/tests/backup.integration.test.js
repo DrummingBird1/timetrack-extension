@@ -161,8 +161,12 @@ test('summarizeSnapshot reports day range, total time, and site count', () => {
     '2025-05-03': { domains: { 'a.com': { t: 200, v: 1 } }, hours: new Array(24).fill(0) },
   } };
   const s = storage.summarizeSnapshot(snap);
-  assert.deepEqual(s, { dayCount: 2, firstDay: '2025-05-01', lastDay: '2025-05-03', totalSeconds: 350, siteCount: 2 });
-  assert.deepEqual(storage.summarizeSnapshot({ days: {} }), { dayCount: 0, firstDay: null, lastDay: null, totalSeconds: 0, siteCount: 0 });
+  assert.deepEqual(s, { dayCount: 2, firstDay: '2025-05-01', lastDay: '2025-05-03', totalSeconds: 350, siteCount: 2, device: '', synced: false });
+  assert.deepEqual(storage.summarizeSnapshot({ days: {} }), { dayCount: 0, firstDay: null, lastDay: null, totalSeconds: 0, siteCount: 0, device: '', synced: false });
+  const writer = (extra) => { const x = storage.summarizeSnapshot({ ...snap, ...extra }); return [x.device, x.synced]; };
+  assert.deepEqual(writer({ device: 'abc-123-device', settings: { merge: { enabled: true } } }), ['abc-123-device', true]);
+  assert.deepEqual(writer({ device: 'abc-123-device', remote: {} }), ['abc-123-device', true]);
+  assert.deepEqual(writer({ device: '../evil', settings: { merge: { enabled: false } } }), ['', false]);
 });
 
 // ---------- map settings (deepMerge can add/overwrite keys but never delete them) ----------

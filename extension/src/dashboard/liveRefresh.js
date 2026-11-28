@@ -3,10 +3,12 @@
 import { getSettings, K } from '../lib/storage.js';
 import { canonicalJSON } from '../lib/integrity.js';
 import { settings, setSettings, setAllCache, currentTab, actions, debounce } from './core.js';
+import { renderDevices, renderDevicesNote } from './devices.js';
 
 const DELAY_MS = 600;
 let dataChanged = false;
 let settingsMayHaveChanged = false;
+let syncChanged = false;
 
 /** Re-rendering would wipe what someone is typing or choosing. */
 function typing() {
@@ -42,6 +44,11 @@ async function apply() {
     else actions.renderStorageInfo();
   }
   if (rerender) await actions.refresh();
+  if (syncChanged) {
+    syncChanged = false;
+    await renderDevicesNote();
+    if (currentTab === 'settings') await renderDevices();
+  }
 }
 
 const later = debounce(apply, DELAY_MS);
@@ -51,8 +58,10 @@ export function wireLiveRefresh() {
     if (area !== 'local') return;
     const keys = Object.keys(changes);
     if (keys.includes(K.SETTINGS)) settingsMayHaveChanged = true;
-    if (keys.some((k) => k === K.INDEX || k.startsWith('ttt_day_'))) dataChanged = true;
-    if (settingsMayHaveChanged || dataChanged) later();
+    // Other devices' days are part of the totals too; their sync record says how fresh they are.
+    if (keys.some((k) => k === K.INDEX || k === K.MERGE || k.startsWith('ttt_day_'))) dataChanged = true;
+    if (keys.includes(K.MERGE) || keys.includes(K.MERGE_OUT)) syncChanged = true;
+    if (settingsMayHaveChanged || dataChanged || syncChanged) later();
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (settingsMayHaveChanged || dataChanged)) later(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (settingsMayHaveChanged || dataChanged || syncChanged)) later(); });
 }

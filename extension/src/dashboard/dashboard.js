@@ -15,6 +15,7 @@ import { wireDemo, updateDemoBanner } from './demo.js';
 import { wireProductNote, updateProductNote } from './productNote.js';
 import { wirePalette } from './palette.js';
 import { wireLiveRefresh } from './liveRefresh.js';
+import { renderDevicesNote } from './devices.js';
 import { wireWelcome, showWelcome } from './welcome.js';
 import { fillSettingsForm, filterSettings, renderStorageInfo, wireSettings } from './settings.js';
 
@@ -76,6 +77,7 @@ async function refresh() {
   renderCurrentTab();
   updateDemoBanner();
   updateProductNote();
+  renderDevicesNote();
 }
 
 async function updateTrackState() {
@@ -183,6 +185,7 @@ async function init() {
   updateTrackState();
   updateDemoBanner();
   updateProductNote();
+  renderDevicesNote();
   setInterval(updateTrackState, 30000);
 
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {

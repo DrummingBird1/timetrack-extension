@@ -6,7 +6,9 @@
 // shares an id), read what changed on the other devices, then publish our changed months and, last,
 // the manifest. A failure on one channel or one device never stops the others.
 
-import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, setPeerState, startSharing, K } from '../storage.js';
+import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, saveSettings, setPeerState, startSharing, K } from '../storage.js';
+import { sameRecord } from '../merge.js';
+import { materialize, sanitizeDoc } from '../shared.js';
 import { createCipher } from '../crypto.js';
 import { setLang } from '../i18n.js';
 import { errorText } from '../errors.js';
@@ -104,6 +106,26 @@ async function readManifests(ctx, names, errors) {
   return manifests;
 }
 
+/** One of a device's files, used only when it is exactly what its manifest lists. */
+async function fetchListed(ctx, device, manifest, part) {
+  const name = fileName(device, part);
+  const text = await ctx.channel.read(name);
+  if ((await sha256Hex(text)) !== manifest.files[name]?.sha) throw fail('HASH_MISMATCH', `${name} is not what the manifest lists`);
+  return ctx.read(name, device, part, text);
+}
+
+/** The wanted days of a device, as day records. */
+async function fetchDays(ctx, device, manifest, wanted) {
+  const days = {};
+  for (const month of new Set([...wanted].map((key) => key.slice(0, 7)))) {
+    const file = await fetchListed(ctx, device, manifest, month);
+    for (const [key, wire] of Object.entries(file.days)) if (wanted.has(key)) days[key] = fromWire(wire, wire?.seq);
+  }
+  return days;
+}
+
+const retentionCutoffKey = ({ retentionDays }) => (retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '');
+
 async function pullPeer(ctx, id, device, manifest) {
   const state = channelState(ctx.out, id);
   const seen = (state.seen ||= {});
@@ -116,34 +138,22 @@ async function pullPeer(ctx, id, device, manifest) {
   if (!ctx.force && seen[device]?.seq >= manifest.seq) return false;
 
   if (manifest.removed) {                               // it stopped publishing: its history here stays
-    if (known) await setPeerState(device, 'archived');
+    // A goodbye older than what was already applied (left on another channel) says nothing any more.
+    if (known && !(known.seq > manifest.seq)) await setPeerState(device, 'archived', { resumable: true });
     seen[device] = { seq: manifest.seq };
     return false;
   }
 
   const cached = await remoteSeqs(device);
-  const { retentionDays } = ctx.settings;
-  const cutoff = retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '';
+  const cutoff = retentionCutoffKey(ctx.settings);
   const wanted = new Set(Object.entries(manifest.days).filter(([key, seq]) => key >= cutoff && seq > (cached[key] || 0)).map(([key]) => key));
 
-  // A file is used only when it is exactly what the manifest lists.
-  const fetchListed = async (part) => {
-    const name = fileName(device, part);
-    const text = await ctx.channel.read(name);
-    if ((await sha256Hex(text)) !== manifest.files[name]?.sha) throw fail('HASH_MISMATCH', `${name} is not what the manifest lists`);
-    return ctx.read(name, device, part, text);
-  };
-
-  const days = {};
-  for (const month of new Set([...wanted].map((key) => key.slice(0, 7)))) {
-    const file = await fetchListed(month);
-    for (const [key, wire] of Object.entries(file.days)) if (wanted.has(key)) days[key] = fromWire(wire, wire?.seq);
-  }
+  const days = await fetchDays(ctx, device, manifest, wanted);
   const sharedName = fileName(device, 'shared');
   const sharedSha = manifest.files[sharedName]?.sha || '';
   let sharedChanged = false;
   if (sharedSha && sharedSha !== seen[device]?.shared) {
-    sharedChanged = (await applyShared((await fetchListed('shared')).doc)).changed;
+    sharedChanged = (await applyShared((await fetchListed(ctx, device, manifest, 'shared')).doc)).changed;
   }
   const result = await applyRemote(device, {
     name: manifest.device.name, days, listed: manifest.days, coverageFrom: manifest.coverageFrom, seq: manifest.seq,
@@ -221,12 +231,10 @@ async function planFiles(ctx, { days, take, previous, names, header, doc }) {
     pending.push([name, text]);
   }
 
-  const { retentionDays } = ctx.settings;
-  const retentionCutoff = retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '';
   const manifest = {
     ...header('manifest'),
     // Older days than this are not deleted by whoever reads: they are only outside what is published.
-    coverageFrom: take < keys.length ? chosen[0] || '' : retentionCutoff,
+    coverageFrom: take < keys.length ? chosen[0] || '' : retentionCutoffKey(ctx.settings),
     ancestors: (await getMeta()).ancestors || [],
     files: Object.fromEntries(Object.entries(listed).map(([name, f]) => [name, { sha: f.sha }])),
     days: Object.fromEntries(chosen.map((key) => [key, days[key].seq])),
@@ -375,42 +383,197 @@ export async function maybeSync() {
   return syncNow();
 }
 
+// ---- before connecting ----
+/** What the preview says about one device: how much it holds, and how much of it is already here. */
+async function describePeer(ctx, device, manifest) {
+  const cutoff = retentionCutoffKey(ctx.settings);
+  const keys = Object.keys(manifest.days).filter((key) => key >= cutoff).sort();
+  const theirs = await fetchDays(ctx, device, manifest, new Set(keys));
+  const mine = await getLocalDays(keys);
+  let seconds = 0;
+  let sharedRecords = 0;
+  for (const [key, day] of Object.entries(theirs)) {
+    for (const [domain, record] of Object.entries(day.domains)) {
+      seconds += record.t || 0;
+      const local = mine[key]?.domains;
+      if (local && Object.hasOwn(local, domain) && sameRecord(local[domain], record)) sharedRecords++;
+    }
+  }
+  let view = null;
+  if (manifest.files[fileName(device, 'shared')]) {
+    const doc = sanitizeDoc((await fetchListed(ctx, device, manifest, 'shared')).doc);
+    if (doc) view = materialize(doc);
+  }
+  return { days: keys.length, from: keys[0] || '', to: keys[keys.length - 1] || '', seconds: Math.round(seconds), sharedRecords, view };
+}
+
 /**
- * Stop publishing: on every channel, say so in the manifest (others keep the history they have and
- * stop expecting more), then delete this device's other files. Other devices' files are never touched.
+ * What connecting through these channels would bring in, without changing or writing anything: the
+ * other devices found there, history that is already here, and where tags and categories differ.
+ * @param {{ dav?: boolean, folder?: boolean, sync?: boolean }} channels
  */
-export function unpublish() {
+export function previewSync(channels) {
   return exclusive(async () => {
-    const settings = await getSettings();
+    const saved = await getSettings();
+    const settings = { ...saved, merge: { ...saved.merge, enabled: true, channels: { ...channels } } };
     await setLang(settings.language || 'he');
     const out = await readOut();
-    const results = {};
+    const self = await getDeviceId();
+    const former = new Set((await getMeta()).ancestors || []);
+    const states = {};
+    const found = new Map();                 // device -> its newest readable manifest, or why there is none
+    const superseded = new Set();
     for (const id of enabledChannels(settings)) {
       try {
         const channel = await CHANNELS[id].open(settings);
         const ctx = await context(settings, out, channel, true);
         const names = await channel.list();
-        const seq = (out.lastSeq = Math.max(Date.now(), out.lastSeq + 1));
+        states[id] = { ok: true };
+        for (const parsed of names.map(parseName)) {
+          if (parsed?.part !== 'manifest' || parsed.device === self || former.has(parsed.device)) continue;
+          const { device } = parsed;
+          if (found.size >= MAX_MANIFESTS && !found.has(device)) continue;
+          try {
+            const manifest = await ctx.read(fileName(device, 'manifest'), device, 'manifest');
+            for (const old of manifest.ancestors) superseded.add(old);
+            if (!(found.get(device)?.manifest?.seq >= manifest.seq)) found.set(device, { ctx, manifest });
+          } catch (e) {
+            if (!found.has(device)) found.set(device, { error: e.code || 'BAD_FILE' });
+          }
+        }
+      } catch (e) {
+        states[id] = { ok: false, error: e.code || 'FAILED', message: errorText(e) };
+      }
+    }
+
+    const known = (await getMergeState()).peers;
+    const peers = [];
+    const conflicts = new Map();
+    const tagsCombined = new Set();
+    const tagsAdded = new Set();
+    for (const [device, { ctx, manifest, error = '' }] of found) {
+      if (superseded.has(device) || manifest?.removed) continue;
+      const row = {
+        id: device, name: manifest?.device.name || `Device ${device.slice(0, 4)}`,
+        state: Object.hasOwn(known, device) ? known[device].state : 'new',
+        days: 0, from: '', to: '', seconds: 0, sharedRecords: 0, error,
+      };
+      if (manifest) {
+        try {
+          const { view, ...numbers } = await describePeer(ctx, device, manifest);
+          Object.assign(row, numbers);
+          for (const [domain, theirs] of Object.entries(view?.categoryMap || {})) {
+            const mine = Object.hasOwn(settings.categoryMap, domain) ? settings.categoryMap[domain] : '';
+            if (mine && mine !== theirs) conflicts.set(domain, { domain, mine, theirs });
+          }
+          for (const [name, domains] of Object.entries(view?.tags || {})) {
+            if (!Object.hasOwn(settings.tags, name)) tagsAdded.add(name);
+            else if ([...settings.tags[name]].sort().join() !== [...domains].sort().join()) tagsCombined.add(name);
+          }
+        } catch (e) {
+          row.error = e.code || 'FAILED';
+        }
+      }
+      peers.push(row);
+    }
+    peers.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    return {
+      channels: states, peers,
+      categoryConflicts: [...conflicts.values()].sort((a, b) => a.domain.localeCompare(b.domain)),
+      tagsCombined: [...tagsCombined].sort(), tagsAdded: [...tagsAdded].sort(),
+    };
+  });
+}
+
+// ---- leaving ----
+/**
+ * Delete this device's files from these channels; other devices' files are never touched. With
+ * `goodbye` a manifest stays behind that says it stopped publishing, so the others keep the history
+ * they have and stop expecting more.
+ */
+async function withdraw(settings, ids, { goodbye }) {
+  const out = await readOut();
+  const results = {};
+  for (const id of ids) {
+    try {
+      const channel = await CHANNELS[id].open(settings);
+      const ctx = await context(settings, out, channel, true);
+      const names = await channel.list();
+      const manifestName = fileName(ctx.self, 'manifest');
+      let seq = channelState(out, id).manifestSeq || 0;
+      if (goodbye) {
+        seq = out.lastSeq = Math.max(Date.now(), out.lastSeq + 1);
         const writer = crypto.randomUUID();
         out.writers = [...out.writers, writer].slice(-KEPT_WRITERS);
         await saveOut(out);
         const device = { id: ctx.self, name: settings.merge.deviceName || `Device ${ctx.self.slice(0, 4)}` };
-        await channel.write(fileName(ctx.self, 'manifest'), await encodeFile({
+        await channel.write(manifestName, await encodeFile({
           kind: 'tt-merge', fmt: FORMAT, part: 'manifest', device, seq, writer, removed: true,
           coverageFrom: '', ancestors: (await getMeta()).ancestors || [], files: {}, days: {},
         }, ctx.cipher));
-        for (const name of names) {
-          const parsed = parseName(name);
-          if (parsed?.device === ctx.self && parsed.part !== 'manifest') await channel.remove(name);
-        }
-        out.channels[id] = { manifestSeq: seq };
-        results[id] = { ok: true };
-      } catch (e) {
-        results[id] = { ok: false, error: e.code || 'FAILED', message: errorText(e) };
+      } else if (names.includes(manifestName)) {
+        await channel.remove(manifestName);       // first, so nobody reads a list of files that are going
       }
-      await saveOut(out);
+      for (const name of names) {
+        const parsed = parseName(name);
+        if (parsed?.device === ctx.self && parsed.part !== 'manifest') await channel.remove(name);
+      }
+      out.channels[id] = { manifestSeq: seq };
+      results[id] = { ok: true };
+    } catch (e) {
+      results[id] = { ok: false, error: e.code || 'FAILED', message: errorText(e) };
     }
-    return results;
+    await saveOut(out);
+  }
+  return results;
+}
+
+const allOk = (results) => Object.values(results).every((r) => r.ok);
+
+/** Take this device's files off every channel, leaving a goodbye. */
+export function unpublish() {
+  return exclusive(async () => {
+    const settings = await getSettings();
+    await setLang(settings.language || 'he');
+    return withdraw(settings, enabledChannels(settings), { goodbye: true });
+  });
+}
+
+/**
+ * Switch device sync off: withdraw from every channel and, unless the others' history is to be kept,
+ * delete what was cached of it. All in one turn, so a scheduled sync can't publish again in between.
+ * @param {{ keepOthers?: boolean, force?: boolean }} [options]  force: switch off although a channel
+ *   could not be reached (this device's files stay there)
+ * @returns {Promise<{ ok: boolean, disconnected: boolean, channels: Record<string, any> }>}
+ */
+export function disconnect({ keepOthers = true, force = false } = {}) {
+  return exclusive(async () => {
+    const settings = await getSettings();
+    await setLang(settings.language || 'he');
+    const channels = await withdraw(settings, enabledChannels(settings), { goodbye: true });
+    const ok = allOk(channels);
+    if (!ok && !force) return { ok, disconnected: false, channels };
+    for (const [id, peer] of Object.entries((await getMergeState()).peers)) {
+      if (peer.state === 'ignored') continue;                  // stays ignored if sync is switched on again
+      if (!keepOthers) await forgetPeer(id);
+      else if (peer.state === 'active') await setPeerState(id, 'archived', { resumable: true });
+    }
+    await saveSettings({ merge: { enabled: false } });
+    return { ok, disconnected: true, channels };
+  });
+}
+
+/** Stop using one channel. While others remain, this device is still publishing, so it says no goodbye. */
+export function leaveChannel(id, { force = false } = {}) {
+  return exclusive(async () => {
+    const settings = await getSettings();
+    await setLang(settings.language || 'he');
+    const last = !enabledChannels(settings).some((other) => other !== id);
+    const channels = settings.merge.enabled ? await withdraw(settings, [id], { goodbye: last }) : {};
+    const ok = allOk(channels);
+    if (!ok && !force) return { ok, left: false, channels };
+    await saveSettings({ merge: { channels: { [id]: false } } });
+    return { ok, left: true, channels };
   });
 }
 

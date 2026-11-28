@@ -303,7 +303,22 @@ checksum is left for later; with encryption on, readable files are refused; a ma
 `writer` nonce we never wrote means a copied profile (`fork`: new id, old one in `ancestors`, which also
 tells every device to drop that id); a history that shrank to under half is not published without
 `confirmShrink`; `ttt_merge_out` keeps writers and published counts through "delete all"; a device deletes
-files left under its own former ids. There is no UI yet, so merge can't be switched on by a user.
+files left under its own former ids.
+
+**Connecting and leaving.** `previewSync(channels)` reads what is on the channels and **writes nothing**
+(per device: days, time, records already here, tag and category differences). `disconnect` and
+`leaveChannel` run inside the sync lock, so a tick can't publish again in between. A goodbye
+(`removed: true` manifest) is written only when this device stops publishing altogether: leaving one of
+several channels just deletes the files there, or the others would stop its updates. A peer archived
+because it said goodbye (or came from a backup) is `restored`, so hearing from it makes it active again;
+one the user stopped or removed (`ignored`) stays that way.
+
+**The Devices screen** (`dashboard/devices.js`) is the only place sync is switched on: preview first, and for
+each device found include, leave out (`ignorePeer`) or "this was this computer" (`addAncestor`, which deletes
+that id's files). Around it: importing an active peer's backup, importing a CSV while paired and "this was
+this computer?" after restoring a synced install's backup into an empty one are asked about (`dataio.js`),
+and "Delete all" offers to withdraw this device's files first. `lib/mergeNote.js` is the "includes your
+other devices" line in the popup and dashboard: wherever combined totals are new, show it.
 
 **The Google Sync channel** (`sync/googleSync.js`, quota rules in `lib/syncQuota.js`) shares ~100 KB with
 the cloud backup: 48 KB are reserved for device sync (12 KB per device for up to four; more devices shrink
@@ -311,8 +326,9 @@ every share) and the backup takes the rest, so with it on the backup keeps about
 engine publishes only the newest days that fit (never under 8, else `SYNC_NO_ROOM`), without per-site
 hours, at most every 10 minutes; `coverageFrom` keeps peers from deleting what merely left the window.
 Test sizes with `tests/helpers/sync-area-mock.js` (UTF-8 bytes, items, write rate), never string length.
-**Before the UI turns this channel on** it must say the cloud backup will get shorter and run one forced
-backup, or the old large backup can leave no room (the shrink guard refuses an automatic shorter one).
+**Switching this channel on** must say that the cloud backup gets shorter and run one forced backup first
+(`makeRoomInGoogleSync`), or the old large backup can leave no room (the shrink guard refuses an automatic
+shorter one).
 
 **Shared tags and categories** (`lib/shared.js`, pure; `storage/sharing.js`). `ttt_shared` exists only after
 `startSharing()` (or the first `applyShared`). It holds a last-writer-wins register per site category, per tag
@@ -366,7 +382,8 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
-| `src/lib/sync/{format,channels,googleSync,engine}.js` | Device sync: the file format, the WebDAV, folder and Google Sync channels, and the engine (`syncNow`, `maybeSync`, `unpublish`, `syncStatus`). |
+| `src/lib/sync/{format,channels,googleSync,engine}.js` | Device sync: the file format, the WebDAV, folder and Google Sync channels, and the engine (`syncNow`, `maybeSync`, `previewSync`, `disconnect`, `leaveChannel`, `unpublish`, `syncStatus`). |
+| `src/lib/mergeNote.js` | **Pure**: which line to show when totals include other devices, from `syncStatus()`. |
 | `src/lib/shared.js` | **Pure** rules for tags and categories shared between devices (registers, tombstones, renames). Stored by `storage/sharing.js`. |
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
@@ -375,6 +392,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |
 | `src/dashboard/core.js` | Shared state (`settings`, `currentRange`, `cache`… exported as ES live bindings with setters), `$`/`$$`, `send`, `actions` registry (avoids import cycles), modal helpers. |
 | `src/dashboard/{overview,compare,budgets,sites,siteDetail,insights,settings,settingsEditors,dataio,demo}.js` | One module per area of the Overview / Sites / Insights / Settings tabs. |
+| `src/dashboard/devices.js` | The Settings panel for sync between devices (connect with a preview, channels, peers, disconnect) and the note above the totals. |
 | `src/blocked/*` | Focus-mode block page (with "allow 10 minutes"; none in strict mode). |
 | `dist/tests/*.test.js` | `node:test` unit + integration tests (`pnpm test`); `helpers/` holds the chrome.* mocks. |
 | `dist/e2e/*.e2e.mjs` | Puppeteer end-to-end tests against the real extension; `harness.mjs` launches Chrome for Testing with it loaded. |
@@ -699,7 +717,7 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 Four layers, all from `dist/` (pnpm — see "Run"):
 
-- **Unit** — `pnpm test` (`node --test`, ~300 cases, seconds). The pure modules are
+- **Unit** — `pnpm test` (`node --test`, ~470 cases, seconds). The pure modules are
   imported directly: `utils`, `stats`, `analytics` (budgets, weekly trend, goal streak,
   comparison), `sessions`, `csvimport`, `demo`, `psl`, `categories`, `messages`, and cross-language
   key/placeholder parity across the six locale files (`i18n.test.js`).
@@ -717,12 +735,13 @@ Four layers, all from `dist/` (pnpm — see "Run"):
   required host permissions, CSP-safe pages, every import resolves), `contrast.test.js` (WCAG AA
   from the CSS tokens), `docs.test.js` (READMEs, site translations and privacy cards
   in parity; manifest/CHANGELOG/banner agree on the version), `release-notes.test.js`.
-- **End-to-end** — `pnpm test:e2e` (`--test-concurrency=1`, ~85 cases, a couple of
+- **End-to-end** — `pnpm test:e2e` (`--test-concurrency=1`, ~125 cases, a few
   minutes): Puppeteer drives the *real* extension in Chrome for Testing. `smoke`
   (loads, manifest localized in every browser language, popup, every tab), `dashboard` (every tab and feature: charts, sites,
   bulk actions, settings, backup→restore, export/import, budgets, compare, demo
   data…), `focus` (popup session, block/allow redirects, tracking, strict/snooze),
-  `scale` (3 years of synthetic history stays within time budgets), `sync` (cloud backup against real Chrome's storage.sync quotas), `a11y` (axe-core
+  `scale` (3 years of synthetic history stays within time budgets), `merge` and `devicesync` (two browsers: the
+  Devices screen over a local WebDAV server; a folder and Google Sync quotas), `sync` (cloud backup against real Chrome's storage.sync quotas), `a11y` (axe-core
   on every screen in both themes and RTL, plus keyboard behaviour), `safety` (hostile strings, the switches, the theme setting, comparison colours, the narrow layout, retention and undo flows, and a real worker restart against the backup alarm). When you fix a bug
   here, add the regression test and run it against the old code to see it fail first
   (the unique-gradient-id test was checked that way). `pnpm typecheck` is the fifth check.

@@ -4,6 +4,7 @@ import {
 } from '../lib/utils.js';
 import { aggregateDomains, topSites, dailyTotals, limitProgress, limitsFor } from '../lib/stats.js';
 import { barChart } from '../lib/charts.js';
+import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
 import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
@@ -94,6 +95,12 @@ async function render() {
   }
 
   await renderLimits();
+  // Not awaited: the numbers above don't wait for it.
+  msg('syncStatus').then((status) => {
+    const text = mergeNoteText(mergeNote(status), t, locale());
+    $('devicesNote').textContent = text;
+    $('devicesNote').classList.toggle('hidden', !text);
+  });
   startLiveCounter();
 }
 

@@ -9,7 +9,7 @@
 import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
-import { maybeSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
+import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
 import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
@@ -439,6 +439,17 @@ async function handleMessage(raw) {
       return syncDevices(() => syncNow({ force: true, confirmShrink: msg.confirmShrink }));
     case 'syncStatus':
       return syncStatus();
+    case 'syncPreview':
+      return previewSync(msg.channels);
+    case 'syncDisconnect': {
+      const result = await disconnect({ keepOthers: msg.keepOthers, force: msg.force });
+      await refresh();                                          // limits may count less now
+      return result;
+    }
+    case 'syncLeave': {
+      if (!msg.channel) return { ok: false, left: false, channels: {} };
+      return leaveChannel(msg.channel, { force: msg.force });
+    }
     default:
       return { ok: false, unknown: true };
   }

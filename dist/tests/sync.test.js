@@ -419,3 +419,146 @@ test('a folder the browser no longer lets the worker use is reported, not silent
   assert.equal(status.channels.folder.error, 'NO_FOLDER');
   assert.ok(status.channels.folder.message);
 });
+
+// ------------------------------------------------------------ before connecting
+const stored = (d) => d.on(async () => JSON.stringify(await chrome.storage.local.get(null)));
+
+test('the preview says what each device would bring, and changes nothing', async () => {
+  const a = await device('Desk');
+  await a.track('a.com', 723.4, dayAgo(3));
+  await a.track('b.com', 50.5);
+  await a.on(() => storage.saveTag({ name: 'Work', domains: ['a.com'] }));
+  await a.on(() => storage.setSettingsMapEntry('categoryMap', 'a.com', 'news'));
+  await ok(a);
+
+  const b = await device('Laptop');
+  await b.on(() => storage.saveSettings({ merge: { enabled: false, channels: { dav: false } } }));
+  await b.track('a.com', 723.4, dayAgo(3));                // the same history, as after a restore
+  await b.on(() => storage.saveTag({ name: 'Work', domains: ['c.com'] }));
+  await b.on(() => storage.saveTag({ name: 'Home', domains: ['d.com'] }));
+  await b.on(() => storage.setSettingsMapEntry('categoryMap', 'a.com', 'social'));
+  await b.id();
+  const before = await stored(b);
+  log.length = 0;
+
+  const preview = await b.on(() => engine.previewSync({ dav: true }));
+
+  assert.deepEqual(preview.channels, { dav: { ok: true } });
+  assert.deepEqual(preview.peers, [{
+    id: await a.id(), name: 'Desk', state: 'new', days: 2, from: dayAgo(3), to: TODAY, seconds: 774, sharedRecords: 1, error: '',
+  }]);
+  assert.deepEqual(preview.categoryConflicts, [{ domain: 'a.com', mine: 'social', theirs: 'news' }]);
+  assert.deepEqual(preview.tagsCombined, ['Work']);
+  assert.deepEqual(preview.tagsAdded, []);
+  assert.equal(await stored(b), before, 'nothing was stored');
+  assert.deepEqual(log.filter((l) => /^(PUT|DELETE)/.test(l)), [], 'nothing was written to the channel');
+});
+
+test('the preview reports a channel or a device it cannot read', async () => {
+  const [a, b] = [await device('Desk', secured), await device('Plain')];
+  await a.track('a.com', 10.5);
+  await ok(a);
+  const unreadable = await b.on(() => engine.previewSync({ dav: true }));
+  assert.equal(unreadable.peers[0].error, 'NEEDS_PASSPHRASE');
+  failOn = () => true;
+  const down = await b.on(() => engine.previewSync({ dav: true }));
+  assert.equal(down.channels.dav.ok, false);
+  assert.ok(down.channels.dav.message);
+});
+
+test('a device ignored before the first sync is never read in', async () => {
+  const [a, b] = [await device('Desk'), await device('Laptop')];
+  await a.track('a.com', 10.5);
+  await ok(a);
+  const aId = await a.id();
+  await b.on(() => storage.ignorePeer(aId, 'Desk'));
+  await ok(b);
+  assert.equal(await b.time('a.com'), 0);
+  assert.equal((await b.peers())[aId].state, 'ignored');
+  await b.on(() => storage.forgetPeer(aId));                 // "add again"
+  await ok(b);
+  assert.equal(await b.time('a.com'), 10.5);
+});
+
+// ------------------------------------------------------------ leaving
+test('disconnecting stops this device and can keep or drop what the others brought', async () => {
+  for (const keepOthers of [true, false]) {
+    files.clear();
+    const [a, b] = [await device('Desk'), await device('Laptop')];
+    await a.track('a.com', 10.5);
+    await b.track('a.com', 20.5);
+    await settle(a, b);
+    const aId = await a.id();
+    const result = await b.on(() => engine.disconnect({ keepOthers }));
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal((await b.on(() => storage.getSettings())).merge.enabled, false);
+    assert.equal(await b.time('a.com'), keepOthers ? 31 : 20.5);
+    assert.equal((await b.peers())[aId]?.state, keepOthers ? 'archived' : undefined);
+    const bId = await b.id();
+    assert.deepEqual([...files.keys()].filter((n) => n.includes(bId)).map((n) => parseName(n).part), ['manifest']);
+  }
+});
+
+test('a disconnect that cannot reach a channel changes nothing, unless forced', async () => {
+  const a = await device('Desk');
+  await a.track('a.com', 10.5);
+  await ok(a);
+  failOn = () => true;
+  const refused = await a.on(() => engine.disconnect({}));
+  assert.equal(refused.ok, false);
+  assert.equal((await a.on(() => storage.getSettings())).merge.enabled, true);
+  await a.on(() => engine.disconnect({ force: true }));
+  assert.equal((await a.on(() => storage.getSettings())).merge.enabled, false);
+});
+
+test('a device that reconnects is followed again by the others, without anyone pressing anything', async () => {
+  const [a, b] = [await device('Desk'), await device('Laptop')];
+  await a.track('a.com', 10.5);
+  await settle(a, b);
+  await a.on(() => engine.disconnect({}));
+  await settle(b);
+  await settle(b);                                          // reading the goodbye twice changes nothing
+  const aId = await a.id();
+  assert.equal((await b.peers())[aId].state, 'archived');
+  await a.on(() => storage.saveSettings({ merge: { enabled: true, channels: { dav: true } } }));
+  await a.track('a.com', 5.5);
+  await ok(a);
+  await ok(b);
+  assert.equal((await b.peers())[aId].state, 'active');
+  assert.equal(await b.time('a.com'), 16);
+});
+
+test('updates the user stopped stay stopped, also when that device reconnects', async () => {
+  const [a, b] = [await device('Desk'), await device('Laptop')];
+  await a.track('a.com', 10.5);
+  await settle(a, b);
+  const aId = await a.id();
+  await b.on(() => storage.setPeerState(aId, 'archived'));
+  await a.on(() => engine.disconnect({}));
+  await ok(b);
+  await a.on(() => storage.saveSettings({ merge: { enabled: true, channels: { dav: true } } }));
+  await a.track('a.com', 5.5);
+  await ok(a);
+  await ok(b);
+  assert.equal((await b.peers())[aId].state, 'archived');
+  assert.equal(await b.time('a.com'), 10.5);
+});
+
+test('leaving one of two channels removes the files there and does not stop the others\' updates', async () => {
+  const dir = fakeFolder();
+  setSyncFolderLoader(async () => dir);
+  const both = { channels: { dav: true, folder: true } };
+  const [a, b] = [await device('Desk', both), await device('Laptop', both)];
+  await a.track('a.com', 10.5);
+  await settle(a, b);
+  const result = await a.on(() => engine.leaveChannel('dav'));
+  assert.equal(result.ok, true, JSON.stringify(result));
+  const aId = await a.id();
+  assert.deepEqual([...files.keys()].filter((n) => n.includes(aId)), []);
+  assert.equal((await a.on(() => storage.getSettings())).merge.channels.dav, false);
+  await a.track('a.com', 5.5);
+  await ok(a);
+  await ok(b);
+  assert.equal((await b.peers())[aId].state, 'active');
+  assert.equal(await b.time('a.com'), 16);
+});

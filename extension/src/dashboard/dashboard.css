@@ -453,6 +453,23 @@ select { cursor: pointer; }
 }
 .bulk-bar input[type="number"] { width: 150px; }
 
+/* Sync between devices */
+.devices-note { margin-bottom: 14px; font-size: 12.5px; color: var(--text-dim); }
+.devices-note.hidden { display: none; }
+.device-channel { margin-inline-start: 24px; display: flex; flex-direction: column; gap: 6px; }
+.device-channel .set-desc:empty { display: none; }
+#devDavState { overflow-wrap: anywhere; }
+.device-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.device-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.device-main { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.device-state { font-size: 11.5px; font-weight: 500; color: var(--text-dim); margin-inline-start: 6px; }
+.set-desc.device-error { color: var(--danger-text); }
+.device-notes { margin: 12px 0 0; padding-inline-start: 18px; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+.device-conflicts { margin: 4px 0 10px; padding-inline-start: 18px; font-size: 12.5px; }
+.btn-primary.hidden, .btn.hidden, .warn-block.hidden { display: none; }
+/* In a row of buttons the main one is as wide as its words, not the whole row. */
+#devicesPanel .btn-group .btn-primary, #restoreModalCard .btn-group .btn-primary { width: auto; padding: 9px 22px; font-size: 13px; }
+
 /* Demo-data banner */
 .demo-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;

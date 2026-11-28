@@ -308,7 +308,7 @@
 
   <section class="privacy" id="privacy">
     <h2 class="section-title" data-t="privacyTitle">Privacy policy</h2>
-    <p class="section-sub" data-t="privacySub">The short version: nothing leaves your device unless you turn on a backup you control.</p>
+    <p class="section-sub" data-t="privacySub">The short version: nothing leaves your device unless you turn on a backup or device sync that you control.</p>
 
     <div class="card">
       <p class="meta"><strong>Effective date:</strong> 2026-06-25</p>
@@ -320,7 +320,7 @@
       <p>TimeTrack is a browser extension that tracks how much time you spend on
       websites. Privacy is the core principle of the product: <strong>all data is
       stored locally on your device, and nothing is sent anywhere</strong> — unless
-      you explicitly enable a backup target that you control.</p>
+      you explicitly enable a backup, or sync between your own devices, to a place you control.</p>
 
       <h3>What data is collected</h3>
       <p>Locally, and only locally, the extension measures:</p>
@@ -354,6 +354,15 @@
       encrypted on your device before leaving, and the target sees only ciphertext.
       The passphrase is stored locally and never transmitted.</p>
 
+      <h3>Sync between your devices (optional, off by default)</h3>
+      <p>If you connect your devices, each one writes its own data to a place you choose (your WebDAV server, a folder on your computer that a service such as Dropbox or Drive may copy between computers, or your Google account through Chrome sync) and reads what your other devices wrote there. We receive nothing.</p>
+      <ul>
+        <li><strong>What is sent</strong> — for each day, the domains with their active time and visit counts, and the time per hour of day (over Google sync only recent days, without per-site hours); your tags and site categories, including what you removed in the last 180 days; the device name; and random device IDs. Limits, budgets, other settings, the visit log, focus history, passwords and tokens are not sent.</li>
+        <li><strong>Encryption</strong> — sync follows the backup encryption setting. Without it, whoever can read that place can read the sites and times. With it the contents are encrypted, but file names (with a random device ID and the month), sizes and times remain visible.</li>
+        <li><strong>What arrives</strong> — data from your other devices is also stored on this computer, apart from its own records, and is included in file, folder, WebDAV and custom-server backups (not in the Google sync backup).</li>
+        <li><strong>Stopping</strong> — disconnecting a device deletes its files from that place; a small file with its ID and name, saying that it stopped, remains. Your other devices keep the history they already received until you remove it there. "Delete all data" offers to delete those files too. Uninstalling does not delete files already written there. Excluding a site from tracking stops new records; its existing history is still synced.</li>
+      </ul>
+
       <h3>Control and deletion</h3>
       <p>You control all data: export (JSON/CSV), import, set automatic deletion of
       old data, or erase everything from the Settings screen. Uninstalling the
@@ -363,7 +372,7 @@
       <p><code>storage</code>/<code>unlimitedStorage</code> (local storage),
       <code>tabs</code> (read the active tab's domain — no content access),
       <code>idle</code> (pause counting when inactive), <code>alarms</code> (periodic
-      save/backup), <code>notifications</code> (limit and summary alerts). No host permission is required. If you back up to your own WebDAV server or custom endpoint, you can optionally allow access to that one server: Chrome asks you first, the access is used only to send and fetch your backups, and it is removed when you change or clear the address. No content scripts.</p>
+      save/backup), <code>notifications</code> (limit and summary alerts). No host permission is required. If you back up to your own WebDAV server or custom endpoint, you can optionally allow access to that one server: Chrome asks you first, the access is used only to send and fetch your backups and device-sync files, and it is removed when you change or clear the address. No content scripts.</p>
 
       <h3>Changes &amp; children</h3>
       <p>The product is not directed at children under 13 and does not knowingly
@@ -375,7 +384,7 @@
       <h2>עברית</h2>
       <p>TimeTrack הוא תוסף דפדפן למעקב אחר זמן הגלישה שלך. הפרטיות שלך היא עיקרון
       הליבה של המוצר: <strong>כל הנתונים נשמרים מקומית במכשיר שלך, ושום דבר לא נשלח
-      לאף גורם</strong> — אלא אם תפעיל במפורש גיבוי שאתה שולט בו.</p>
+      לאף גורם</strong> — אלא אם תפעיל במפורש גיבוי, או סנכרון בין המכשירים שלך, למקום שאתה שולט בו.</p>
 
       <h3>אילו נתונים נאספים</h3>
       <p>התוסף מודד, באופן מקומי בלבד:</p>
@@ -406,6 +415,15 @@
       </ul>
       <p>ניתן להגדיר <strong>הצפנת AES-256 עם סיסמה</strong>; במצב זה הנתונים מוצפנים במכשיר שלך לפני היציאה, והיעד רואה רק טקסט מוצפן. הסיסמה נשמרת מקומית בלבד ולעולם אינה נשלחת.</p>
 
+      <h3>סנכרון בין המכשירים שלך (אופציונלי, כבוי כברירת מחדל)</h3>
+      <p>אם תחבר את המכשירים שלך, כל אחד כותב את הנתונים שלו למקום שבחרת (שרת WebDAV שלך, תיקייה במחשב ששירות כמו Dropbox או Drive עשוי להעתיק בין מחשבים, או חשבון Google שלך דרך הסנכרון של Chrome) וקורא את מה שהמכשירים האחרים כתבו שם. אנחנו לא מקבלים דבר.</p>
+      <ul>
+        <li><strong>מה נשלח</strong> — לכל יום, הדומיינים עם הזמן הפעיל ומספר הביקורים, והזמן לפי שעה ביום (בסנכרון של Google רק הימים האחרונים, בלי פירוט שעות לכל אתר); התגיות וקטגוריות האתרים, כולל מה שהוסר ב-180 הימים האחרונים; שם המכשיר; ומזהי מכשיר אקראיים. מגבלות, תקציבים, שאר ההגדרות, יומן הביקורים, היסטוריית הפוקוס, סיסמאות ואסימונים לא נשלחים.</li>
+        <li><strong>הצפנה</strong> — הסנכרון פועל לפי הגדרת הצפנת הגיבוי. בלעדיה, מי שיכול לקרוא את המקום הזה יכול לקרוא את האתרים והזמנים. איתה התוכן מוצפן, אבל שמות הקבצים (עם מזהה מכשיר אקראי והחודש), הגדלים והזמנים נשארים גלויים.</li>
+        <li><strong>מה מגיע</strong> — נתונים מהמכשירים האחרים נשמרים גם במחשב הזה, בנפרד מהרישומים שלו, ונכללים בגיבויים לקובץ, לתיקייה, ל-WebDAV ולשרת מותאם (לא בגיבוי של Google Sync).</li>
+        <li><strong>הפסקה</strong> — ניתוק מכשיר מוחק את הקבצים שלו מהמקום הזה; נשאר קובץ קטן עם המזהה והשם שלו, שאומר שהוא הפסיק. המכשירים האחרים שומרים את ההיסטוריה שכבר קיבלו עד שתסיר אותה בהם. "מחק את כל הנתונים" מציע למחוק גם את הקבצים האלה. הסרת התוסף אינה מוחקת קבצים שכבר נכתבו שם. החרגת אתר מהמעקב עוצרת רישום חדש; ההיסטוריה הקיימת שלו ממשיכה להסתנכרן.</li>
+      </ul>
+
       <h3>שליטה ומחיקה</h3>
       <p>אתה שולט בכל הנתונים: ייצוא (JSON/CSV), ייבוא, מחיקה אוטומטית של נתונים
       ישנים, או מחיקת הכל מתוך מסך ההגדרות. הסרת התוסף מוחקת את כל הנתונים המקומיים.</p>
@@ -414,7 +432,7 @@
       <p><code>storage</code>/<code>unlimitedStorage</code> (שמירה מקומית),
       <code>tabs</code> (זיהוי דומיין הלשונית — ללא גישה לתוכן), <code>idle</code>
       (השהיית ספירה בחוסר פעילות), <code>alarms</code> (שמירה וגיבוי תקופתיים),
-      <code>notifications</code> (התראות). לא נדרשת הרשאת host. מי שמגבה לשרת WebDAV או לשרת מותאם משלו יכול לבחור לתת גישה לשרת הזה בלבד: Chrome שואל קודם, הגישה משמשת רק לשליחה ולהורדה של הגיבויים, והיא מוסרת כשמשנים או מוחקים את הכתובת. אין content scripts.</p>
+      <code>notifications</code> (התראות). לא נדרשת הרשאת host. מי שמגבה לשרת WebDAV או לשרת מותאם משלו יכול לבחור לתת גישה לשרת הזה בלבד: Chrome שואל קודם, הגישה משמשת רק לשליחה ולהורדה של הגיבויים וקובצי הסנכרון בין המכשירים, והיא מוסרת כשמשנים או מוחקים את הכתובת. אין content scripts.</p>
 
       <h3>שינויים וילדים</h3>
       <p>המוצר אינו מיועד לילדים מתחת לגיל 13 ואינו אוסף מהם נתונים ביודעין. עדכונים למדיניות זו יפורסמו בעמוד זה עם תאריך תחילה מעודכן.</p>
@@ -422,7 +440,7 @@
 
     <div class="card rtl privacy-card" data-lang="ar" dir="rtl">
       <h2>العربية</h2>
-      <p>TimeTrack هي إضافة متصفح تتتبع مقدار الوقت الذي تقضيه في المواقع الإلكترونية. الخصوصية هي المبدأ الأساسي للمنتج: <strong>جميع البيانات تُخزَّن محليًا على جهازك، ولا يُرسَل أي شيء إلى أي مكان</strong> — ما لم تُفعّل صراحةً وجهة نسخ احتياطي تتحكم بها بنفسك.</p>
+      <p>TimeTrack هي إضافة متصفح تتتبع مقدار الوقت الذي تقضيه في المواقع الإلكترونية. الخصوصية هي المبدأ الأساسي للمنتج: <strong>جميع البيانات تُخزَّن محليًا على جهازك، ولا يُرسَل أي شيء إلى أي مكان</strong> — ما لم تُفعّل صراحةً نسخًا احتياطيًا، أو مزامنة بين أجهزتك، إلى مكان تتحكم به بنفسك.</p>
 
       <h3>ما هي البيانات التي تُجمَع</h3>
       <p>محليًا، ومحليًا فقط، تقيس الإضافة:</p>
@@ -449,11 +467,20 @@
       </ul>
       <p>يمكنك تفعيل <strong>تشفير AES-256 بعبارة مرور</strong>؛ عندئذٍ تُشفَّر البيانات على جهازك قبل مغادرته، ولا ترى الوجهة سوى نص مشفّر. تُخزَّن عبارة المرور محليًا ولا تُنقَل أبدًا.</p>
 
+      <h3>المزامنة بين أجهزتك (اختيارية، ومتوقفة افتراضيًا)</h3>
+      <p>إذا ربطت أجهزتك، يكتب كل جهاز بياناته في مكان تختاره (خادم WebDAV الخاص بك، أو مجلد على حاسوبك قد تنسخه خدمة مثل Dropbox أو Drive بين الحواسيب، أو حسابك في Google عبر مزامنة Chrome) ويقرأ ما كتبته أجهزتك الأخرى هناك. نحن لا نستلم شيئًا.</p>
+      <ul>
+        <li><strong>ما يُرسل</strong> — لكل يوم: النطاقات مع الوقت النشط وعدد الزيارات، والوقت لكل ساعة من اليوم (عبر مزامنة Google الأيام الأخيرة فقط دون ساعات لكل موقع)؛ ووسومك وفئات المواقع، بما فيها ما أزلته خلال آخر 180 يومًا؛ واسم الجهاز؛ ومعرّفات أجهزة عشوائية. لا تُرسل الحدود ولا الميزانيات ولا بقية الإعدادات ولا سجل الزيارات ولا سجل التركيز ولا كلمات المرور أو الرموز.</li>
+        <li><strong>التشفير</strong> — تتبع المزامنة إعداد تشفير النسخ الاحتياطي. من دونه يستطيع من يقرأ ذلك المكان قراءة المواقع والأوقات. ومعه يكون المحتوى مشفّرًا، لكن أسماء الملفات (بمعرّف جهاز عشوائي والشهر) وأحجامها وأوقاتها تبقى ظاهرة.</li>
+        <li><strong>ما يصل</strong> — تُخزَّن بيانات أجهزتك الأخرى على هذا الحاسوب أيضًا، منفصلة عن سجلاته، وتُضمَّن في النسخ الاحتياطية إلى ملف أو مجلد أو WebDAV أو خادم مخصص (لا في نسخة مزامنة Google).</li>
+        <li><strong>الإيقاف</strong> — فصل جهاز يحذف ملفاته من ذلك المكان، ويبقى ملف صغير بمعرّفه واسمه يفيد بأنه توقف. تحتفظ أجهزتك الأخرى بالسجل الذي وصلها حتى تزيله منها. ويعرض «حذف كل البيانات» حذف تلك الملفات أيضًا. إزالة الإضافة لا تحذف الملفات المكتوبة هناك. استثناء موقع من التتبع يوقف التسجيل الجديد، ويظل سجله الموجود يُزامَن.</li>
+      </ul>
+
       <h3>التحكم والحذف</h3>
       <p>أنت تتحكم في جميع البيانات: التصدير (JSON/CSV)، الاستيراد، ضبط الحذف التلقائي للبيانات القديمة، أو مسح كل شيء من شاشة الإعدادات. إلغاء تثبيت الإضافة يحذف جميع البيانات المحلية.</p>
 
       <h3>الأذونات</h3>
-      <p><code>storage</code>/<code>unlimitedStorage</code> (تخزين محلي)، <code>tabs</code> (قراءة نطاق التبويب النشط — بلا وصول للمحتوى)، <code>idle</code> (إيقاف العد مؤقتًا عند عدم النشاط)، <code>alarms</code> (حفظ/نسخ احتياطي دوري)، <code>notifications</code> (تنبيهات الحدود والملخصات). لا يلزم أي إذن host. إذا كنت تنسخ احتياطيًا إلى خادم WebDAV أو خادم مخصص خاص بك فيمكنك اختياريًا السماح بالوصول إلى ذلك الخادم وحده: يسألك Chrome أولًا، ويُستخدم الإذن فقط لإرسال النسخ الاحتياطية وجلبها، ويُزال عند تغيير العنوان أو مسحه. لا سكربتات محتوى.</p>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (تخزين محلي)، <code>tabs</code> (قراءة نطاق التبويب النشط — بلا وصول للمحتوى)، <code>idle</code> (إيقاف العد مؤقتًا عند عدم النشاط)، <code>alarms</code> (حفظ/نسخ احتياطي دوري)، <code>notifications</code> (تنبيهات الحدود والملخصات). لا يلزم أي إذن host. إذا كنت تنسخ احتياطيًا إلى خادم WebDAV أو خادم مخصص خاص بك فيمكنك اختياريًا السماح بالوصول إلى ذلك الخادم وحده: يسألك Chrome أولًا، ويُستخدم الإذن فقط لإرسال النسخ الاحتياطية وملفات مزامنة الأجهزة وجلبها، ويُزال عند تغيير العنوان أو مسحه. لا سكربتات محتوى.</p>
 
       <h3>التغييرات والقُصَّر</h3>
       <p>المنتج غير موجَّه للأطفال دون سن 13 عامًا ولا يجمع بياناتهم عن علم. ستُنشَر تحديثات هذه السياسة على هذه الصفحة بتاريخ سريان مُحدَّث.</p>
@@ -461,7 +488,7 @@
 
     <div class="card privacy-card" data-lang="ru">
       <h2>Русский</h2>
-      <p>TimeTrack — это расширение браузера, которое отслеживает, сколько времени вы проводите на веб-сайтах. Приватность — ключевой принцип продукта: <strong>все данные хранятся локально на вашем устройстве, и ничего никуда не отправляется</strong> — если только вы явно не включите резервное копирование на цель, которую сами контролируете.</p>
+      <p>TimeTrack — это расширение браузера, которое отслеживает, сколько времени вы проводите на веб-сайтах. Приватность — ключевой принцип продукта: <strong>все данные хранятся локально на вашем устройстве, и ничего никуда не отправляется</strong> — если только вы явно не включите резервное копирование или синхронизацию между своими устройствами в место, которое контролируете сами.</p>
 
       <h3>Какие данные собираются</h3>
       <p>Локально и только локально расширение измеряет:</p>
@@ -488,11 +515,20 @@
       </ul>
       <p>Вы можете включить <strong>шифрование AES-256 по парольной фразе</strong>; в этом случае данные шифруются на вашем устройстве перед отправкой, и цель резервного копирования видит только зашифрованный текст. Парольная фраза хранится локально и никогда не передаётся.</p>
 
+      <h3>Синхронизация между вашими устройствами (по желанию, по умолчанию выключена)</h3>
+      <p>Если вы соедините свои устройства, каждое записывает свои данные в выбранное вами место (ваш сервер WebDAV, папка на компьютере, которую Dropbox, Drive или похожий сервис может копировать между компьютерами, или ваш аккаунт Google через синхронизацию Chrome) и читает то, что там записали другие ваши устройства. Мы ничего не получаем.</p>
+      <ul>
+        <li><strong>Что отправляется</strong> — за каждый день — домены с активным временем и числом визитов и время по часам суток (через синхронизацию Google только последние дни, без часов по сайтам); ваши метки и категории сайтов, включая удалённое за последние 180 дней; имя устройства и случайные идентификаторы устройств. Лимиты, бюджеты, прочие настройки, журнал визитов, история фокуса, пароли и токены не отправляются.</li>
+        <li><strong>Шифрование</strong> — синхронизация следует настройке шифрования резервных копий. Без него любой, кто может читать это место, может прочитать сайты и время. С ним содержимое зашифровано, но имена файлов (со случайным идентификатором устройства и месяцем), размеры и время остаются видны.</li>
+        <li><strong>Что приходит</strong> — данные других ваших устройств тоже хранятся на этом компьютере отдельно от его записей и входят в копии в файл, папку, WebDAV и на собственный сервер (но не в копию через синхронизацию Google).</li>
+        <li><strong>Прекращение</strong> — отключение устройства удаляет его файлы из этого места; остаётся небольшой файл с его идентификатором и именем о том, что оно прекратило синхронизацию. Другие устройства хранят уже полученную историю, пока вы не удалите её на них. «Удалить все данные» предлагает удалить и эти файлы. Удаление расширения не удаляет уже записанные там файлы. Исключение сайта из учёта прекращает новые записи; уже накопленная история продолжает синхронизироваться.</li>
+      </ul>
+
       <h3>Контроль и удаление</h3>
       <p>Вы полностью контролируете свои данные: можете экспортировать их (JSON/CSV), импортировать, настроить автоматическое удаление старых данных или удалить всё с экрана Настроек. Удаление расширения удаляет все локальные данные.</p>
 
       <h3>Разрешения</h3>
-      <p><code>storage</code>/<code>unlimitedStorage</code> (локальное хранилище), <code>tabs</code> (чтение домена активной вкладки — без доступа к содержимому), <code>idle</code> (приостановка учёта при бездействии), <code>alarms</code> (периодическое сохранение и резервное копирование), <code>notifications</code> (оповещения о лимитах и сводки). Разрешения на хосты не требуются. Если вы копируете данные на свой сервер WebDAV или свой адрес, вы можете по желанию разрешить доступ только к этому серверу: Chrome сначала спросит вас, доступ используется лишь для отправки и получения копий и отзывается, когда вы меняете или удаляете адрес. Без content scripts.</p>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (локальное хранилище), <code>tabs</code> (чтение домена активной вкладки — без доступа к содержимому), <code>idle</code> (приостановка учёта при бездействии), <code>alarms</code> (периодическое сохранение и резервное копирование), <code>notifications</code> (оповещения о лимитах и сводки). Разрешения на хосты не требуются. Если вы копируете данные на свой сервер WebDAV или свой адрес, вы можете по желанию разрешить доступ только к этому серверу: Chrome сначала спросит вас, доступ используется лишь для отправки и получения копий и файлов синхронизации устройств и отзывается, когда вы меняете или удаляете адрес. Без content scripts.</p>
 
       <h3>Изменения и дети</h3>
       <p>Продукт не предназначен для детей младше 13 лет и сознательно не собирает их данные. Обновления этой политики будут публиковаться на этой странице с указанием новой даты вступления в силу.</p>
@@ -500,7 +536,7 @@
 
     <div class="card privacy-card" data-lang="es">
       <h2>Español</h2>
-      <p>TimeTrack es una extensión de navegador que registra cuánto tiempo dedica a los sitios web. La privacidad es el principio fundamental del producto: <strong>todos los datos se almacenan localmente en su dispositivo y no se envía nada a ningún lugar</strong>, a menos que active explícitamente un destino de copia de seguridad que usted controle.</p>
+      <p>TimeTrack es una extensión de navegador que registra cuánto tiempo dedica a los sitios web. La privacidad es el principio fundamental del producto: <strong>todos los datos se almacenan localmente en su dispositivo y no se envía nada a ningún lugar</strong>, a menos que active explícitamente una copia de seguridad, o la sincronización entre sus dispositivos, hacia un lugar que usted controle.</p>
 
       <h3>Qué datos se recopilan</h3>
       <p>De forma local, y solo local, la extensión mide:</p>
@@ -527,11 +563,20 @@
       </ul>
       <p>Puede activar el <strong>cifrado mediante frase de contraseña AES-256</strong>; en ese caso, los datos se cifran en su dispositivo antes de salir, y el destino solo recibe texto cifrado. La frase de contraseña se almacena localmente y nunca se transmite.</p>
 
+      <h3>Sincronización entre tus dispositivos (opcional, desactivada por defecto)</h3>
+      <p>Si conectas tus dispositivos, cada uno escribe sus datos en el lugar que elijas (tu servidor WebDAV, una carpeta de tu ordenador que un servicio como Dropbox o Drive puede copiar entre ordenadores, o tu cuenta de Google mediante la sincronización de Chrome) y lee lo que los demás escribieron allí. Nosotros no recibimos nada.</p>
+      <ul>
+        <li><strong>Qué se envía</strong> — de cada día, los dominios con su tiempo activo y número de visitas, y el tiempo por hora del día (con la sincronización de Google solo los días recientes, sin horas por sitio); tus etiquetas y categorías de sitios, incluido lo que quitaste en los últimos 180 días; el nombre del dispositivo e identificadores aleatorios de dispositivo. No se envían los límites, los presupuestos, otros ajustes, el registro de visitas, el historial de concentración, contraseñas ni tokens.</li>
+        <li><strong>Cifrado</strong> — la sincronización sigue el ajuste de cifrado de las copias. Sin él, quien pueda leer ese lugar puede leer los sitios y los tiempos. Con él el contenido va cifrado, pero los nombres de archivo (con un identificador aleatorio de dispositivo y el mes), los tamaños y las horas siguen visibles.</li>
+        <li><strong>Qué llega</strong> — los datos de tus otros dispositivos se guardan también en este ordenador, separados de sus propios registros, y se incluyen en las copias a archivo, carpeta, WebDAV y servidor personalizado (no en la copia de la sincronización de Google).</li>
+        <li><strong>Cómo dejarlo</strong> — al desconectar un dispositivo se borran sus archivos de ese lugar; queda un archivo pequeño con su identificador y nombre que indica que dejó de sincronizar. Tus otros dispositivos conservan el historial ya recibido hasta que lo quites en ellos. «Borrar todos los datos» ofrece borrar también esos archivos. Desinstalar no borra los archivos ya escritos allí. Excluir un sitio del seguimiento detiene los registros nuevos; su historial existente se sigue sincronizando.</li>
+      </ul>
+
       <h3>Control y eliminación</h3>
       <p>Usted controla todos los datos: puede exportarlos (JSON/CSV), importarlos, configurar la eliminación automática de datos antiguos o borrarlo todo desde la pantalla de Configuración. Al desinstalar la extensión se eliminan todos los datos locales.</p>
 
       <h3>Permisos</h3>
-      <p><code>storage</code>/<code>unlimitedStorage</code> (almacenamiento local), <code>tabs</code> (leer el dominio de la pestaña activa — sin acceso al contenido), <code>idle</code> (pausar el conteo cuando está inactivo), <code>alarms</code> (guardado periódico y copia de seguridad), <code>notifications</code> (alertas de límites y resúmenes). No se exige ningún permiso de host. Si haces copias en tu propio servidor WebDAV o personalizado, puedes permitir opcionalmente el acceso a ese único servidor: Chrome te pregunta antes, el acceso se usa solo para enviar y descargar tus copias y se retira al cambiar o borrar la dirección. Sin scripts de contenido.</p>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (almacenamiento local), <code>tabs</code> (leer el dominio de la pestaña activa — sin acceso al contenido), <code>idle</code> (pausar el conteo cuando está inactivo), <code>alarms</code> (guardado periódico y copia de seguridad), <code>notifications</code> (alertas de límites y resúmenes). No se exige ningún permiso de host. Si haces copias en tu propio servidor WebDAV o personalizado, puedes permitir opcionalmente el acceso a ese único servidor: Chrome te pregunta antes, el acceso se usa solo para enviar y descargar tus copias y los archivos de sincronización y se retira al cambiar o borrar la dirección. Sin scripts de contenido.</p>
 
       <h3>Cambios y menores de edad</h3>
       <p>El producto no está dirigido a menores de 13 años y no recopila conscientemente sus datos. Las actualizaciones de esta política se publicarán en esta página con una fecha de vigencia revisada.</p>
@@ -539,7 +584,7 @@
 
     <div class="card privacy-card" data-lang="fr">
       <h2>Français</h2>
-      <p>TimeTrack est une extension de navigateur qui mesure le temps que vous passez sur les sites web. La confidentialité est le principe fondamental du produit : <strong>toutes les données sont stockées localement sur votre appareil, et rien n'est envoyé nulle part</strong> — sauf si vous activez explicitement une destination de sauvegarde que vous contrôlez.</p>
+      <p>TimeTrack est une extension de navigateur qui mesure le temps que vous passez sur les sites web. La confidentialité est le principe fondamental du produit : <strong>toutes les données sont stockées localement sur votre appareil, et rien n'est envoyé nulle part</strong> — sauf si vous activez explicitement une sauvegarde, ou la synchronisation entre vos appareils, vers un endroit que vous contrôlez.</p>
 
       <h3>Quelles données sont collectées</h3>
       <p>Localement, et uniquement localement, l'extension mesure :</p>
@@ -566,11 +611,20 @@
       </ul>
       <p>Vous pouvez activer le <strong>chiffrement par phrase secrète AES-256</strong> ; les données sont alors chiffrées sur votre appareil avant leur envoi, et la destination ne reçoit que du texte chiffré. La phrase secrète est stockée localement et n'est jamais transmise.</p>
 
+      <h3>Synchronisation entre vos appareils (facultative, désactivée par défaut)</h3>
+      <p>Si vous connectez vos appareils, chacun écrit ses données à l'endroit de votre choix (votre serveur WebDAV, un dossier de votre ordinateur qu'un service comme Dropbox ou Drive peut copier d'un ordinateur à l'autre, ou votre compte Google via la synchronisation de Chrome) et lit ce que les autres y ont écrit. Nous ne recevons rien.</p>
+      <ul>
+        <li><strong>Ce qui est envoyé</strong> — pour chaque jour, les domaines avec leur temps actif et leur nombre de visites, et le temps par heure de la journée (avec la synchronisation Google, seulement les jours récents, sans heures par site) ; vos étiquettes et catégories de sites, y compris ce que vous avez retiré ces 180 derniers jours ; le nom de l'appareil et des identifiants d'appareil aléatoires. Les limites, budgets, autres réglages, journal des visites, historique de concentration, mots de passe et jetons ne sont pas envoyés.</li>
+        <li><strong>Chiffrement</strong> — la synchronisation suit le réglage de chiffrement des sauvegardes. Sans lui, quiconque peut lire cet endroit peut lire les sites et les temps. Avec lui, le contenu est chiffré, mais les noms de fichiers (avec un identifiant d'appareil aléatoire et le mois), les tailles et les heures restent visibles.</li>
+        <li><strong>Ce qui arrive</strong> — les données de vos autres appareils sont aussi conservées sur cet ordinateur, à part de ses propres relevés, et figurent dans les sauvegardes vers un fichier, un dossier, WebDAV ou un serveur personnalisé (pas dans la sauvegarde par la synchronisation Google).</li>
+        <li><strong>Arrêter</strong> — déconnecter un appareil supprime ses fichiers de cet endroit ; il reste un petit fichier avec son identifiant et son nom indiquant qu'il a arrêté. Vos autres appareils gardent l'historique déjà reçu jusqu'à ce que vous l'y retiriez. « Supprimer toutes les données » propose de supprimer aussi ces fichiers. La désinstallation ne supprime pas les fichiers déjà écrits là-bas. Exclure un site du suivi arrête les nouveaux relevés ; son historique existant reste synchronisé.</li>
+      </ul>
+
       <h3>Contrôle et suppression</h3>
       <p>Vous contrôlez l'ensemble des données : exportez-les (JSON/CSV), importez-en, configurez la suppression automatique des anciennes données, ou effacez tout depuis l'écran des Paramètres. La désinstallation de l'extension supprime toutes les données locales.</p>
 
       <h3>Permissions</h3>
-      <p><code>storage</code>/<code>unlimitedStorage</code> (stockage local), <code>tabs</code> (lecture du domaine de l'onglet actif — sans accès au contenu), <code>idle</code> (mise en pause du comptage en cas d'inactivité), <code>alarms</code> (enregistrement et sauvegarde périodiques), <code>notifications</code> (alertes de limite et résumés). Aucune permission host n'est exigée. Si vous sauvegardez sur votre propre serveur WebDAV ou personnalisé, vous pouvez autoriser en option l'accès à ce seul serveur : Chrome vous le demande d'abord, l'accès ne sert qu'à envoyer et récupérer vos sauvegardes et il est retiré quand vous modifiez ou effacez l'adresse. Aucun script de contenu.</p>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (stockage local), <code>tabs</code> (lecture du domaine de l'onglet actif — sans accès au contenu), <code>idle</code> (mise en pause du comptage en cas d'inactivité), <code>alarms</code> (enregistrement et sauvegarde périodiques), <code>notifications</code> (alertes de limite et résumés). Aucune permission host n'est exigée. Si vous sauvegardez sur votre propre serveur WebDAV ou personnalisé, vous pouvez autoriser en option l'accès à ce seul serveur : Chrome vous le demande d'abord, l'accès ne sert qu'à envoyer et récupérer vos sauvegardes et les fichiers de synchronisation et il est retiré quand vous modifiez ou effacez l'adresse. Aucun script de contenu.</p>
 
       <h3>Modifications et mineurs</h3>
       <p>Le produit ne s'adresse pas aux enfants de moins de 13 ans et ne collecte pas sciemment leurs données. Les mises à jour de cette politique seront publiées sur cette page avec une date d'entrée en vigueur révisée.</p>
@@ -609,7 +663,7 @@
       langsTitle: 'Speaks your language',
       langsBody: 'The full interface — dashboard, popup, focus mode — switches live between six languages.',
       privacyTitle: 'Privacy policy',
-      privacySub: "The short version: nothing leaves your device unless you turn on a backup you control.",
+      privacySub: "The short version: nothing leaves your device unless you turn on a backup or device sync that you control.",
       footerText: 'TimeTrack — a privacy-first, local-first browsing-time tracker.',
     },
     he: {
@@ -631,7 +685,7 @@
       langsTitle: 'מדבר בשפה שלך',
       langsBody: 'כל הממשק — לוח הבקרה, החלון המהיר, מצב הפוקוס — עובר בין שש שפות באופן חי.',
       privacyTitle: 'מדיניות פרטיות',
-      privacySub: 'בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי שאתם שולטים בו.',
+      privacySub: 'בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי או סנכרון בין מכשירים שאתם שולטים בהם.',
       footerText: 'TimeTrack — מעקב זמן גלישה שמכבד פרטיות ושומר הכול מקומית.',
     },
     ar: {
@@ -653,7 +707,7 @@
       langsTitle: 'يتحدث لغتك',
       langsBody: 'الواجهة بأكملها — لوحة التحكم، النافذة المنبثقة، وضع التركيز — تتبدّل مباشرةً بين ست لغات.',
       privacyTitle: 'سياسة الخصوصية',
-      privacySub: 'باختصار: لا شيء يغادر جهازك ما لم تُفعّل نسخًا احتياطيًا تتحكم به بنفسك.',
+      privacySub: 'باختصار: لا شيء يغادر جهازك ما لم تُفعّل نسخًا احتياطيًا أو مزامنة أجهزة تتحكم بها بنفسك.',
       footerText: 'TimeTrack — متتبع لوقت التصفح يضع الخصوصية والعمل المحلي أولًا.',
     },
     ru: {
@@ -675,7 +729,7 @@
       langsTitle: 'Говорит на вашем языке',
       langsBody: 'Весь интерфейс — панель управления, всплывающее окно, режим фокусировки — мгновенно переключается между шестью языками.',
       privacyTitle: 'Политика конфиденциальности',
-      privacySub: "Коротко: ничего не покидает ваше устройство, пока вы не включите резервное копирование, которое сами контролируете.",
+      privacySub: "Коротко: ничего не покидает ваше устройство, пока вы не включите резервное копирование или синхронизацию устройств, которые контролируете сами.",
       footerText: 'TimeTrack — трекер времени в браузере с приоритетом приватности и локального хранения.',
     },
     es: {
@@ -697,7 +751,7 @@
       langsTitle: 'Habla su idioma',
       langsBody: 'Toda la interfaz —panel de control, ventana emergente, modo enfoque— cambia en tiempo real entre seis idiomas.',
       privacyTitle: 'Política de privacidad',
-      privacySub: 'La versión resumida: nada sale de su dispositivo a menos que active una copia de seguridad que usted controle.',
+      privacySub: 'La versión resumida: nada sale de su dispositivo a menos que active una copia de seguridad o una sincronización que usted controle.',
       footerText: 'TimeTrack — un rastreador de tiempo de navegación centrado en la privacidad y en lo local.',
     },
     fr: {
@@ -719,7 +773,7 @@
       langsTitle: 'Parle votre langue',
       langsBody: "L'interface complète — tableau de bord, popup, mode concentration — bascule en direct entre six langues.",
       privacyTitle: 'Politique de confidentialité',
-      privacySub: 'En résumé : rien ne quitte votre appareil, sauf si vous activez une sauvegarde que vous contrôlez.',
+      privacySub: 'En résumé : rien ne quitte votre appareil, sauf si vous activez une sauvegarde ou une synchronisation que vous contrôlez.',
       footerText: 'TimeTrack — un suivi du temps de navigation respectueux de la vie privée, axé sur le local.',
     }
   };

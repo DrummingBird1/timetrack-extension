@@ -49,6 +49,7 @@
         <span data-i18n="demo.banner">אלה נתוני הדגמה, לא נתוני הגלישה שלך</span>
         <button class="btn" id="demoRemove" data-i18n="demo.remove">הסר נתוני הדגמה</button>
       </div>
+      <div class="devices-note hidden" id="devicesNote" role="status"></div>
       <div class="demo-banner hidden" id="productNote" role="status">
         <span id="productNoteText"></span>
         <button class="btn" id="productNoteDismiss" data-i18n="productNote.dismiss">הבנתי</button>
@@ -484,6 +485,66 @@
             <div class="backup-status" id="backupStatus"></div>
           </div>
 
+          <div class="panel" id="devicesPanel">
+            <div class="panel-head"><h3 data-i18n="devices.title">סנכרון בין המכשירים שלך</h3></div>
+            <div class="field-block">
+              <div class="set-desc" data-i18n="devices.intro">לראות את הזמן מכל המחשבים שלך יחד. כל מחשב שולח את הנתונים שלו למקום שבחרת, ומגבלות ויעדים חלים על הסכום.</div>
+              <div class="set-desc" data-i18n="devices.privacy">מה נשלח: הזמן והביקורים בכל אתר לפי ימים, תגיות, קטגוריות ושם המכשיר.</div>
+              <div class="set-desc" id="devEncryption"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-devName" class="set-label" data-i18n="devices.name">שם המכשיר הזה</div><div id="desc-devName" class="set-desc" data-i18n="devices.nameDesc">כך המחשב יופיע במכשירים האחרים</div></div>
+              <input type="text" id="devName" maxlength="40" aria-labelledby="lbl-devName" aria-describedby="desc-devName" data-i18n-title="devices.namePh" />
+            </div>
+            <div class="field-block" role="group" aria-labelledby="lbl-devChannels">
+              <div class="set-label" id="lbl-devChannels" data-i18n="devices.channels">דרך מה לסנכרן</div>
+              <label class="check-row"><input type="checkbox" id="devChanDav" aria-describedby="devChanDavDesc devChanDavStatus"> <span data-i18n="devices.chanDav">שרת WebDAV</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanDavDesc" data-i18n="devices.chanDavDesc">בתיקיית ה-WebDAV שמוגדרת בחלונית הגיבוי</div>
+                <div class="set-desc"><bdi id="devDavState"></bdi></div>
+                <div class="set-desc" id="devChanDavStatus" role="status"></div>
+              </div>
+              <label class="check-row"><input type="checkbox" id="devChanFolder" aria-describedby="devChanFolderDesc devChanFolderStatus"> <span data-i18n="devices.chanFolder">תיקייה במחשב</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanFolderDesc" data-i18n="devices.chanFolderDesc">תיקייה ששירות כמו Dropbox או Drive שומר זהה בין המחשבים</div>
+                <div class="set-desc" id="devFolderState" role="status"></div>
+                <div class="btn-group">
+                  <button class="btn" id="devPick" data-i18n="btn.pickFolder">בחר תיקייה</button>
+                  <button class="btn" id="devGrant" data-i18n="btn.grantFolder">אשר גישה לתיקייה</button>
+                </div>
+                <div class="set-desc" id="devChanFolderStatus" role="status"></div>
+              </div>
+              <label class="check-row"><input type="checkbox" id="devChanSync" aria-describedby="devChanSyncDesc devChanSyncStatus"> <span data-i18n="devices.chanSync">Google Sync</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanSyncDesc" data-i18n="devices.chanSyncDesc">דרך חשבון Google שמחובר בדפדפן. יש בו מעט מקום: מסונכרנים הימים האחרונים בלבד, בלי פירוט שעות לכל אתר, וגיבוי הענן מתקצר</div>
+                <div class="set-desc" id="devChanSyncStatus" role="status"></div>
+              </div>
+            </div>
+            <div class="field-block">
+              <div class="btn-group">
+                <button class="btn-primary" id="devConnect" data-i18n="devices.connect">התחברות…</button>
+                <button class="btn-primary hidden" id="devSyncNow" data-i18n="devices.syncNow">סנכרן עכשיו</button>
+                <button class="btn ghost hidden" id="devDisconnect" data-i18n="devices.disconnect">ניתוק המכשיר הזה…</button>
+              </div>
+              <div class="set-desc" id="devBusy" role="status"></div>
+              <div class="warn-block hidden" id="devShrink">
+                <span data-i18n="err.syncShrink"></span>
+                <div class="btn-group"><button class="btn" id="devShrinkSend" data-i18n="devices.sendAnyway">שלח בכל זאת</button></div>
+              </div>
+            </div>
+            <div class="field-block hidden" id="devPeersBlock">
+              <div class="set-label" data-i18n="devices.peers">מכשירים אחרים</div>
+              <div class="set-desc" id="devNoPeers" data-i18n="devices.noPeers">עדיין לא נמצא מכשיר אחר</div>
+              <ul class="device-list" id="devPeers"></ul>
+            </div>
+            <ul class="device-notes">
+              <li data-i18n="devices.noteLimits">מגבלות ויעדים מחשבים את מה שהגיע בסנכרון האחרון.</li>
+              <li data-i18n="devices.noteExcluded">אתר שהוחרג מהמעקב: רק הרישום החדש נעצר. היסטוריה קיימת ממשיכה להופיע ולהסתנכרן.</li>
+              <li data-i18n="devices.noteGroup">כדאי להגדיר את "קיבוץ תת-דומיינים" זהה בכל המכשירים, אחרת אותו אתר יופיע בשני שמות.</li>
+              <li data-i18n="devices.noteLocal">יומן הביקורים, היסטוריית הפוקוס, המגבלות והתקציבים נשארים נפרדים בכל מכשיר.</li>
+            </ul>
+          </div>
+
           <div class="panel">
             <div class="panel-head"><h3 data-i18n="set.data">ניהול נתונים</h3></div>
             <div class="setting-row">
@@ -508,6 +569,7 @@
                 <select id="importMode" data-i18n-aria="set.import"><option value="merge" data-i18n="import.merge">מיזוג</option><option value="replace" data-i18n="import.replace">החלפה</option></select>
               </div>
               <label class="check-row" id="importSettingsRow"><input type="checkbox" id="importSettingsToo"> <span data-i18n="restore.settingsToo">לשחזר גם את ההגדרות מהגיבוי</span></label>
+              <div class="set-desc hidden" id="importSettingsPaired" data-i18n="devices.settingsPaired">הסנכרון פעיל: שחזור הגדרות ישנה תגיות וקטגוריות גם במכשירים האחרים.</div>
             </div>
             <div class="field-block">
               <label class="set-label" for="importScope" data-i18n="import.scope">מה לשחזר מהקובץ</label>
