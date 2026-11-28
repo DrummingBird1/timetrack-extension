@@ -2,6 +2,7 @@
 // Part of the backup layer; import from ../backup.js (the facade).
 
 import { t } from '../i18n.js';
+import { hasHostAccess } from '../hostAccess.js';
 
 export const REQUEST_TIMEOUT_S = 30;
 
@@ -22,6 +23,7 @@ export async function request(url, init, { readText = false } = {}) {
   } catch (e) {
     // A timed-out request surfaces as TimeoutError; anything else (offline, CORS, DNS, redirect) is a network failure.
     if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new Error(t('bk.timeout', { n: REQUEST_TIMEOUT_S }));
-    throw new Error(t('bk.network'));
+    // Without access to the host, a server that doesn't allow CORS looks exactly like this.
+    throw new Error(t((await hasHostAccess(url)) === false ? 'bk.networkNoAccess' : 'bk.network'));
   }
 }

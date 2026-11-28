@@ -4,6 +4,8 @@ import { shortDeviceId } from '../lib/localbackup.js';
 import { clamp, esc } from '../lib/utils.js';
 import { t } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send } from './core.js';
+import { releaseUnusedHostAccess } from '../lib/hostAccess.js';
+import { renderServerAccess } from './serverAccess.js';
 import { davVersions, restoreDavVersion } from './dataio.js';
 import { errorText } from '../lib/errors.js';
 
@@ -18,6 +20,7 @@ export function renderDav() {
   $('#setDavUser').value = b.davUser || '';
   $('#setDavPass').value = b.davPassword || '';
   $('#setDavKeep').value = b.davKeep || 10;
+  renderServerAccess();
 }
 
 /** "timetrack-backup-2026-11-20-140509-1a2b3c4d.json" -> "2026-11-20 14:05:09 · 1a2b3c4d" (older names have no seconds or id) */
@@ -68,7 +71,11 @@ async function showVersions() {
 }
 
 export function wireDav() {
-  $('#setDavUrl').addEventListener('change', (e) => persist({ backup: { davUrl: e.target.value.trim() } }));
+  $('#setDavUrl').addEventListener('change', async (e) => {
+    await persist({ backup: { davUrl: e.target.value.trim() } });
+    await releaseUnusedHostAccess(settings.backup);     // an address that is gone gives its access back
+    renderServerAccess();
+  });
   $('#setDavUser').addEventListener('change', (e) => persist({ backup: { davUser: e.target.value.trim() } }));
   $('#setDavPass').addEventListener('change', (e) => persist({ backup: { davPassword: e.target.value } }));
   $('#setDavKeep').addEventListener('change', (e) => persist({ backup: { davKeep: clamp(parseInt(e.target.value, 10) || 10, 1, 100) } }));

@@ -1,6 +1,8 @@
 // Settings tab: form binding, change handlers, search filter, passphrase meter, backup status.
 import { saveSettings, getSettings, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
 import { getBackupState, staleTargets } from '../lib/backup.js';
+import { releaseUnusedHostAccess } from '../lib/hostAccess.js';
+import { renderServerAccess, wireServerAccess } from './serverAccess.js';
 import { clamp, passphraseStrength, esc } from '../lib/utils.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, $$, settings, setSettings, setAllCache, toast, send, actions } from './core.js';
@@ -122,6 +124,7 @@ async function persist(patch) {
 }
 
 export function wireSettings() {
+  wireServerAccess();
   const bindSwitch = (id, key, after) => $(id).addEventListener('change', async (e) => {
     await persist({ [key]: e.target.checked }); after?.();
   });
@@ -195,7 +198,9 @@ export function wireSettings() {
   $('#setEndpoint').addEventListener('change', (e) => {
     const url = e.target.value.trim();
     if (url && !/^https:\/\//i.test(url)) toast(t('toast.needHttps'), 'error');
-    persist({ backup: { endpointUrl: url } });
+    persist({ backup: { endpointUrl: url } })
+      .then(() => releaseUnusedHostAccess(settings.backup))
+      .then(renderServerAccess);
   });
   $('#setEndpointToken').addEventListener('change', (e) => persist({ backup: { endpointToken: e.target.value.trim() } }));
   $('#setEncrypt').addEventListener('change', (e) => {

@@ -82,7 +82,7 @@ analytics, goals, cloud backup, and data export.
   current view).
 - **Six languages** — Hebrew, English, Arabic, Russian, Spanish, and French,
   with live switching.
-- **Privacy** — no host permissions, no external tracking, no involuntary
+- **Privacy** — no required host permissions, no external tracking, no involuntary
   network calls (icons are generated locally), automatic deletion of old data.
 - **Weekly category budgets** — cap the time per category each week, with progress bars on the Overview and 80% / 100% notifications.
 - **More analytics** — a weekly focus-score trend with your best week, a goal-met streak, and a comparison of any two date ranges with the biggest per-site changes.
@@ -163,4 +163,4 @@ archive/                 ← superseded assets (old images/build versions)
 | `notifications` | Alerts for time limits |
 | `favicon` (optional) | Real site icons from Chrome's local cache — only if manually enabled |
 
-No `host` permission, and no access to page content — only the domain name.
+No required `host` permission, and no access to page content, only the domain name. Access to your own WebDAV or backup server is optional: Chrome asks only when you press the button for it.

@@ -445,7 +445,7 @@
   "bk.needPassphrase": "הגיבוי מוצפן — נדרשת סיסמה",
   "bk.davOk": "שרת WebDAV: נשמרה גרסה {name}",
   "set.dav": "שרת WebDAV עם היסטוריית גרסאות",
-  "set.davDesc": "כל גיבוי נשמר כקובץ חדש בתיקיית https בשרת שלך (Nextcloud ועוד), כך שגיבוי טוב קודם לא נדרס. השרת צריך לאפשר גישה חוצת-מקור (CORS) לבקשות PUT, GET, DELETE ו-PROPFIND.",
+  "set.davDesc": "כל גיבוי נשמר כקובץ חדש בתיקיית https בשרת שלך (Nextcloud ועוד), כך שגיבוי טוב קודם לא נדרס. השרת צריך לאפשר CORS לבקשות PUT, GET, DELETE ו-PROPFIND, או שתיתנו לתוסף גישה אליו.",
   "set.davUrlPh": "https://server.example/dav/timetrack/",
   "set.davUserPh": "שם משתמש",
   "set.davPassPh": "סיסמה (נשמרת במכשיר הזה בלבד)",
@@ -559,5 +559,11 @@
   "err.noDays": "בגיבוי הזה אין ימים שאפשר לשחזר",
   "err.noUndo": "אין החלפה שאפשר לבטל",
   "doc.dashboard": "לוח בקרה",
-  "doc.focus": "מצב פוקוס"
+  "doc.focus": "מצב פוקוס",
+  "host.allowBtn": "אפשר גישה לשרת הזה",
+  "host.needed": "אם {host} לא מאפשר CORS, צריך לתת לתוסף גישה אליו. הגישה היא לשרת הזה בלבד ומשמשת לגיבוי.",
+  "host.allowed": "יש לתוסף גישה אל {host}. היא תוסר כשהכתובת תשתנה או תימחק.",
+  "host.granted": "הגישה אושרה",
+  "host.denied": "הגישה לא אושרה",
+  "bk.networkNoAccess": "אין חיבור לשרת. אם הוא לא מאפשר CORS, לחצו בהגדרות על \"אפשר גישה לשרת הזה\" (בדקו גם רשת, כתובת והפניות)"
 }

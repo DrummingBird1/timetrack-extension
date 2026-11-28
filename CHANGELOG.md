@@ -40,6 +40,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 - "Undo replace" also puts back the settings and the retention period that the replace changed.
 - The dashboard tells the tracker to reload its settings after a restore.
 
+### Added
+- "Allow access to this server" for a WebDAV folder or custom endpoint whose server does not allow CORS. The
+  new host permission is optional: nothing is granted at install, Chrome asks only when you press the button,
+  only for that one server, and the access is removed when you change or clear the address.
+
 ### Changed
 - Every restore is checked against the backup's checksum first (it now also covers sessions, focus history
   and settings). A damaged backup is restored only if you confirm.

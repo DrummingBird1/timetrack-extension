@@ -448,11 +448,19 @@
                 <input type="number" id="setDavKeep" min="1" max="100" />
                 <button class="btn" id="davVersions" data-i18n="btn.davVersions">גרסאות בשרת</button>
               </div>
+              <div class="server-access hidden" id="davAccess">
+                <span class="set-desc" id="davAccessText" role="status"></span>
+                <button class="btn ghost" id="davAccessAllow" data-i18n="host.allowBtn">אפשר גישה לשרת הזה</button>
+              </div>
             </div>
             <div class="field-block">
               <label class="set-label" for="setEndpoint" data-i18n="set.endpoint">שרת גיבוי מותאם (אופציונלי)</label>
               <input type="url" id="setEndpoint" data-i18n-ph="set.endpointPh" placeholder="https://example.com/timetrack-backup" />
               <input type="password" id="setEndpointToken" data-i18n-ph="set.tokenPh" placeholder="Bearer token (אופציונלי)" />
+              <div class="server-access hidden" id="endpointAccess">
+                <span class="set-desc" id="endpointAccessText" role="status"></span>
+                <button class="btn ghost" id="endpointAccessAllow" data-i18n="host.allowBtn">אפשר גישה לשרת הזה</button>
+              </div>
             </div>
             <div class="setting-row">
               <div><div id="lbl-setEncrypt" class="set-label" data-i18n="set.encrypt">הצפנת גיבוי</div><div id="desc-setEncrypt" class="set-desc" data-i18n="set.encryptDesc">הצפן את הגיבוי בעזרת סיסמה (AES-256)</div></div>

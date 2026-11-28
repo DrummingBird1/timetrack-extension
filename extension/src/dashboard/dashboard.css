@@ -346,6 +346,8 @@ select { cursor: pointer; }
 .check-row.hidden { display: none; }
 .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
 .restore-warning { margin: 10px 0 0; font-size: 13px; color: var(--danger-text); }
+.server-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.server-access.hidden { display: none; }
 .chip-check {
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px;

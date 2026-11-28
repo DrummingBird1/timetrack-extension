@@ -47,7 +47,7 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 - **Más formas de proteger tus datos** — copias programadas en una carpeta de tu equipo o en un servidor WebDAV con historial de versiones, verificación de un archivo de copia sin restaurarlo, restauración solo de un rango de fechas o solo de los ajustes, informes HTML semanales o mensuales y un aviso cuando las copias dejan de funcionar.
 - **Exportación/importación** — JSON (copia de seguridad completa) y CSV (todo, o solo la vista actual).
 - **Seis idiomas** — hebreo, inglés, árabe, ruso, español y francés, con cambio en tiempo real.
-- **Privacidad** — sin permisos de host, sin seguimiento externo, sin llamadas de red involuntarias (los iconos se generan localmente), eliminación automática de datos antiguos.
+- **Privacidad** — sin permisos de host obligatorios, sin seguimiento externo, sin llamadas de red involuntarias (los iconos se generan localmente), eliminación automática de datos antiguos.
 - **Presupuestos semanales por categoría** — limite el tiempo semanal por categoría, con barras de progreso en el Resumen y avisos al 80 % y al 100 %.
 - **Más análisis** — tendencia semanal de la puntuación de enfoque con su mejor semana, racha de objetivos cumplidos y comparación de dos rangos de fechas cualesquiera con los mayores cambios por sitio.
 - **Sesiones de enfoque más inteligentes** — inicio automático programado, modo estricto sin salida anticipada, opción de «pausar 10 minutos» en la página de bloqueo e historial de sesiones.
@@ -120,4 +120,4 @@ archive/                 ← recursos obsoletos (imágenes/versiones de compilac
 | `notifications` | Alertas de límites de tiempo |
 | `favicon` (opcional) | Iconos reales de sitios desde la caché local de Chrome — solo si se activa manualmente |
 
-Sin permiso de `host`, y sin acceso al contenido de la página — solo el nombre de dominio.
+No se exige ningún permiso de `host` ni hay acceso al contenido de las páginas: solo el nombre de dominio. El acceso a tu propio servidor WebDAV o de copias es opcional: Chrome solo pregunta cuando pulsas su botón.

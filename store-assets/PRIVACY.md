@@ -60,8 +60,7 @@ deletes all local data.
 
 `storage`/`unlimitedStorage` (local storage), `tabs` (read the active tab's domain
 — no content access), `idle` (pause counting when inactive), `alarms` (periodic
-save/backup), `notifications` (limit and summary alerts). No host permissions, no
-content scripts.
+save/backup), `notifications` (limit and summary alerts). No host permission is required. If you back up to your own WebDAV server or custom endpoint, you can optionally allow access to that one server: Chrome asks you first, the access is used only to send and fetch your backups, and it is removed when you change or clear the address. No content scripts.
 
 ### Changes & children
 

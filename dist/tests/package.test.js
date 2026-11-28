@@ -42,11 +42,19 @@ test('manifest basics: MV3, valid version, store-length name and description', (
 test('permissions are exactly the documented set — adding one must be a deliberate, reviewed change', () => {
   assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'idle', 'notifications', 'storage', 'tabs', 'unlimitedStorage']);
   assert.deepEqual(manifest.optional_permissions, ['favicon']);
-  assert.equal(manifest.host_permissions, undefined, 'no host permissions: the extension never reads page content');
-  assert.equal(manifest.optional_host_permissions, undefined);
+  assert.equal(manifest.host_permissions, undefined, 'no required host permissions: nothing is granted at install');
+  // Optional only: requested from a button in Settings for the one backup server the user configured.
+  assert.deepEqual(manifest.optional_host_permissions, ['https://*/*']);
   assert.equal(manifest.content_scripts, undefined, 'no content scripts');
   assert.equal(manifest.externally_connectable, undefined, 'no external messaging surface');
   assert.equal(manifest.content_security_policy, undefined, 'the default MV3 CSP is kept (no unsafe-eval / remote script)');
+});
+
+test('host access is only ever requested from the Settings screen, never by the worker or on its own', () => {
+  const callers = ofType('.js').filter((f) => /permissions\.request\(\s*\{\s*origins/.test(fs.readFileSync(f, 'utf8'))).map(rel);
+  assert.deepEqual(callers, ['src/lib/hostAccess.js']);
+  const users = ofType('.js').filter((f) => /\brequestHostAccess\b/.test(fs.readFileSync(f, 'utf8'))).map(rel).sort();
+  assert.deepEqual(users, ['src/dashboard/serverAccess.js', 'src/lib/hostAccess.js']);
 });
 
 test('the manifest is localized: every __MSG_ key exists in every language, and the languages match the in-app UI', () => {

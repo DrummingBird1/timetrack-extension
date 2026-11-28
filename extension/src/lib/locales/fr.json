@@ -445,7 +445,7 @@
   "bk.needPassphrase": "La sauvegarde est chiffrée : mot de passe requis",
   "bk.davOk": "Serveur WebDAV : version {name} enregistrée",
   "set.dav": "Serveur WebDAV avec historique des versions",
-  "set.davDesc": "Chaque sauvegarde est un nouveau fichier dans un dossier https de votre serveur (Nextcloud, etc.) : une bonne sauvegarde précédente n'est jamais écrasée. Le serveur doit autoriser les requêtes PUT, GET, DELETE et PROPFIND inter-origines (CORS).",
+  "set.davDesc": "Chaque sauvegarde est un nouveau fichier dans un dossier https de votre serveur (Nextcloud, etc.) : une bonne sauvegarde précédente n'est jamais écrasée. Le serveur doit autoriser les requêtes PUT, GET, DELETE et PROPFIND inter-origines (CORS), ou vous pouvez donner à l'extension l'accès à ce serveur.",
   "set.davUrlPh": "https://server.example/dav/timetrack/",
   "set.davUserPh": "Identifiant",
   "set.davPassPh": "Mot de passe (conservé sur cet appareil uniquement)",
@@ -559,5 +559,11 @@
   "err.noDays": "Cette sauvegarde ne contient aucun jour à restaurer",
   "err.noUndo": "Aucun remplacement à annuler",
   "doc.dashboard": "Tableau de bord",
-  "doc.focus": "Mode concentration"
+  "doc.focus": "Mode concentration",
+  "host.allowBtn": "Autoriser l'accès à ce serveur",
+  "host.needed": "Si {host} n'autorise pas CORS, l'extension doit pouvoir y accéder. L'accès concerne ce seul serveur et sert aux sauvegardes.",
+  "host.allowed": "L'extension a accès à {host}. Il est retiré quand vous modifiez ou effacez l'adresse.",
+  "host.granted": "Accès autorisé",
+  "host.denied": "L'accès n'a pas été autorisé",
+  "bk.networkNoAccess": "Serveur injoignable. S'il n'autorise pas CORS, appuyez sur « Autoriser l'accès à ce serveur » dans les réglages (vérifiez aussi le réseau, l'adresse et les redirections)"
 }

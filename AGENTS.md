@@ -294,7 +294,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 
 | File | Responsibility |
 |------|----------------|
-| `manifest.json` | MV3 manifest. Permissions: storage, tabs, idle, alarms, notifications, unlimitedStorage. Name, description and shortcut labels are `__MSG_…__` keys. |
+| `manifest.json` | MV3 manifest. Permissions: storage, tabs, idle, alarms, notifications, unlimitedStorage; optional: favicon and `https://*/*` (see `hostAccess.js`). Name, description and shortcut labels are `__MSG_…__` keys. |
 | `_locales/{he,en,ar,ru,es,fr}/messages.json` | Chrome's manifest localization (5 keys each): the store title/summary and shortcut labels. Not the in-app UI strings. |
 | `background.js` | Service worker entry = tracking engine + focus state machine + message router + alarms and event wiring. The self-contained parts live in `src/worker/`: `notifications.js` (limit/budget notifications, dedupe, snooze, storage warning), `jobs.js` (hourly jobs: auto backup, weekly summary, stale-backup warning, scheduled report), `focusState.js` (focus-session state helpers). |
 | `src/lib/utils.js` | Pure helpers: dates/day-keys, domain extraction (`registrableDomain`), duration formatting, favicons. No chrome/DOM. |
@@ -313,6 +313,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/csvimport.js` | Tolerant CSV parser/mapper for imports (aliased headers, RescueTime-style, hourly detail). |
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
+| `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |
@@ -526,7 +527,7 @@ at start / on each work resume) redirect any blocked tab to `src/blocked/blocked
 address is bare: the page the tab was on is kept in `storage.session` under `K.blocked(tabId)` (removed with the
 tab) and the block page never reads a URL from its own query string. The popup starts/stops sessions via
 `startFocus`/`stopFocus`/`getFocus`; `chrome.commands` also toggles focus/tracking.
-No host permissions — redirection uses the existing `tabs` API.
+No host permission is needed for it: redirection uses the existing `tabs` API.
 
 1.5.0 additions: **strict mode** (`focus.strict`, snapshotted into the session) removes
 every escape hatch during a work phase — `stopFocus` is refused (`{refused:true}`),
@@ -653,7 +654,7 @@ Four layers, all from `dist/` (pnpm — see "Run"):
   storage-quota warning are driven end-to-end. Keep them green when touching backup,
   tracking or focus.
 - **Guards** — `package.test.js` (the permission set is exactly the documented one, no
-  host permissions, CSP-safe pages, every import resolves), `contrast.test.js` (WCAG AA
+  required host permissions, CSP-safe pages, every import resolves), `contrast.test.js` (WCAG AA
   from the CSS tokens), `docs.test.js` (READMEs, site translations and privacy cards
   in parity; manifest/CHANGELOG/banner agree on the version), `release-notes.test.js`.
 - **End-to-end** — `pnpm test:e2e` (`--test-concurrency=1`, ~85 cases, a couple of

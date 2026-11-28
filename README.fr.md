@@ -47,7 +47,7 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 - **Plus de moyens de protéger vos données** — sauvegardes planifiées vers un dossier de votre ordinateur ou un serveur WebDAV avec historique des versions, vérification d'un fichier de sauvegarde sans le restaurer, restauration d'une plage de dates ou des réglages seulement, rapports HTML hebdomadaires ou mensuels, et alerte quand les sauvegardes cessent de fonctionner.
 - **Export/import** — JSON (sauvegarde complète) et CSV (tout, ou seulement la vue actuelle).
 - **Six langues** — hébreu, anglais, arabe, russe, espagnol et français, avec changement en direct.
-- **Confidentialité** — aucune permission `host`, aucun suivi externe, aucun appel réseau involontaire (les icônes sont générées localement), suppression automatique des anciennes données.
+- **Confidentialité** — aucune permission `host` obligatoire, aucun suivi externe, aucun appel réseau involontaire (les icônes sont générées localement), suppression automatique des anciennes données.
 - **Budgets hebdomadaires par catégorie** — plafonnez le temps par catégorie chaque semaine, avec des barres de progression dans la Vue d'ensemble et des alertes à 80 % et 100 %.
 - **Plus d'analyses** — tendance hebdomadaire du score de concentration avec votre meilleure semaine, série d'objectifs atteints, et comparaison de deux périodes au choix avec les plus grands changements par site.
 - **Sessions de concentration plus malignes** — démarrage automatique planifié, mode strict sans sortie anticipée, option « pause de 10 minutes » sur la page de blocage et historique des sessions.
@@ -120,4 +120,4 @@ archive/                 ← superseded assets (old images/build versions)
 | `notifications` | Alertes pour les limites de temps |
 | `favicon` (optionnel) | Vraies icônes de site depuis le cache local de Chrome — uniquement si activé manuellement |
 
-Aucune permission `host`, et aucun accès au contenu des pages — uniquement le nom de domaine.
+Aucune permission `host` n'est exigée, et il n'y a aucun accès au contenu des pages : uniquement le nom de domaine. L'accès à votre serveur WebDAV ou de sauvegarde est facultatif : Chrome ne le demande que lorsque vous appuyez sur son bouton.

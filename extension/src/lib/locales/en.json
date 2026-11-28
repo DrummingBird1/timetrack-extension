@@ -445,7 +445,7 @@
   "bk.needPassphrase": "The backup is encrypted — a passphrase is required",
   "bk.davOk": "WebDAV server: saved version {name}",
   "set.dav": "WebDAV server with version history",
-  "set.davDesc": "Each backup is saved as a new file in an https folder on your own server (Nextcloud and others), so an earlier good backup is never overwritten. The server must allow cross-origin (CORS) PUT, GET, DELETE and PROPFIND requests.",
+  "set.davDesc": "Each backup is saved as a new file in an https folder on your own server (Nextcloud and others), so an earlier good backup is never overwritten. The server must allow cross-origin (CORS) PUT, GET, DELETE and PROPFIND requests, or you can give the extension access to it.",
   "set.davUrlPh": "https://server.example/dav/timetrack/",
   "set.davUserPh": "User name",
   "set.davPassPh": "Password (kept on this device only)",
@@ -559,5 +559,11 @@
   "err.noDays": "This backup holds no days that can be restored",
   "err.noUndo": "There is no replace to undo",
   "doc.dashboard": "Dashboard",
-  "doc.focus": "Focus mode"
+  "doc.focus": "Focus mode",
+  "host.allowBtn": "Allow access to this server",
+  "host.needed": "If {host} does not allow CORS, the extension needs access to it. The access is to this server only and is used for backups.",
+  "host.allowed": "The extension has access to {host}. It is removed when you change or clear the address.",
+  "host.granted": "Access allowed",
+  "host.denied": "Access was not allowed",
+  "bk.networkNoAccess": "Could not reach the server. If it does not allow CORS, press \"Allow access to this server\" in Settings (also check the network, the address and redirects)"
 }

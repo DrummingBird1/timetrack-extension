@@ -445,7 +445,7 @@
   "bk.needPassphrase": "La copia está cifrada: se necesita la contraseña",
   "bk.davOk": "Servidor WebDAV: versión {name} guardada",
   "set.dav": "Servidor WebDAV con historial de versiones",
-  "set.davDesc": "Cada copia se guarda como un archivo nuevo en una carpeta https de tu servidor (Nextcloud y otros), así que una copia anterior buena nunca se sobrescribe. El servidor debe permitir solicitudes PUT, GET, DELETE y PROPFIND entre orígenes (CORS).",
+  "set.davDesc": "Cada copia se guarda como un archivo nuevo en una carpeta https de tu servidor (Nextcloud y otros), así que una copia anterior buena nunca se sobrescribe. El servidor debe permitir solicitudes PUT, GET, DELETE y PROPFIND entre orígenes (CORS), o puedes dar a la extensión acceso a él.",
   "set.davUrlPh": "https://server.example/dav/timetrack/",
   "set.davUserPh": "Usuario",
   "set.davPassPh": "Contraseña (solo en este dispositivo)",
@@ -559,5 +559,11 @@
   "err.noDays": "Esta copia no contiene días que se puedan restaurar",
   "err.noUndo": "No hay ningún reemplazo que deshacer",
   "doc.dashboard": "Panel",
-  "doc.focus": "Modo concentración"
+  "doc.focus": "Modo concentración",
+  "host.allowBtn": "Permitir el acceso a este servidor",
+  "host.needed": "Si {host} no permite CORS, la extensión necesita acceso a él. El acceso es solo a este servidor y se usa para las copias.",
+  "host.allowed": "La extensión tiene acceso a {host}. Se retira al cambiar o borrar la dirección.",
+  "host.granted": "Acceso permitido",
+  "host.denied": "No se permitió el acceso",
+  "bk.networkNoAccess": "No se pudo contactar con el servidor. Si no permite CORS, pulsa «Permitir el acceso a este servidor» en Ajustes (revisa también la red, la dirección y las redirecciones)"
 }
