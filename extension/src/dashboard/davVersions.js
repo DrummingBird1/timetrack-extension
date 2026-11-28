@@ -5,6 +5,7 @@ import { clamp, esc } from '../lib/utils.js';
 import { t } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send } from './core.js';
 import { davVersions, restoreDavVersion } from './dataio.js';
+import { errorText } from '../lib/errors.js';
 
 async function persist(patch) {
   setSettings(await saveSettings(patch));
@@ -34,7 +35,7 @@ async function showVersions() {
   try {
     names = await davVersions();
   } catch (e) {
-    toast(e.message, 'error');
+    toast(errorText(e), 'error');
     return;
   }
   const { deviceId } = await getMeta();
@@ -56,7 +57,7 @@ async function showVersions() {
       try {
         await restoreDavVersion(name);
       } catch (e) {
-        toast(e.message, 'error');
+        toast(errorText(e), 'error');
       }
     });
     list.appendChild(row);

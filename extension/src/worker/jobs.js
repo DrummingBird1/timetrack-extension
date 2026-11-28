@@ -9,6 +9,7 @@ import { evaluateAchievements } from '../lib/achievementContext.js';
 import { aggregateDomains, byCategory, focusScore, topSites, totalTime } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
 import { markNotified, maybeStorageWarning, notifiedSet, notify } from './notifications.js';
+import { errorText } from '../lib/errors.js';
 
 // Auto-backup, the weekly summary and the storage warning. Run from the 60-minute alarm and, as a
 // safety net, from the 1-minute tick (throttled by meta.lastHourlyJobs).
@@ -56,7 +57,7 @@ async function maybeAutoBackup() {
   try {
     await runAutoBackup();                           // only the targets that are due
   } catch (e) {
-    await saveSettings({ backup: { lastBackupStatus: `⚠️ ${e.message}` } });
+    await saveSettings({ backup: { lastBackupStatus: `⚠️ ${errorText(e)}` } });
   }
   await warnIfBackupStale(await getSettings());
 }

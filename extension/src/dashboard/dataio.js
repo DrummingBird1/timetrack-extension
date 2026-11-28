@@ -8,6 +8,7 @@ import { categorize } from '../lib/categories.js';
 import { parseUsageCsv } from '../lib/csvimport.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, settings, setSettings, cache, setAllCache, toast, actions, send } from './core.js';
+import { errorText } from '../lib/errors.js';
 
 /**
  * Run `attempt(passphrase)`, asking for the passphrase while it says one is needed or the one used is
@@ -44,7 +45,7 @@ export async function startRestoreFlow() {
     const got = await withPassphrase((passphrase) => peekSync({ passphrase }));
     if (got) showRestorePreview(got.value, (choice) => doRestore(got.passphrase, choice));
   } catch (e) {
-    toast(e.message, 'error');
+    toast(errorText(e), 'error');
   }
 }
 
@@ -55,8 +56,6 @@ function importNotes(r) {
   if (r.retentionRelaxed) notes.push(t('toast.retentionKept'));
   return notes.length ? ` ${notes.join(' ')}` : '';
 }
-
-const importError = (err) => (err.code === 'BAD_SNAPSHOT' ? t('import.badFile') : err.message);
 
 /** Re-read everything the dashboard shows after the stored data (or the settings in it) changed. */
 async function afterDataChange() {
@@ -124,7 +123,7 @@ function showRestorePreview(preview, onConfirm) {
     try {
       await onConfirm(choice);
     } catch (e) {
-      toast(e.message, 'error');
+      toast(errorText(e), 'error');
     }
   });
 }
@@ -171,7 +170,7 @@ export async function undoReplace() {
     await afterDataChange();
     toast(t('toast.undone', { n: r.days }), 'success');
   } catch (err) {
-    toast(t('toast.importErr', { e: importError(err) }), 'error');
+    toast(t('toast.importErr', { e: errorText(err) }), 'error');
   }
 }
 
@@ -252,7 +251,7 @@ export async function handleImport(e) {
       : t('toast.imported', { n: r.days, mode: modeLabel });
     toast(msg + importNotes(r), 'success');
   } catch (err) {
-    toast(t('toast.importErr', { e: err instanceof SyntaxError ? t('import.badFile') : importError(err) }), 'error');
+    toast(t('toast.importErr', { e: err instanceof SyntaxError ? t('import.badFile') : errorText(err) }), 'error');
   } finally {
     e.target.value = '';
   }
@@ -275,7 +274,7 @@ export async function handleVerify(e) {
       toast(t(r.checksum === 'match' ? 'verify.ok' : 'verify.okNoChecksum', { n: r.days }), 'success');
     }
   } catch (err) {
-    toast(err instanceof SyntaxError ? t('import.badFile') : err.message, 'error');
+    toast(err instanceof SyntaxError ? t('import.badFile') : errorText(err), 'error');
   } finally {
     e.target.value = '';
   }
@@ -295,7 +294,7 @@ export async function handleCsvImport(e) {
     actions.renderStorageInfo();
     toast((skipped ? t('toast.importedCsvSkipped', { n: count, s: skipped }) : t('toast.importedCsv', { n: count })) + importNotes(r), 'success');
   } catch (err) {
-    const message = err.code === 'NO_COLUMNS' ? t('csv.badHeader') : err.code === 'NO_ROWS' ? t('csv.noRows') : importError(err);
+    const message = err.code === 'NO_COLUMNS' ? t('csv.badHeader') : err.code === 'NO_ROWS' ? t('csv.noRows') : errorText(err);
     toast(t('toast.importErr', { e: message }), 'error');
   } finally {
     e.target.value = '';

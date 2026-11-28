@@ -551,5 +551,13 @@
   "confirm.damaged": "Esta copia no coincide con su suma de comprobación: se modificó o está dañada. ¿Restaurarla igualmente?",
   "confirm.replace": "Reemplazar sobrescribe tus datos locales y borra los días que no están en el archivo: {n}. Podrás deshacerlo en Ajustes. ¿Continuar?",
   "detail.coveredBy": "Este sitio está cubierto por la regla «no registrar» de {d}. Puedes quitarla en Ajustes.",
-  "sites.limitFrom": "Aquí se aplica el límite de {d}: {n} minutos al día"
+  "sites.limitFrom": "Aquí se aplica el límite de {d}: {n} minutos al día",
+  "err.badPassphrase": "Contraseña incorrecta o copia dañada",
+  "err.notEncrypted": "El archivo no está cifrado",
+  "err.tooLarge": "La copia es demasiado grande para abrirla",
+  "err.noSettings": "Esta copia no contiene ajustes",
+  "err.noDays": "Esta copia no contiene días que se puedan restaurar",
+  "err.noUndo": "No hay ningún reemplazo que deshacer",
+  "doc.dashboard": "Panel",
+  "doc.focus": "Modo concentración"
 }

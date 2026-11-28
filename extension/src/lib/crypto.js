@@ -64,7 +64,7 @@ export function isEncrypted(obj) {
  * salt/iv/ct all land here too, since fromB64/deriveKey are inside the try).
  */
 export async function decryptJSON(envelope, passphrase) {
-  if (!isEncrypted(envelope)) throw new Error('הקובץ אינו מוצפן');
+  if (!isEncrypted(envelope)) throw Object.assign(new Error('the file is not encrypted'), { code: 'NOT_ENCRYPTED' });
   // The envelope names its own iteration count (older backups used fewer). Clamp it: a hostile file
   // could otherwise ask for billions of rounds and hang the page.
   const iterations = Math.min(Math.max(Number(envelope.iterations) || LEGACY_ITERATIONS, 1000), MAX_ITERATIONS);
@@ -74,6 +74,6 @@ export async function decryptJSON(envelope, passphrase) {
       { name: 'AES-GCM', iv: fromB64(envelope.iv) }, key, fromB64(envelope.ct)));
     return JSON.parse(dec.decode(envelope.zip === 'gzip' ? await gunzip(pt) : pt));
   } catch {
-    throw Object.assign(new Error('סיסמת הפענוח שגויה או שהקובץ פגום'), { code: 'BAD_PASSPHRASE' });
+    throw Object.assign(new Error('wrong passphrase, or the backup is damaged'), { code: 'BAD_PASSPHRASE' });
   }
 }

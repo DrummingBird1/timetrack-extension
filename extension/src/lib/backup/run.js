@@ -9,6 +9,7 @@ import { backupToEndpoint } from './endpoint.js';
 import { backupToLocalFolder } from './folder.js';
 import { backupToDav } from './dav.js';
 import { enabledTargets, getBackupState, isDue, retryDelay, saveTargetState, syncBackupTargets } from './state.js';
+import { errorText } from '../errors.js';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -103,7 +104,7 @@ async function runDue(force) {
       const fails = (state[id].fails || 0) + 1;
       await saveTargetState(id, {
         lastAttempt: Date.now(), fails, nextAt: Date.now() + retryDelay(fails, interval), ok: false,
-        line: t('bk.targetFailed', { target: t(`bk.target.${id}`), error: e.message }),
+        line: t('bk.targetFailed', { target: t(`bk.target.${id}`), error: errorText(e) }),
       });
     }
   }

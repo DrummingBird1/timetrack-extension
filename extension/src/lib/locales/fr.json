@@ -551,5 +551,13 @@
   "confirm.damaged": "Cette sauvegarde ne correspond pas à sa somme de contrôle : elle a été modifiée ou endommagée. La restaurer quand même ?",
   "confirm.replace": "Remplacer écrase vos données locales et supprime les jours absents du fichier : {n}. Vous pourrez annuler dans les réglages. Continuer ?",
   "detail.coveredBy": "Ce site est couvert par la règle « ne pas suivre » de {d}. Vous pouvez la retirer dans les réglages.",
-  "sites.limitFrom": "La limite de {d} s'applique ici : {n} minutes par jour"
+  "sites.limitFrom": "La limite de {d} s'applique ici : {n} minutes par jour",
+  "err.badPassphrase": "Mot de passe incorrect ou sauvegarde endommagée",
+  "err.notEncrypted": "Le fichier n'est pas chiffré",
+  "err.tooLarge": "La sauvegarde est trop volumineuse pour être ouverte",
+  "err.noSettings": "Cette sauvegarde ne contient aucun réglage",
+  "err.noDays": "Cette sauvegarde ne contient aucun jour à restaurer",
+  "err.noUndo": "Aucun remplacement à annuler",
+  "doc.dashboard": "Tableau de bord",
+  "doc.focus": "Mode concentration"
 }

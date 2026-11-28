@@ -914,6 +914,24 @@ test('site details: a site covered by a "never track" rule on its main domain sa
   assert.equal(await page.$('#detailTrackToggle'), null);
 });
 
+test('page titles and file errors follow the chosen language', async () => {
+  await ext.saveSettings({ language: 'fr' });
+  await page.reload();
+  await page.waitForFunction(() => document.title === 'TimeTrack — Tableau de bord', { timeout: 8000 });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
+  try {
+    await openTab('settings');
+    await page.select('#importScope', 'settings');
+    const file = path.join(dir, 'no-settings.json');
+    fs.writeFileSync(file, JSON.stringify({ app: 'TimeTrack', days: {} }));
+    await (await page.$('#importFile')).uploadFile(file);
+    await page.waitForFunction(() => /aucun réglage/.test(document.querySelector('#toast').textContent), { timeout: 8000 });
+    await page.select('#importScope', 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // ------------------------------------------------------ command palette
 test('command palette: Ctrl+K filters sites and screens, Enter runs the choice, Escape closes it', async () => {
   await openTab('overview');

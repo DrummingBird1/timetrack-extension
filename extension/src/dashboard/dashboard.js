@@ -29,6 +29,7 @@ async function applyLanguage() {
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   localize(document);
+  document.title = `TimeTrack — ${t('doc.dashboard')}`;
   $('#pageTitle').textContent = t(`title.${currentTab}`);
   $('#pageSubtitle').textContent = t(`sub.${currentTab}`);
 }

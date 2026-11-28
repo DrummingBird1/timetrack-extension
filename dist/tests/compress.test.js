@@ -55,5 +55,5 @@ test('an encrypted envelope can carry compressed data, and says so', async () =>
   assert.ok(zipped.ct.length < plain.ct.length / 2, 'compressing before encrypting is what makes the ciphertext small');
   assert.deepEqual(await decryptJSON(zipped, 'p@ss'), obj);
   assert.deepEqual(await decryptJSON(plain, 'p@ss'), obj);
-  await assert.rejects(() => decryptJSON(zipped, 'wrong'), /סיסמת הפענוח/);
+  await assert.rejects(() => decryptJSON(zipped, 'wrong'), (e) => e.code === 'BAD_PASSPHRASE');
 });

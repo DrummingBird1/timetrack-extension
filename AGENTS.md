@@ -335,6 +335,9 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
   loaded via `<script type="module">` and the SW's `"type": "module"`. Keep it
   that way unless there's a strong reason; charts are hand-rolled SVG precisely to
   avoid a Chart.js-style dependency and CSP headaches.
+- **Errors and text:** an error of ours carries a `code` (plain English `message`); what the user sees is
+  chosen at display time with `errorText()` (`lib/errors.js`). `translation.test.js` fails on Hebrew
+  written into code outside the per-language tables in `utils.js`.
 - **CSP:** extension pages forbid inline scripts. No inline `onclick`, no `eval`.
   Inline `style="..."` attributes are fine and used for data-driven styling.
 - **Pure vs. effectful split:** `utils.js` and `stats.js` must stay free of
@@ -694,8 +697,6 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
   1.6.0 (list version 2026-10-22).
-- **Left over from the pre-2.0 audit:** some decryption error strings in `crypto.js` (and the chart
-  duration units) are still Hebrew only.
 - Deferred ideas: per-device day merge (the install ID is already in every backup), incremental
   backup upload, S3-style targets, a per-day limit per tag, a "replay the tour" button, a weekly
   email summary (only an in-browser notification and the HTML report exist today).

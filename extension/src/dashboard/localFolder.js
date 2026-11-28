@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.js';
 import { getMeta } from '../lib/storage.js';
 import { generateReport } from '../lib/reportjob.js';
 import { $, settings, setSettings, toast, send } from './core.js';
+import { errorText } from '../lib/errors.js';
 
 async function persist(patch) {
   setSettings(await saveSettings(patch));
@@ -46,7 +47,7 @@ async function downloadReportNow() {
   try {
     report = await generateReport(frequency);
   } catch (e) {
-    toast(e.message, 'error');
+    toast(errorText(e), 'error');
     return;
   }
   const url = URL.createObjectURL(new Blob([report.html], { type: 'text/html;charset=utf-8' }));
@@ -74,7 +75,7 @@ export function wireLocalFolder() {
       await persist({ backup: { localEnabled: true } });
       toast(t('local.chosen', { n: handle.name }), 'success');
     } catch (err) {
-      if (err && err.name !== 'AbortError') toast(err.message, 'error');   // closing the picker is not an error
+      if (err && err.name !== 'AbortError') toast(errorText(err), 'error');   // closing the picker is not an error
     }
     renderLocalFolder();
   });

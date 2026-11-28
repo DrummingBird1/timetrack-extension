@@ -2,6 +2,8 @@
 // Each function renders into a container element. Colors come from CSS vars so
 // charts follow the active theme.
 
+import { durationShort } from './utils.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 let gradientSeq = 0;   // makes each bar chart's gradient id unique (see barChart)
 
@@ -160,7 +162,7 @@ export function heatmap(container, matrix, { weekdayLabels = [], hourFmt = (h) =
         class: 'heat-cell',
       }, svg);
       el('title', {}, rect).textContent =
-        `${weekdayLabels[r] || r} ${hourFmt(c)}: ${formatSecShort(v)}`;
+        `${weekdayLabels[r] || r} ${hourFmt(c)}: ${durationShort(v)}`;
     }
   }
   // Hour ticks every 3 hours.
@@ -170,13 +172,6 @@ export function heatmap(container, matrix, { weekdayLabels = [], hourFmt = (h) =
     }, svg);
     t.textContent = c;
   }
-}
-
-function formatSecShort(s) {
-  s = Math.round(s);
-  if (s >= 3600) return `${(s / 3600).toFixed(1)} שע׳`;
-  if (s >= 60) return `${Math.round(s / 60)} דק׳`;
-  return `${s} שנ׳`;
 }
 
 /**

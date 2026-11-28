@@ -244,6 +244,15 @@ export function formatDuration(totalSeconds, { compact = false } = {}) {
   return `${s} ${u.s}`;
 }
 
+/** One unit only, for tight places such as chart tooltips: "1.5 h", "42 m", "7 s". */
+export function durationShort(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const u = DURATION_UNITS[durLang];
+  if (s >= 3600) return `${(s / 3600).toFixed(1)} ${u.h}`;
+  if (s >= 60) return `${Math.round(s / 60)} ${u.m}`;
+  return `${s} ${u.s}`;
+}
+
 /** Clock format HH:MM:SS / MM:SS for live counters. */
 export function formatClock(totalSeconds) {
   totalSeconds = Math.max(0, Math.round(totalSeconds));

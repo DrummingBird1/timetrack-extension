@@ -5,15 +5,15 @@ import { registrableDomain } from './utils.js';
 
 // `score`: +1 productive, 0 neutral, -1 distracting — feeds the focus score.
 export const CATEGORY_DEFS = {
-  productivity:  { label: 'פרודוקטיביות',   color: '#34d399', score: 1 },
-  reference:     { label: 'מידע ולמידה',     color: '#22d3ee', score: 1 },
-  communication: { label: 'תקשורת',          color: '#2dd4bf', score: 0 },
-  news:          { label: 'חדשות',           color: '#60a5fa', score: 0 },
-  finance:       { label: 'פיננסים',         color: '#818cf8', score: 0 },
-  shopping:      { label: 'קניות',           color: '#a78bfa', score: -1 },
-  social:        { label: 'רשתות חברתיות',   color: '#f472b6', score: -1 },
-  entertainment: { label: 'בידור',           color: '#fbbf24', score: -1 },
-  other:         { label: 'אחר',             color: '#94a3b8', score: 0 },
+  productivity:  { color: '#34d399', score: 1 },
+  reference:     { color: '#22d3ee', score: 1 },
+  communication: { color: '#2dd4bf', score: 0 },
+  news:          { color: '#60a5fa', score: 0 },
+  finance:       { color: '#818cf8', score: 0 },
+  shopping:      { color: '#a78bfa', score: -1 },
+  social:        { color: '#f472b6', score: -1 },
+  entertainment: { color: '#fbbf24', score: -1 },
+  other:         { color: '#94a3b8', score: 0 },
 };
 
 export const CATEGORY_ORDER = [

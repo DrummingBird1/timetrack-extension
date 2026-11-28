@@ -5,6 +5,7 @@ import { rangeKeys, keysBetween, addDays, dayKey, formatDuration } from './utils
 import { t, setLang, getLang, dir, locale, categoryLabel } from './i18n.js';
 import { buildReport, renderReportHtml, reportPeriod } from './report.js';
 import { loadFolderHandle, folderPermission, writeReportToFolder } from './localbackup.js';
+import { errorText } from './errors.js';
 
 /**
  * Build the report for a period. `frequency` picks the period (see reportPeriod); the days before it
@@ -51,7 +52,7 @@ export async function runScheduledReport(now = new Date()) {
     await saveMeta({ lastReportId: period.id, lastReportAt: now.getTime(), lastReportStatus: `ok:${r.name}` });
     return { ran: true, name: r.name };
   } catch (e) {
-    await saveMeta({ lastReportStatus: `error:${e.message}` });
+    await saveMeta({ lastReportStatus: `error:${errorText(e)}` });
     throw e;
   }
 }

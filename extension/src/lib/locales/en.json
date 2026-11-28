@@ -551,5 +551,13 @@
   "confirm.damaged": "This backup does not match its checksum: it was changed or damaged. Restore it anyway?",
   "confirm.replace": "Replace overwrites your local data and deletes the days that are not in the file: {n}. You can undo it afterwards in Settings. Continue?",
   "detail.coveredBy": "This site is covered by the \"never track\" rule for {d}. You can remove that rule in Settings.",
-  "sites.limitFrom": "The limit for {d} applies here: {n} minutes a day"
+  "sites.limitFrom": "The limit for {d} applies here: {n} minutes a day",
+  "err.badPassphrase": "Wrong passphrase, or the backup is damaged",
+  "err.notEncrypted": "The file is not encrypted",
+  "err.tooLarge": "The backup is too large to open",
+  "err.noSettings": "This backup holds no settings",
+  "err.noDays": "This backup holds no days that can be restored",
+  "err.noUndo": "There is no replace to undo",
+  "doc.dashboard": "Dashboard",
+  "doc.focus": "Focus mode"
 }

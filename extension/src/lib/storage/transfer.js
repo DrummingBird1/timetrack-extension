@@ -41,7 +41,7 @@ async function restoreSettings(fromBackup) {
  */
 export async function importSettingsOnly(snapshot, { allowDamaged = false } = {}) {
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
-  if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT' });
+  if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT', reason: 'no-settings' });
   if (!allowDamaged) await assertIntact(snapshot);
   await restoreSettings(clean.settings);
   return { days: 0, dropped: clean.dropped };
@@ -114,7 +114,7 @@ export function importAll(snapshot, options = {}) {
 async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true, allowDamaged = false } = {}) {
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
   const keys = Object.keys(clean.days);
-  if (mode === 'replace' && !keys.length) throw Object.assign(new Error('the backup has no usable days'), { code: 'BAD_SNAPSHOT' });
+  if (mode === 'replace' && !keys.length) throw Object.assign(new Error('the backup has no usable days'), { code: 'BAD_SNAPSHOT', reason: 'no-days' });
   if (!allowDamaged) await assertIntact(snapshot);
 
   // Real data never mixes with demo data: drop the demo first (it is only ever fake days).

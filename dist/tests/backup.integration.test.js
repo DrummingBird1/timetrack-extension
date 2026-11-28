@@ -437,7 +437,7 @@ test('decryptJSON still restores a legacy envelope encrypted at the old (150k) i
 test('a malformed encrypted envelope (bad salt) fails gracefully, not with a raw throw', async () => {
   const env = await crypto.encryptJSON({ x: 1 }, 'pw');
   const malformed = { ...env, salt: 'not-valid-base64!!!' };
-  await assert.rejects(() => crypto.decryptJSON(malformed, 'pw'), /סיסמת הפענוח שגויה או שהקובץ פגום/);
+  await assert.rejects(() => crypto.decryptJSON(malformed, 'pw'), (e) => e.code === 'BAD_PASSPHRASE');
 });
 
 // ---------- secrets never leave the device inside a snapshot ----------

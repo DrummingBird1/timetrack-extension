@@ -44,7 +44,6 @@ export function byCategory(domainAgg, categoryMap = {}) {
       key,
       t,
       share: total ? t / total : 0,
-      label: categoryDef(key).label,
       color: categoryDef(key).color,
     }))
     .sort((a, b) => b.t - a.t);

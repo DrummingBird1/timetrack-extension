@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 ## [Unreleased]
 
 ### Fixed
+- Backup, decryption and file errors, heatmap tooltips and page titles that showed Hebrew or English in
+  every language now follow the chosen language.
 - A "never track", focus-list or daily-limit rule on a multi-product domain covers its products again:
   since 2.0 a rule on google.com no longer applied to Gmail or Docs, so they were recorded. A daily limit
   counts everything it covers. A rule on mail.google.com still covers only Gmail. Time already recorded

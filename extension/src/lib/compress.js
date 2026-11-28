@@ -42,7 +42,7 @@ export async function gunzip(bytes, maxBytes = MAX_INFLATED_BYTES) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > maxBytes) { await reader.cancel(); throw new Error('decompressed data is too large'); }
+    if (total > maxBytes) { await reader.cancel(); throw Object.assign(new Error('decompressed data is too large'), { code: 'TOO_LARGE' }); }
     parts.push(value);
   }
   const out = new Uint8Array(total);
