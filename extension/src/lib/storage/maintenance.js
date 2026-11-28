@@ -68,7 +68,7 @@ export function clearAllData() {
     await chrome.storage.local.set({ [K.INDEX]: [] });
 
     const meta = { ...(await getMeta()) };
-    for (const field of ['achievements', 'lastReportId', 'lastReportAt', 'lastReportStatus', 'lastWeeklySummary']) delete meta[field];
+    for (const field of ['achievements', 'achievementsAnnounced', 'lastReportId', 'lastReportAt', 'lastReportStatus', 'lastWeeklySummary']) delete meta[field];
     await chrome.storage.local.set({ [K.META]: { ...meta, firstDay: null, demoDays: [] } });
 
     const targets = all[K.BACKUP_STATE];

@@ -2,7 +2,7 @@
 // Part of the service worker; background.js owns the event wiring.
 
 import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
-import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
+import { dayKey, keysBetween, startOfWeek, ruleCovers } from '../lib/utils.js';
 import { categorize } from '../lib/categories.js';
 import { categorySeconds, domainInTag, tagSeconds } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
@@ -35,6 +35,10 @@ async function isSnoozedKey(key) {
   const set = await snoozedSet();
   return !!(set[key] && Date.now() < set[key]);
 }
+/** The notification keys that carry a snooze button: every kind of limit and budget. */
+const SNOOZABLE = ['daily:', 'site:', 'cat:', 'tag:'];
+export const isSnoozable = (key) => SNOOZABLE.some((prefix) => key.startsWith(prefix));
+
 export async function setSnoozeKey(key) {
   const set = await snoozedSet();
   set[key] = Date.now() + SNOOZE_MS;
@@ -73,18 +77,21 @@ export async function checkLimits(settings, domain) {
       }
     }
   }
-  if (domain && settings.siteLimits[domain] > 0) {
-    const limitSec = settings.siteLimits[domain] * 60;
-    const used = day.domains[domain]?.t || 0;
-    const baseKey = `site:${today}:${domain}`;
+  // Every limit that covers the site being visited: its own, and one on the multi-product domain it
+  // belongs to. A limit counts all the time it covers (google.com: Search, Gmail, Docs together).
+  for (const [rule, minutes] of Object.entries(settings.siteLimits)) {
+    if (!(minutes > 0) || !ruleCovers(rule, domain)) continue;
+    const limitSec = minutes * 60;
+    const used = Object.entries(day.domains).reduce((sum, [d, rec]) => sum + (ruleCovers(rule, d) ? rec.t || 0 : 0), 0);
+    const baseKey = `site:${today}:${rule}`;
     if (!(await isSnoozedKey(baseKey))) {
       const warnKey = `${baseKey}:80`;
       if (!set[warnKey] && used >= limitSec * 0.8 && used < limitSec) {
-        notifyLimit(warnKey, t('notif.siteLimitWarn.title'), t('notif.siteLimitWarn.body', { d: domain, n: settings.siteLimits[domain] }));
+        notifyLimit(warnKey, t('notif.siteLimitWarn.title'), t('notif.siteLimitWarn.body', { d: rule, n: minutes }));
         await markNotified(warnKey);
       }
       if (!set[baseKey] && used >= limitSec) {
-        notifyLimit(baseKey, t('notif.siteLimit.title'), t('notif.siteLimit.body', { d: domain, n: settings.siteLimits[domain] }));
+        notifyLimit(baseKey, t('notif.siteLimit.title'), t('notif.siteLimit.body', { d: rule, n: minutes }));
         await markNotified(baseKey);
       }
     }

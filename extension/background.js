@@ -7,11 +7,11 @@
 // trackable. State survives SW restarts via chrome.storage.session.
 
 import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
-import { domainFromUrl, dayKey } from './src/lib/utils.js';
+import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
-import { checkLimits, notify, setSnoozeKey } from './src/worker/notifications.js';
+import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
 import { runHourlyJobs } from './src/worker/jobs.js';
 import { blockingLive, focusView, isBlocked, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
 
@@ -162,7 +162,7 @@ async function queryActive(settings) {
 function shouldCount(settings, st, info) {
   if (!settings.enabled) return false;
   if (!info.domain) return false;
-  if (settings.blacklist.includes(info.domain)) return false;
+  if (coveredBy(settings.blacklist, info.domain)) return false;
   const active = st.focused && !st.idle;
   if (active) return true;
   // Background audio keeps counting only if the user opted in.
@@ -226,7 +226,7 @@ function updateBadge(settings, counting) {
 chrome.notifications.onButtonClicked.addListener(async (notificationId, buttonIndex) => {
   if (buttonIndex !== 0) return;
   const baseKey = notificationId.endsWith(':80') ? notificationId.slice(0, -3) : notificationId;
-  if (baseKey.startsWith('daily:') || baseKey.startsWith('site:') || baseKey.startsWith('cat:')) {
+  if (isSnoozable(baseKey)) {
     await setSnoozeKey(baseKey);
     try { chrome.notifications.clear(notificationId); } catch { /* already gone */ }
   }

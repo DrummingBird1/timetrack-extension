@@ -85,7 +85,7 @@
   "set.audible": "Contar audio en segundo plano",
   "set.audibleDesc": "Sigue contando mientras se reproduce sonido",
   "set.group": "Agrupar subdominios",
-  "set.groupDesc": "mail.google.com → google.com",
+  "set.groupDesc": "blog.example.com → example.com. Productos como Gmail y Docs se cuentan por separado, y una regla sobre google.com también los cubre",
   "set.weekStart": "La semana comienza el",
   "set.weekStartDesc": "Primer día de la semana",
   "day.sun": "Domingo",
@@ -549,5 +549,7 @@
   "restore.willDelete": "Se borrarán los días de este dispositivo que no están en la copia: {n}. «Deshacer el reemplazo» en Ajustes los recupera.",
   "restore.damaged": "⚠️ La suma de comprobación no coincide: la copia se modificó o dañó después de crearse.",
   "confirm.damaged": "Esta copia no coincide con su suma de comprobación: se modificó o está dañada. ¿Restaurarla igualmente?",
-  "confirm.replace": "Reemplazar sobrescribe tus datos locales y borra los días que no están en el archivo: {n}. Podrás deshacerlo en Ajustes. ¿Continuar?"
+  "confirm.replace": "Reemplazar sobrescribe tus datos locales y borra los días que no están en el archivo: {n}. Podrás deshacerlo en Ajustes. ¿Continuar?",
+  "detail.coveredBy": "Este sitio está cubierto por la regla «no registrar» de {d}. Puedes quitarla en Ajustes.",
+  "sites.limitFrom": "Aquí se aplica el límite de {d}: {n} minutos al día"
 }

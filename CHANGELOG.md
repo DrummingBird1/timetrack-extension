@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 ## [Unreleased]
 
 ### Fixed
+- A "never track", focus-list or daily-limit rule on a multi-product domain covers its products again:
+  since 2.0 a rule on google.com no longer applied to Gmail or Docs, so they were recorded. A daily limit
+  counts everything it covers. A rule on mail.google.com still covers only Gmail. Time already recorded
+  is not removed.
+- The snooze button on tag-budget notifications works.
+- "Turn tracking on / off" in the command palette could not turn tracking off until Settings had been opened.
+- An open dashboard now follows changes made in the popup, by shortcut or in another tab.
+- Achievements are checked every hour, not only when Insights is opened, and all new ones are announced.
 - One failing backup target no longer makes every target run again each hour, which pushed good versions
   out of the WebDAV and folder history. Each target now has its own schedule, retry delay (1, 2, 4… hours,
   never longer than the interval) and "no successful backup" warning.

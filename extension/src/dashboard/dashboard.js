@@ -13,6 +13,7 @@ import { wireCustomCompare } from './compare.js';
 import { wireDemo, updateDemoBanner } from './demo.js';
 import { wireProductNote, updateProductNote } from './productNote.js';
 import { wirePalette } from './palette.js';
+import { wireLiveRefresh } from './liveRefresh.js';
 import { wireWelcome, showWelcome } from './welcome.js';
 import { fillSettingsForm, filterSettings, renderStorageInfo, wireSettings } from './settings.js';
 
@@ -149,6 +150,7 @@ async function init() {
   wirePalette();
   wireWelcome();
   wireCustomCompare();
+  wireLiveRefresh();
 
   // modal dismissal
   $('#siteModal').addEventListener('click', (e) => { if (e.target.id === 'siteModal') closeModal(); });

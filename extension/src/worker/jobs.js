@@ -5,6 +5,7 @@ import { getDays, getMeta, getSettings, saveMeta, saveSettings } from '../lib/st
 import { addDays, dayKey, formatDuration, rangeKeys } from '../lib/utils.js';
 import { backupStaleDays, getBackupState, hasBackupTarget, runAutoBackup, syncBackupTargets } from '../lib/backup.js';
 import { runScheduledReport } from '../lib/reportjob.js';
+import { evaluateAchievements } from '../lib/achievementContext.js';
 import { aggregateDomains, byCategory, focusScore, topSites, totalTime } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
 import { markNotified, maybeStorageWarning, notifiedSet, notify } from './notifications.js';
@@ -20,6 +21,7 @@ export async function runHourlyJobs({ force = false } = {}) {
   await saveMeta({ lastHourlyJobs: Date.now() });
   await maybeAutoBackup();
   await maybeWeeklySummary();
+  await evaluateAchievements().catch(() => {});   // dated the day they are reached, not the day the panel is opened
   await runScheduledReport().catch(() => {});     // a report that can't be written is retried at the next hourly run
   await maybeStorageWarning(await getSettings());
 }

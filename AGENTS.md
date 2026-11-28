@@ -277,6 +277,10 @@ of one giant blob, which keeps writes cheap as history grows. Measured: reading 
 years of history takes ~90 ms, so pre-aggregated rollups were deliberately not built —
 revisit only if `scale.e2e.mjs` starts failing its budget.
 
+**Rules** (`blacklist`, the focus block and allow lists, `siteLimits`) are matched with
+`utils.ruleCovers(rule, domain)`, never with `includes()` or a direct key lookup: a rule on a
+`PRODUCT_HOSTS` domain also covers its products, and a site limit sums everything it covers.
+
 **Domains** are bucketed by registrable domain when `groupSubdomains` is on
 (`blog.example.com` → `example.com`), except for the known product subdomains of
 multi-product hosts (`PRODUCT_HOSTS` in `utils.js`: `mail.google.com` stays its own
@@ -307,6 +311,8 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~530 keys each), `fetch()`ed on demand. Add keys with `dist/tools/add-strings.mjs`. |
 | `src/lib/messages.js` | The typed UI ⇄ worker protocol (`MessageMap`, `sendMessage`, `parseMessage`). |
 | `src/lib/csvimport.js` | Tolerant CSV parser/mapper for imports (aliased headers, RescueTime-style, hourly detail). |
+| `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
+| `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |

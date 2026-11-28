@@ -6,7 +6,7 @@
 // kept as a set of domains, so "select all" covers the whole filtered list — not only
 // the rows that happen to be in the DOM.
 import { setSettingsMapEntries, removeSettingsMapEntries, setSettingsMapEntry, removeSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
-import { formatDuration, esc } from '../lib/utils.js';
+import { formatDuration, esc, ruleCovers } from '../lib/utils.js';
 import { categorize, categoryDef, CATEGORY_ORDER } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, sitesSource, iconFor, toast, send } from './core.js';
@@ -25,6 +25,8 @@ function buildRow(s) {
   const def = categoryDef(catKey);
   const pct = ((s.t / view.total) * 100).toFixed(1);
   const limit = settings.siteLimits[s.domain] || '';
+  // A limit on the multi-product domain applies here too; show it as the empty field's hint.
+  const inherited = Object.keys(settings.siteLimits).find((rule) => rule !== s.domain && ruleCovers(rule, s.domain));
   const isPinned = view.pinned.has(s.domain);
   const tr = document.createElement('tr');
   tr.dataset.domain = s.domain;
@@ -37,7 +39,7 @@ function buildRow(s) {
     <td>${formatDuration(s.t)}</td>
     <td>${s.v}</td>
     <td><div class="share-mini"><div class="bar"><div class="fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td>
-    <td><input type="number" class="limit-input" min="0" placeholder="—" value="${esc(limit)}" data-domain="${esc(s.domain)}" aria-label="${esc(t('th.limit'))}: ${esc(s.domain)}"></td>`;
+    <td><input type="number" class="limit-input" min="0" placeholder="${inherited ? settings.siteLimits[inherited] : '—'}"${inherited ? ` title="${esc(t('sites.limitFrom', { d: inherited, n: settings.siteLimits[inherited] }))}"` : ''} value="${esc(limit)}" data-domain="${esc(s.domain)}" aria-label="${esc(t('th.limit'))}: ${esc(s.domain)}"></td>`;
   return tr;
 }
 

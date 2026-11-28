@@ -861,6 +861,59 @@ test('"Back up now" does not report success when the backup failed', async () =>
   await ext.saveSettings({ backup: { endpointUrl: '' } });
 });
 
+async function runPaletteCommand(query) {
+  await page.keyboard.down('Control');
+  await page.keyboard.press('k');
+  await page.keyboard.up('Control');
+  await page.waitForSelector('#paletteModal:not(.hidden)');
+  await page.type('#paletteInput', query);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#paletteModal.hidden');
+}
+
+test('command palette: "turn tracking off" works before Settings was ever opened, and turns it back on', async () => {
+  await ext.saveSettings({ language: 'en', enabled: true });
+  await page.reload();
+  await page.waitForSelector('#summaryCards .stat-card');
+  await runPaletteCommand('tracking on / off');
+  await waitFor(async () => (await ext.getSettings()).enabled === false, { message: 'tracking turned off' });
+  await runPaletteCommand('tracking on / off');
+  await waitFor(async () => (await ext.getSettings()).enabled === true, { message: 'tracking turned on' });
+});
+
+test('an open dashboard follows changes made elsewhere, without overwriting a field being typed in', async () => {
+  await openTab('settings');
+  await ext.saveSettings({ theme: 'light', dailyGoalMinutes: 123 });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelector('#setDailyGoal').value === '123', { timeout: 8000 });
+
+  await page.focus('#setDailyGoal');
+  await page.$eval('#setDailyGoal', (e) => { e.value = '45'; });          // half-way through typing
+  await ext.saveSettings({ dailyGoalMinutes: 200 });
+  await sleep(2000);
+  assert.equal(await page.$eval('#setDailyGoal', (e) => e.value), '45');
+  await page.$eval('#setDailyGoal', (e) => e.blur());
+  await page.waitForFunction(() => document.querySelector('#setDailyGoal').value !== '45', { timeout: 8000 });
+});
+
+test('site details: a site covered by a "never track" rule on its main domain says so instead of offering a switch', async () => {
+  await ext.run(async (url) => {
+    const st = await import(url);
+    const { dayKey } = await import(url.replace('storage.js', 'utils.js'));
+    await st.addTime({ dateKey: dayKey(), domain: 'mail.google.com', seconds: 900, hour: 9 });
+    await st.updateSettingsList('blacklist', () => ['google.com']);
+    await st.setSettingsMapEntry('siteLimits', 'google.com', 30);
+  }, `${ext.base}src/lib/storage.js`);
+  await page.reload();
+  await openTab('sites');
+  await page.waitForSelector('#sitesBody tr input.limit-input[data-domain="mail.google.com"]');
+  assert.equal(await page.$eval('input.limit-input[data-domain="mail.google.com"]', (e) => e.placeholder), '30');
+  await page.evaluate(() => [...document.querySelectorAll('#sitesBody tr')].find((tr) => tr.querySelector('[data-domain="mail.google.com"]')).querySelector('.site-cell').click());
+  await page.waitForSelector('#siteModal:not(.hidden) #detailCovered');
+  assert.match(await text('#detailCovered'), /google\.com/);
+  assert.equal(await page.$('#detailTrackToggle'), null);
+});
+
 // ------------------------------------------------------ command palette
 test('command palette: Ctrl+K filters sites and screens, Enter runs the choice, Escape closes it', async () => {
   await openTab('overview');

@@ -85,7 +85,7 @@
   "set.audible": "Compter l'audio en arrière-plan",
   "set.audibleDesc": "Continuer à compter tant qu'un son est diffusé",
   "set.group": "Regrouper les sous-domaines",
-  "set.groupDesc": "mail.google.com → google.com",
+  "set.groupDesc": "blog.example.com → example.com. Les produits comme Gmail et Docs sont comptés à part, et une règle sur google.com les couvre aussi",
   "set.weekStart": "La semaine commence le",
   "set.weekStartDesc": "Premier jour de la semaine",
   "day.sun": "Dimanche",
@@ -549,5 +549,7 @@
   "restore.willDelete": "Les jours de cet appareil absents de la sauvegarde seront supprimés : {n}. « Annuler le remplacement » dans les réglages les rétablit.",
   "restore.damaged": "⚠️ La somme de contrôle ne correspond pas : la sauvegarde a été modifiée ou endommagée après sa création.",
   "confirm.damaged": "Cette sauvegarde ne correspond pas à sa somme de contrôle : elle a été modifiée ou endommagée. La restaurer quand même ?",
-  "confirm.replace": "Remplacer écrase vos données locales et supprime les jours absents du fichier : {n}. Vous pourrez annuler dans les réglages. Continuer ?"
+  "confirm.replace": "Remplacer écrase vos données locales et supprime les jours absents du fichier : {n}. Vous pourrez annuler dans les réglages. Continuer ?",
+  "detail.coveredBy": "Ce site est couvert par la règle « ne pas suivre » de {d}. Vous pouvez la retirer dans les réglages.",
+  "sites.limitFrom": "La limite de {d} s'applique ici : {n} minutes par jour"
 }

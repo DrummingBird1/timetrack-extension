@@ -180,6 +180,20 @@ export const PRODUCT_HOSTS = {
 };
 
 /**
+ * Does a rule written for `rule` (never track, a focus list, a daily limit) apply to the site `domain`?
+ * Itself, and on a multi-product domain also its products: a rule on google.com covers mail.google.com,
+ * a rule on mail.google.com covers only that. Other subdomains behave as before: exact match.
+ */
+export function ruleCovers(rule, domain) {
+  if (!rule || !domain) return false;
+  if (rule === domain) return true;
+  return Object.hasOwn(PRODUCT_HOSTS, rule) && PRODUCT_HOSTS[rule].some((product) => domain === `${product}.${rule}`);
+}
+
+/** Is `domain` covered by any rule in the list? */
+export const coveredBy = (rules, domain) => (rules || []).some((rule) => ruleCovers(rule, domain));
+
+/**
  * The bucket a host is stored under when subdomains are grouped: its registrable domain,
  * except for a known multi-product host, where the product subdomain is kept.
  */
