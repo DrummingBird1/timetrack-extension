@@ -296,7 +296,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/categories.js` | Category definitions + default domain→category map + `categorize()`. |
 | `src/lib/stats.js` | **Pure** analytics over day records (aggregation, categories, focus score + weekly trend, heatmap, streaks, trends, budgets, session stats, any-range comparison). |
 | `src/lib/charts.js` | Dependency-free SVG charts (bar, donut, heatmap, sparkline). CSP-safe; gradient ids are unique per chart. |
-| `src/lib/backup.js` | Cloud backup: `storage.sync` chunked by *stored* size, custom REST endpoint, `runAutoBackup`. |
+| `src/lib/backup.js` | Facade over `src/lib/backup/`: `payload` (serialize, compress, encrypt), the targets `sync` (`storage.sync`, chunked by *stored* size), `endpoint` (custom REST), `folder` (local folder) and `dav` (WebDAV with versions), and `run` (`runAutoBackup`, staleness). Import from `backup.js`, not the parts. |
 | `src/lib/crypto.js` | Optional AES-256-GCM backup encryption (PBKDF2 key from passphrase), optionally gzipping first. |
 | `src/lib/compress.js` | gzip/gunzip via the platform's CompressionStream (size-capped on read), base64 helpers, the plaintext compressed wrapper. |
 | `src/lib/i18n.js` | Small core: `t()`, `localize()`, direction/locale tables, lazy per-language loading. |

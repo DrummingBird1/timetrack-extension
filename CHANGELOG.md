@@ -4,6 +4,11 @@ All notable changes to TimeTrack are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Internal: `backup.js` is split into one module per backup target under `src/lib/backup/`. No behaviour change.
+
 ## [2.0.1] — 2026-11-15
 
 A small release so the Store shows accurate text: the one-line description that ships inside the
