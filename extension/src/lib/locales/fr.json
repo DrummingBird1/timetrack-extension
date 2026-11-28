@@ -593,5 +593,6 @@
   "err.badSyncFile": "Fichier de synchronisation endommagé ou inconnu",
   "err.newerFormat": "Un autre appareil utilise une version plus récente. Mettez l'extension à jour sur celui-ci",
   "err.syncShrink": "L'historique de cet appareil a diminué de plus de moitié et n'a pas été envoyé. Confirmez avant de l'envoyer",
-  "err.tooManyPeers": "Trop d'appareils connectés"
+  "err.tooManyPeers": "Trop d'appareils connectés",
+  "err.syncNoRoom": "Pas assez de place dans Google Sync. « Sauvegarder maintenant » en libère (la sauvegarde cloud sera plus courte), ou synchronisez via WebDAV ou un dossier"
 }

@@ -593,5 +593,6 @@
   "err.badSyncFile": "A damaged or unknown sync file",
   "err.newerFormat": "Another device uses a newer version. Update the extension on this device",
   "err.syncShrink": "This device's history shrank to less than half, so it was not sent to the other devices. Confirm before sending it",
-  "err.tooManyPeers": "Too many connected devices"
+  "err.tooManyPeers": "Too many connected devices",
+  "err.syncNoRoom": "Not enough room in Google Sync. \"Back up now\" frees some (the cloud backup gets shorter), or sync over WebDAV or a folder"
 }

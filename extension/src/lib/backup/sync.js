@@ -8,15 +8,12 @@ import { gzip, unpackJSON, isPacked } from '../compress.js';
 import { t } from '../i18n.js';
 import { encryptionOn, buildSyncPayload } from './payload.js';
 import { isShrink } from './state.js';
+import { SYNC_DEVICE_PREFIX, SYNC_DEVICE_RESERVE, SYNC_ITEM_BYTES, chunkForSync, storedSize } from '../syncQuota.js';
 import { checksumState, describeIntegrity } from '../integrity.js';
 
 const SYNC_PREFIX = 'ttt_sync_';
 const SYNC_META = 'ttt_sync_meta';
-// chrome.storage.sync quotas are measured on the STORED form: key + JSON.stringify(value),
-// in UTF-8 bytes. A chunk of serialized JSON is full of `"` characters that stringify to
-// `\"`, so N characters can cost ~1.3N bytes — sizing by character count (as we once did)
-// overflowed the per-item quota on any realistic history.
-const SYNC_ITEM_BYTES = 8000;          // per-item budget (quota: 8192)
+// chrome.storage.sync quotas are measured on the stored form (see ../syncQuota.js).
 const SYNC_TOTAL_BYTES = 96000;        // all chunks together (quota: 102400; leaves room for the meta item)
 const SYNC_MAX_ATTEMPTS = 8;
 // Estimating the packed size without encrypting every time (PBKDF2 is slow): the JSON around the
@@ -27,38 +24,24 @@ const ENCRYPTED_WRAPPER_BYTES = 420;
 const CHUNK_OVERHEAD_BYTES = 24;
 
 const utf8 = new TextEncoder();
-const storedSize = (key, value) => utf8.encode(key).length + utf8.encode(JSON.stringify(value)).length;
-const isHighSurrogate = (code) => code >= 0xD800 && code <= 0xDBFF;
 const base64Length = (bytes) => Math.ceil(bytes / 3) * 4;
+const chunkKey = (i) => `${SYNC_PREFIX}${i}`;
+
+/** The room for the backup: all of it, less what device sync has reserved or already uses. */
+async function backupRoom(settings) {
+  const shared = settings.merge.enabled && settings.merge.channels.sync ? SYNC_DEVICE_RESERVE : 0;
+  const used = Object.entries(await chrome.storage.sync.get(null))
+    .reduce((sum, [k, v]) => sum + (k.startsWith(SYNC_DEVICE_PREFIX) ? storedSize(k, v) : 0), 0);
+  return SYNC_TOTAL_BYTES - Math.max(shared, used);
+}
 
 async function sha256Hex(str) {
   const digest = await crypto.subtle.digest('SHA-256', utf8.encode(str));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Split `str` into pieces whose stored size (see above) fits one sync item. */
-function chunkForSync(str) {
-  const chunks = [];
-  let pos = 0;
-  while (pos < str.length) {
-    const key = `${SYNC_PREFIX}${chunks.length}`;
-    let lo = 1;
-    let hi = Math.min(str.length - pos, SYNC_ITEM_BYTES);
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1;
-      if (storedSize(key, str.slice(pos, pos + mid)) <= SYNC_ITEM_BYTES) lo = mid; else hi = mid - 1;
-    }
-    let next = pos + lo;
-    if (next < str.length && isHighSurrogate(str.charCodeAt(next - 1))) next--;   // never split a surrogate pair
-    if (next <= pos) next = pos + 2;
-    chunks.push(str.slice(pos, next));
-    pos = next;
-  }
-  return chunks;
-}
-
 function chunksStoredSize(chunks) {
-  return chunks.reduce((sum, c, i) => sum + storedSize(`${SYNC_PREFIX}${i}`, c), 0);
+  return chunks.reduce((sum, c, i) => sum + storedSize(chunkKey(i), c), 0);
 }
 
 /** The snapshot restricted to its newest `n` days. */
@@ -79,14 +62,14 @@ async function estimateSyncSize(snapshot, encrypted) {
 }
 
 /** How many of the newest days fit the quota (estimate; backupToSync verifies the real size). */
-async function daysThatFit(snapshot, encrypted) {
+async function daysThatFit(snapshot, encrypted, room) {
   const total = Object.keys(snapshot.days).length;
-  if (await estimateSyncSize(snapshot, encrypted) <= SYNC_TOTAL_BYTES) return total;
+  if (await estimateSyncSize(snapshot, encrypted) <= room) return total;
   let lo = Math.min(1, total);
   let hi = total;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (await estimateSyncSize(newestDays(snapshot, mid), encrypted) <= SYNC_TOTAL_BYTES) lo = mid; else hi = mid - 1;
+    if (await estimateSyncSize(newestDays(snapshot, mid), encrypted) <= room) lo = mid; else hi = mid - 1;
   }
   return lo;
 }
@@ -99,17 +82,18 @@ export async function backupToSync({ force = false } = {}) {
 
   // Pick how many days fit (estimated), then pack for real and check the actual stored size;
   // if the estimate was optimistic, keep fewer days and try again.
-  let keep = await daysThatFit(full, encryptionOn(settings));
+  const room = await backupRoom(settings);
+  let keep = await daysThatFit(full, encryptionOn(settings), room);
   let result = null;
   for (let attempt = 0; attempt < SYNC_MAX_ATTEMPTS && !result; attempt++) {
     const snapshot = newestDays(full, keep);
     snapshot.integrity = await describeIntegrity(snapshot.days, snapshot);   // the checksum of what this copy holds
     const { json, encrypted } = await buildSyncPayload(settings, snapshot);
-    const chunks = chunkForSync(json);
+    const chunks = chunkForSync(json, chunkKey);
     const stored = chunksStoredSize(chunks);
-    if (stored <= SYNC_TOTAL_BYTES) result = { chunks, json, encrypted, days: keep, rawBytes: JSON.stringify(snapshot).length };
+    if (stored <= room) result = { chunks, json, encrypted, days: keep, rawBytes: JSON.stringify(snapshot).length };
     else if (keep <= 1) break;
-    else keep = Math.max(1, Math.min(keep - 1, Math.floor(keep * (SYNC_TOTAL_BYTES / stored) * 0.97)));
+    else keep = Math.max(1, Math.min(keep - 1, Math.floor(keep * (room / stored) * 0.97)));
   }
   if (!result) throw new Error(t('bk.tooBig'));
   const { chunks, json, encrypted, days, rawBytes } = result;

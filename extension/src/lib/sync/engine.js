@@ -19,6 +19,7 @@ const MIN_INTERVAL_MIN = 5;
 const MAX_MANIFESTS = 30;
 const KEPT_WRITERS = 20;
 const MAX_BACKOFF_MS = 60 * 60 * 1000;
+const MIN_WINDOW_DAYS = 8;                 // what daily limits and weekly budgets need from another device
 
 // ---- what this device has published, and each channel's state ----
 const emptyOut = () => ({ writers: [], salt: '', lastSeq: 0, lastRun: 0, days: {}, channels: {} });
@@ -192,9 +193,76 @@ async function ownDays(out) {
   return days;
 }
 
+/** A day without the per-site hourly detail (a channel with little room). */
+const withoutDetail = (wire) => ({ ...wire, d: Object.fromEntries(Object.entries(wire.d).map(([domain, [t, v]]) => [domain, [t, v]])) });
+
+/**
+ * What would be published with only the newest `take` days: each file (reusing what is unchanged)
+ * and the manifest that lists them. Nothing is written yet.
+ */
+async function planFiles(ctx, { days, take, previous, names, header, doc }) {
+  const keys = Object.keys(days).sort();
+  const chosen = keys.slice(keys.length - take);
+  const parts = {};
+  for (const key of chosen) {
+    const month = key.slice(0, 7);
+    (parts[month] ||= { month, days: {} }).days[key] = ctx.channel.compact ? withoutDetail(days[key]) : days[key];
+  }
+  if (doc) parts.shared = { doc };
+
+  const listed = {};
+  const pending = [];
+  for (const [part, body] of Object.entries(parts)) {
+    const name = fileName(ctx.self, part);
+    const content = await contentHash({ body, name: header(part).device.name });
+    if (previous[name]?.content === content && names.includes(name)) { listed[name] = previous[name]; continue; }
+    const text = await encodeFile({ ...header(part), ...body }, ctx.cipher);
+    listed[name] = { content, sha: await sha256Hex(text), size: ctx.channel.size?.(name, text) };
+    pending.push([name, text]);
+  }
+
+  const { retentionDays } = ctx.settings;
+  const retentionCutoff = retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '';
+  const manifest = {
+    ...header('manifest'),
+    // Older days than this are not deleted by whoever reads: they are only outside what is published.
+    coverageFrom: take < keys.length ? chosen[0] || '' : retentionCutoff,
+    ancestors: (await getMeta()).ancestors || [],
+    files: Object.fromEntries(Object.entries(listed).map(([name, f]) => [name, { sha: f.sha }])),
+    days: Object.fromEntries(chosen.map((key) => [key, days[key].seq])),
+  };
+  return { listed, pending, manifest, trimmed: take < keys.length };
+}
+
+/** The plan with as many of the newest days as the channel has room for. */
+async function fitToRoom(ctx, names, input) {
+  const total = Object.keys(input.days).length;
+  const all = () => planFiles(ctx, { ...input, take: total });
+  if (!ctx.channel.budget) return all();
+  const limit = await ctx.channel.budget(ctx.self, names);
+  const manifestName = fileName(ctx.self, 'manifest');
+  const sizeOf = async (plan) => Object.values(plan.listed).reduce((sum, f) => sum + (f.size || 0), 0)
+    + ctx.channel.size(manifestName, await encodeFile({ ...plan.manifest, seq: Date.now(), writer: crypto.randomUUID() }, ctx.cipher));
+
+  const whole = await all();
+  if (await sizeOf(whole) <= limit) return whole;
+  let low = Math.min(MIN_WINDOW_DAYS, total);
+  let best = await planFiles(ctx, { ...input, take: low });
+  // Less than the minimum, or a cut list of tags, would be silently wrong: say so instead.
+  if (await sizeOf(best) > limit) throw fail('SYNC_NO_ROOM', `not even ${low} days fit in ${limit} bytes`);
+  let high = total - 1;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    const plan = await planFiles(ctx, { ...input, take: mid });
+    if (await sizeOf(plan) <= limit) { low = mid; best = plan; } else high = mid - 1;
+  }
+  return best;
+}
+
 async function publish(ctx, id, names, { confirmShrink }) {
-  const { out, settings, self } = ctx;
+  const { out, settings, self, channel } = ctx;
   const state = channelState(out, id);
+  if (channel.minPublishMs && !ctx.force && Date.now() - (state.publishedAt || 0) < channel.minPublishMs) return;
   const days = await ownDays(out);
   const count = Object.keys(days).length;
   if (!confirmShrink && isShrink(state.published, count)) throw fail('SYNC_SHRINK', `published ${state.published} days, now ${count}`);
@@ -203,51 +271,37 @@ async function publish(ctx, id, names, { confirmShrink }) {
   const previous = state.mode === mode ? state.files || {} : {};
   const device = { id: self, name: settings.merge.deviceName || `Device ${self.slice(0, 4)}` };
   const header = (part) => ({ kind: 'tt-merge', fmt: FORMAT, part, device });
+  const { listed, pending, manifest } = await fitToRoom(ctx, names, { days, previous, names, header, doc: await exportShared() });
 
-  const parts = {};
-  for (const [key, wire] of Object.entries(days)) (parts[key.slice(0, 7)] ||= { month: key.slice(0, 7), days: {} }).days[key] = wire;
-  const doc = await exportShared();
-  if (doc) parts.shared = { doc };
+  // Leftovers under ids this install used before (a copied profile) would be dead weight.
+  const former = new Set((await getMeta()).ancestors || []);
+  for (const name of names) if (former.has(parseName(name)?.device)) await channel.remove(name);
+  // Where room is limited, what is no longer listed goes first. A reader that still has the old
+  // manifest finds a file missing and simply waits for the new one.
+  const dropped = names.filter((name) => {
+    const parsed = parseName(name);
+    return parsed?.device === self && parsed.part !== 'manifest' && !listed[name];
+  });
+  if (channel.budget) for (const name of dropped) await channel.remove(name);
 
-  const listed = {};
-  let wrote = false;
-  for (const [part, body] of Object.entries(parts)) {
-    const name = fileName(self, part);
-    const content = await contentHash({ body, name: device.name });
-    if (previous[name]?.content === content && names.includes(name)) { listed[name] = previous[name]; continue; }
-    const text = await encodeFile({ ...header(part), ...body }, ctx.cipher);
-    await ctx.channel.write(name, text);
-    listed[name] = { content, sha: await sha256Hex(text) };
-    wrote = true;
-  }
+  for (const [name, text] of pending) await channel.write(name, text);
 
-  const { retentionDays } = settings;
-  const manifest = {
-    ...header('manifest'),
-    coverageFrom: retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '',
-    ancestors: (await getMeta()).ancestors || [],
-    files: Object.fromEntries(Object.entries(listed).map(([name, f]) => [name, { sha: f.sha }])),
-    days: Object.fromEntries(Object.entries(days).map(([key, wire]) => [key, wire.seq])),
-  };
   // coverageFrom moves every day with retention; that alone is no reason to upload.
   const manifestHash = await contentHash({ ...manifest, coverageFrom: '', mode });
-  if (wrote || manifestHash !== state.manifestHash || !names.includes(fileName(self, 'manifest'))) {
+  if (pending.length || manifestHash !== state.manifestHash || !names.includes(fileName(self, 'manifest'))) {
     const seq = (out.lastSeq = Math.max(Date.now(), out.lastSeq + 1, (state.manifestSeq || 0) + 1));
     const writer = crypto.randomUUID();
     // Remembered before writing: if this run dies after the upload, the manifest is still known as ours.
     out.writers = [...out.writers, writer].slice(-KEPT_WRITERS);
     await saveOut(out);
-    await ctx.channel.write(fileName(self, 'manifest'), await encodeFile({ ...manifest, seq, writer }, ctx.cipher));
-    Object.assign(state, { manifestSeq: seq, manifestHash });
+    await channel.write(fileName(self, 'manifest'), await encodeFile({ ...manifest, seq, writer }, ctx.cipher));
+    Object.assign(state, { manifestSeq: seq, manifestHash, publishedAt: Date.now() });
   }
   Object.assign(state, { files: listed, mode, published: count });
   await saveOut(out);
 
-  // Only after the manifest stops listing them: this device's files that are no longer part of it.
-  for (const name of names) {
-    const parsed = parseName(name);
-    if (parsed?.device === self && parsed.part !== 'manifest' && !listed[name]) await ctx.channel.remove(name);
-  }
+  // Elsewhere, only after the manifest stops listing them.
+  if (!channel.budget) for (const name of dropped) await channel.remove(name);
 }
 
 // ---- the run ----

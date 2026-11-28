@@ -5,6 +5,7 @@
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { storedBytes } from './helpers/sync-area-mock.js';
 
 // chrome.storage quota constants (from the Chrome docs).
 const QUOTA_BYTES_PER_ITEM = 8192;
@@ -12,7 +13,7 @@ const QUOTA_BYTES_SYNC = 102400;
 
 function makeArea({ perItem = Infinity, total = Infinity } = {}) {
   const store = new Map();
-  const measure = (k, v) => k.length + JSON.stringify(v).length;
+  const measure = storedBytes;                       // UTF-8 bytes, as Chrome counts them
   return {
     _store: store,
     async get(keys) {

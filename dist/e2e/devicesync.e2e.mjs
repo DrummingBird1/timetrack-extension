@@ -8,6 +8,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch } from './harness.mjs';
 import { startDavServer, USER, PASSWORD } from './davserver.mjs';
+import { buildSnapshot } from '../tools/fixture.mjs';
 
 let dav;
 let a;
@@ -110,4 +111,52 @@ test('folder channel: the service worker uses the saved folder, also after it ha
   await relay(b, a);
   await syncOk(a);
   assert.equal((await today(a, 'folder-site.example')).combined, 36.5);
+});
+
+// Google's delivery between signed-in devices cannot run in a test: the items are carried across by
+// hand. What Chrome itself enforces (the quotas, per item and in total) is real here.
+const syncItems = (ext) => ext.run(() => chrome.storage.sync.get(null));
+const deliver = async (from, to) => {
+  const items = await syncItems(from);
+  await to.run(async (all) => {
+    const stale = Object.keys(await chrome.storage.sync.get(null)).filter((k) => !(k in all));
+    if (stale.length) await chrome.storage.sync.remove(stale);
+    await chrome.storage.sync.set(all);
+  }, items);
+};
+
+test('Google Sync: a heavy history and the cloud backup share the real quota of Chrome, and the other browser reads it', async (t) => {
+  for (const ext of [a, b]) {
+    await ext.reset();
+    await ext.run(() => chrome.storage.sync.clear());
+  }
+  const secured = { encrypt: true, passphrase: 'a long shared passphrase' };
+  await configure(a, 'Desk', { sync: true }, { ...secured, syncEnabled: true });
+  await configure(b, 'Laptop', { sync: true }, secured);
+  await a.seed(buildSnapshot({ days: 1095, seed: 7, endDate: new Date() }));
+  await a.saveSettings({ retentionDays: 0 });
+  await track(a, 'google-sync-site.example', 100.5);
+  await track(b, 'google-sync-site.example', 40.2);
+
+  const backup = await a.message('runBackup');
+  assert.equal(backup.ok, true, backup.status);
+  await syncOk(a);
+  await deliver(a, b);
+  await syncOk(b);
+  await deliver(b, a);
+  await syncOk(a);
+
+  const usage = await a.run(async () => {
+    const all = await chrome.storage.sync.get(null);
+    const bytes = (prefix) => chrome.storage.sync.getBytesInUse(Object.keys(all).filter((k) => k.startsWith(prefix)));
+    return { total: await chrome.storage.sync.getBytesInUse(null), merge: await bytes('ttm1_'), backup: await bytes('ttt_sync_') };
+  });
+  const days = await b.run(async (url) => Object.keys((await (await import(url)).getMergeState()).remoteIndex).length, storageUrl(b));
+  t.diagnostic(`sync area: ${usage.total} bytes (device sync ${usage.merge}, backup ${usage.backup}); the other browser got ${days} days of 3 years`);
+  assert.ok(usage.total <= 102400);
+  assert.ok(usage.merge <= 48 * 1024);
+  assert.ok(days >= 8, `only ${days} days arrived`);
+  assert.equal((await today(b, 'google-sync-site.example')).combined, 140.7);
+  assert.equal((await today(a, 'google-sync-site.example')).combined, 140.7);
+  assert.deepEqual([...a.errors, ...b.errors], []);
 });

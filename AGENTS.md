@@ -302,8 +302,17 @@ Rules to keep: one writer per file; **the manifest is written last** and a file 
 checksum is left for later; with encryption on, readable files are refused; a manifest under our id with a
 `writer` nonce we never wrote means a copied profile (`fork`: new id, old one in `ancestors`, which also
 tells every device to drop that id); a history that shrank to under half is not published without
-`confirmShrink`; `ttt_merge_out` keeps writers and published counts through "delete all". There is no UI
-yet, so merge can't be switched on by a user.
+`confirmShrink`; `ttt_merge_out` keeps writers and published counts through "delete all"; a device deletes
+files left under its own former ids. There is no UI yet, so merge can't be switched on by a user.
+
+**The Google Sync channel** (`sync/googleSync.js`, quota rules in `lib/syncQuota.js`) shares ~100 KB with
+the cloud backup: 48 KB are reserved for device sync (12 KB per device for up to four; more devices shrink
+every share) and the backup takes the rest, so with it on the backup keeps about half the history. The
+engine publishes only the newest days that fit (never under 8, else `SYNC_NO_ROOM`), without per-site
+hours, at most every 10 minutes; `coverageFrom` keeps peers from deleting what merely left the window.
+Test sizes with `tests/helpers/sync-area-mock.js` (UTF-8 bytes, items, write rate), never string length.
+**Before the UI turns this channel on** it must say the cloud backup will get shorter and run one forced
+backup, or the old large backup can leave no room (the shrink guard refuses an automatic shorter one).
 
 **Shared tags and categories** (`lib/shared.js`, pure; `storage/sharing.js`). `ttt_shared` exists only after
 `startSharing()` (or the first `applyShared`). It holds a last-writer-wins register per site category, per tag
@@ -357,7 +366,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
-| `src/lib/sync/{format,channels,engine}.js` | Device sync: the file format, the WebDAV and folder channels, and the engine (`syncNow`, `maybeSync`, `unpublish`, `syncStatus`). |
+| `src/lib/sync/{format,channels,googleSync,engine}.js` | Device sync: the file format, the WebDAV, folder and Google Sync channels, and the engine (`syncNow`, `maybeSync`, `unpublish`, `syncStatus`). |
 | `src/lib/shared.js` | **Pure** rules for tags and categories shared between devices (registers, tombstones, renames). Stored by `storage/sharing.js`. |
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |

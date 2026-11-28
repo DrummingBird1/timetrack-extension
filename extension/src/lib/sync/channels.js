@@ -1,12 +1,14 @@
 // Where sync files live. A channel lists, reads, writes and removes files by name in one flat place:
-// the WebDAV folder of the backups, or a folder on this computer (which a service such as Dropbox or
-// Drive may keep in step between computers). Only names are trusted that match our own pattern.
+// Google Sync (googleSync.js), the WebDAV folder of the backups, or a folder on this computer (which a
+// service such as Dropbox or Drive may keep in step between computers). Only names are trusted that
+// match our own pattern.
 
 import { davTarget, parseDavNames } from '../backup/dav.js';
 import { request } from '../backup/request.js';
 import { loadFolderHandle, folderPermission, writeFile, SYNC_FOLDER } from '../localbackup.js';
 import { t } from '../i18n.js';
 import { MAX_FILE_CHARS } from './format.js';
+import { openGoogleSync } from './googleSync.js';
 
 /**
  * @typedef {object} Channel
@@ -14,6 +16,10 @@ import { MAX_FILE_CHARS } from './format.js';
  * @property {(name: string) => Promise<string>} read
  * @property {(name: string, text: string) => Promise<void>} write
  * @property {(name: string) => Promise<void>} remove
+ * @property {boolean} [compact]  publish without per-site hourly detail
+ * @property {number} [minPublishMs]  publish no more often than this, unless forced
+ * @property {(self: string, names: string[]) => Promise<number>} [budget]  bytes this device may use
+ * @property {(name: string, text: string) => number} [size]  what a file would take of that budget
  */
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -76,4 +82,5 @@ async function openFolder() {
 export const CHANNELS = {
   dav: { enabled: (settings) => !!(settings.merge.channels.dav && settings.backup.davUrl), open: openDav },
   folder: { enabled: (settings) => !!settings.merge.channels.folder, open: openFolder },
+  sync: { enabled: (settings) => !!settings.merge.channels.sync, open: openGoogleSync },
 };
