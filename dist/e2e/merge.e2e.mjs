@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { launch, waitFor, sleep } from './harness.mjs';
 import { startDavServer, USER, PASSWORD } from './davserver.mjs';
+import { buildSnapshot } from '../tools/fixture.mjs';
 
 const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const ARGS = ['--ignore-certificate-errors'];
@@ -323,5 +324,96 @@ test('delete all data on a synced computer removes its files, and nothing comes 
   assert.deepEqual(await call(b, 'getIndex'), []);
   assert.equal(await visible(second, '#devPeersBlock'), false);
   await second.close();
+  assert.deepEqual([...a.errors, ...b.errors], []);
+});
+
+// ---- the questions asked before anything could be counted twice, and Google Sync ----
+const choose = async (page, selector, name, content) => {
+  const file = path.join(profile(), name);
+  fs.writeFileSync(file, content);
+  await (await page.$(selector)).uploadFile(file);
+  await sleep(1200);
+};
+const asked = (ext, pattern) => ext.dialogs.filter((d) => pattern.test(d.message)).length;
+const backupFile = (ext) => ext.run(async (url) => JSON.stringify(await (await import(url)).exportAll({ remote: false })), storageUrl(ext));
+
+async function freshPair() {
+  dav.reset();
+  for (const [ext, name] of [[a, 'Desk'], [b, 'Laptop']]) {
+    await ext.reset();
+    await ext.saveSettings({ language: 'en', merge: { deviceName: name }, backup: { davUrl: dav.url(), davUser: USER, davPassword: PASSWORD } });
+  }
+}
+
+test('importing a synced computer\'s backup, or a CSV while paired, asks first; Cancel imports nothing', async () => {
+  await freshPair();
+  await track(a, 'desk-only.example', 50.5);
+  for (const ext of [a, b]) await ext.saveSettings({ merge: { enabled: true, channels: { dav: true } } });
+  for (const ext of [a, b, a]) assert.equal((await ext.message('syncNow')).ok, true);
+
+  const page = await settingsPage(b);
+  b.dismiss = (message) => /already synced with this computer|synced with others/.test(message);
+  await choose(page, '#importFile', 'desk.json', await backupFile(a));
+  assert.equal(asked(b, /backup of Desk, which is already synced/), 1);
+  assert.deepEqual(await today(b, 'desk-only.example'), { combined: 50.5, local: 0 });
+
+  const day = await a.run(async (url) => (await import(url.replace('storage.js', 'utils.js'))).dayKey(), storageUrl(a));
+  const csv = `date,domain,seconds\n${day},csv-site.example,100\n`;
+  await choose(page, '#importCsvFile', 'a.csv', csv);
+  assert.equal(asked(b, /CSV exported here already includes all of them/), 1);
+  assert.deepEqual(await today(b, 'csv-site.example'), { combined: 0, local: 0 });
+
+  b.dismiss = null;
+  await choose(page, '#importCsvFile', 'b.csv', csv);
+  assert.equal((await today(b, 'csv-site.example')).local, 100);
+  await page.close();
+});
+
+test('restoring a synced install\'s backup into an empty one asks whether it was the same computer', async () => {
+  for (const same of [false, true]) {
+    await freshPair();
+    await track(a, 'old-install.example', 70.5);
+    await a.saveSettings({ merge: { enabled: true, channels: { dav: true } } });
+    const writer = await call(a, 'getDeviceId');
+    const page = await settingsPage(b);
+    b.dismiss = same ? null : (message) => /Was it this computer/.test(message);
+    await choose(page, '#importFile', 'old.json', await backupFile(a));
+    assert.equal(asked(b, /Was it this computer/), 1);
+    assert.equal((await today(b, 'old-install.example')).local, 70.5);
+    const former = await b.run(async (url) => (await (await import(url)).getMeta()).ancestors || [], storageUrl(b));
+    assert.equal(former.includes(writer), same);
+    await page.close();
+    b.dismiss = null;
+    b.dialogs.length = 0;
+  }
+});
+
+test('Google Sync says that the cloud backup gets shorter, and writes the shorter one before syncing', async () => {
+  await freshPair();
+  await a.saveSettings({ retentionDays: 0, backup: { syncEnabled: true, autoIntervalHours: 168 } });
+  await a.seed(buildSnapshot({ days: 1095, seed: 7, endDate: new Date() }));
+  assert.equal((await a.message('runBackup')).ok, true);
+  const backupDays = () => a.run(async () => (await chrome.storage.sync.get('ttt_sync_meta')).ttt_sync_meta?.days || 0);
+  const full = await backupDays();
+  const page = await settingsPage(a);
+
+  a.dismiss = (message) => /Google Sync gives the extension little room/.test(message);
+  await click(page, '#devChanSync');
+  await click(page, '#devConnect');
+  await sleep(800);
+  assert.equal((await a.getSettings()).merge.enabled, false, 'Cancel connects nothing');
+  assert.equal(await backupDays(), full);
+
+  a.dismiss = null;
+  await click(page, '#devConnect');
+  await page.waitForSelector('#restoreModal:not(.hidden) #devDialogConfirm', { timeout: 30000 });
+  await idle(page);
+  await confirmPreview(page);
+  const shorter = await backupDays();
+  assert.ok(shorter > 0 && shorter < full, `${full} -> ${shorter}`);
+  const status = await a.message('syncStatus');
+  assert.equal(status.channels.sync.error, '', status.channels.sync.message);
+  assert.ok(status.channels.sync.lastOk > 0);
+  await page.close();
   assert.deepEqual([...a.errors, ...b.errors], []);
 });
