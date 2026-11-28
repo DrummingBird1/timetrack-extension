@@ -394,6 +394,7 @@ test('a backup that keeps failing raises one stale-backup notification a day, an
   Date.now = () => clock;
   try {
     await storage.saveSettings({ backupWarnDays: 3, backup: { endpointUrl: 'https://backup.example/in', lastBackup: clock - 5 * 86_400_000 } });
+    await chrome.storage.local.remove('ttt_backup_state');   // as on an upgrade: the target inherits the old date
     await chrome.storage.local.remove('ttt_notified');
     const stale = (list) => list.filter((n) => /הגיבוי לא מצליח|aren't succeeding/.test(n.opts?.title || ''));
     createdNotifications = [];

@@ -7,6 +7,7 @@ import { decryptJSON, isEncrypted } from '../crypto.js';
 import { gzip, unpackJSON, isPacked } from '../compress.js';
 import { t } from '../i18n.js';
 import { encryptionOn, buildSyncPayload } from './payload.js';
+import { isShrink } from './state.js';
 
 const SYNC_PREFIX = 'ttt_sync_';
 const SYNC_META = 'ttt_sync_meta';
@@ -89,10 +90,6 @@ async function daysThatFit(snapshot, encrypted) {
   return lo;
 }
 
-// An automatic backup that would shrink the cloud copy to under half its days is refused: the usual
-// cause is a second device or a fresh profile whose short history would overwrite the good copy.
-const SHRINK_MIN_DAYS = 14;
-
 /** @param {{ force?: boolean }} [opts]  force: a manual backup the user asked for skips the shrink guard */
 export async function backupToSync({ force = false } = {}) {
   const settings = await getSettings();
@@ -117,7 +114,7 @@ export async function backupToSync({ force = false } = {}) {
   const trimmed = totalDays - days;
 
   const previous = (await chrome.storage.sync.get(SYNC_META))[SYNC_META];
-  if (!force && previous && previous.days >= SHRINK_MIN_DAYS && days < previous.days / 2) {
+  if (!force && isShrink(previous?.days, days)) {
     throw Object.assign(new Error(t('bk.shrink', { n: previous.days, m: days })), { code: 'SHRINK' });
   }
 
@@ -171,7 +168,7 @@ async function fetchSyncSnapshot(passphrase) {
   const wasEncrypted = isEncrypted(snapshot);
   if (wasEncrypted) {
     const pass = passphrase || (await getSettings()).backup.passphrase;
-    if (!pass) { const e = /** @type {Error & { code?: string }} */ (new Error('הגיבוי מוצפן — נדרשת סיסמה')); e.code = 'ENCRYPTED'; throw e; }
+    if (!pass) { const e = /** @type {Error & { code?: string }} */ (new Error(t('bk.needPassphrase'))); e.code = 'ENCRYPTED'; throw e; }
     snapshot = await decryptJSON(snapshot, pass);       // also inflates when the envelope says zip: 'gzip'
   } else if (isPacked(snapshot)) {
     try {

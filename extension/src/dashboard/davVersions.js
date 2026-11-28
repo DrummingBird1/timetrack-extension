@@ -1,5 +1,6 @@
 // Settings: the WebDAV backup target and its list of stored versions (the file work is in lib/backup.js).
-import { saveSettings } from '../lib/storage.js';
+import { getMeta, saveSettings } from '../lib/storage.js';
+import { shortDeviceId } from '../lib/localbackup.js';
 import { clamp, esc } from '../lib/utils.js';
 import { t } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send } from './core.js';
@@ -18,10 +19,14 @@ export function renderDav() {
   $('#setDavKeep').value = b.davKeep || 10;
 }
 
-/** "timetrack-backup-2026-11-20-1405.json" -> "2026-11-20 14:05" */
-function versionLabel(name) {
-  const m = /(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})\.json$/.exec(name);
-  return m ? `${m[1]} ${m[2]}:${m[3]}` : name;
+/** "timetrack-backup-2026-11-20-140509-1a2b3c4d.json" -> "2026-11-20 14:05:09 · 1a2b3c4d" (older names have no seconds or id) */
+function versionLabel(name, deviceId) {
+  const m = /(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})(\d{2})?(?:-([0-9a-f]{8}))?\.json$/.exec(name);
+  if (!m) return name;
+  const [, date, hours, minutes, seconds, id] = m;
+  const when = `${date} ${hours}:${minutes}${seconds ? `:${seconds}` : ''}`;
+  if (!id) return when;
+  return `${when} · ${deviceId && id === shortDeviceId(deviceId) ? t('dav.thisDevice') : id}`;
 }
 
 async function showVersions() {
@@ -32,6 +37,7 @@ async function showVersions() {
     toast(e.message, 'error');
     return;
   }
+  const { deviceId } = await getMeta();
   const card = $('#restoreModalCard');
   card.innerHTML = `
     <div class="modal-head">
@@ -44,7 +50,7 @@ async function showVersions() {
   for (const name of names) {
     const row = document.createElement('div');
     row.className = 'setting-row';
-    row.innerHTML = `<div class="set-label">${esc(versionLabel(name))}</div><button class="btn">${esc(t('dav.restore'))}</button>`;
+    row.innerHTML = `<div class="set-label">${esc(versionLabel(name, deviceId))}</div><button class="btn">${esc(t('dav.restore'))}</button>`;
     row.querySelector('button').addEventListener('click', async () => {
       $('#restoreModal').classList.add('hidden');
       try {

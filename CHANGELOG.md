@@ -6,7 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 
 ## [Unreleased]
 
+### Fixed
+- One failing backup target no longer makes every target run again each hour, which pushed good versions
+  out of the WebDAV and folder history. Each target now has its own schedule, retry delay (1, 2, 4… hours,
+  never longer than the interval) and "no successful backup" warning.
+- "Encrypt backup" without a passphrase now stops the backup instead of sending it unencrypted.
+- "Back up now" no longer reports success when a target failed.
+- Uploads treat a redirect as an error (a redirected upload could be reported as successful), never send
+  browser cookies, and report a timeout during a download as a timeout.
+- A failed write to the local folder leaves no partial file; a failed scheduled report is shown in Settings.
+
 ### Changed
+- Backup file names include seconds and a short install ID. Each install deletes only its own old files;
+  files of other installs, and files named the old way, are never deleted automatically.
+- WebDAV and folder backups have the same safeguard as Google sync: an automatic backup that lost most of
+  its days is refused, and "Back up now" uploads it without deleting any older file.
 - Internal: `backup.js` is split into one module per backup target under `src/lib/backup/`. No behaviour change.
 
 ## [2.0.1] — 2026-11-15

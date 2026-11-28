@@ -44,9 +44,14 @@ export async function runScheduledReport(now = new Date()) {
   if (!handle) { await saveMeta({ lastReportStatus: 'no-folder' }); return { ran: false, reason: 'no-folder' }; }
   if ((await folderPermission(handle)) !== 'granted') { await saveMeta({ lastReportStatus: 'needs-permission' }); return { ran: false, reason: 'needs-permission' }; }
 
-  const report = await generateReport(frequency, now);
-  if (report.empty) { await saveMeta({ lastReportId: period.id, lastReportStatus: 'empty' }); return { ran: false, reason: 'empty' }; }
-  const r = await writeReportToFolder(handle, report.name, report.html);
-  await saveMeta({ lastReportId: period.id, lastReportAt: now.getTime(), lastReportStatus: `ok:${r.name}` });
-  return { ran: true, name: r.name };
+  try {
+    const report = await generateReport(frequency, now);
+    if (report.empty) { await saveMeta({ lastReportId: period.id, lastReportStatus: 'empty' }); return { ran: false, reason: 'empty' }; }
+    const r = await writeReportToFolder(handle, report.name, report.html);
+    await saveMeta({ lastReportId: period.id, lastReportAt: now.getTime(), lastReportStatus: `ok:${r.name}` });
+    return { ran: true, name: r.name };
+  } catch (e) {
+    await saveMeta({ lastReportStatus: `error:${e.message}` });
+    throw e;
+  }
 }

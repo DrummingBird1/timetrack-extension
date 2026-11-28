@@ -122,7 +122,8 @@ structure (an intro, then the same titled sections and bullets); the test checks
   password stay on the device and are sent only to that server, to sign in). Backup files and summary
   reports can also be written into a folder the user picks on their own computer.
   The extension stores a random install ID (included in backups) and the date each
-  achievement was reached; neither identifies the user.
+  achievement was reached; neither identifies the user. The first eight characters of that
+  ID are part of the names of WebDAV and local-folder backup files.
   Link the privacy policy URL.
 
 ---

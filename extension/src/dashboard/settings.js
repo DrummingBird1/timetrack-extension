@@ -1,6 +1,6 @@
 // Settings tab: form binding, change handlers, search filter, passphrase meter, backup status.
 import { saveSettings, getSettings, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
-import { backupStaleDays } from '../lib/backup.js';
+import { getBackupState, staleTargets } from '../lib/backup.js';
 import { clamp, passphraseStrength, esc } from '../lib/utils.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, $$, settings, setSettings, setAllCache, toast, send, actions } from './core.js';
@@ -97,9 +97,10 @@ async function renderBackupStatus() {
   const installedAt = (await getMeta()).installedAt;
   const b = settings.backup;
   const last = b.lastBackup ? new Date(b.lastBackup).toLocaleString(locale()) : t('backup.never');
-  const stale = backupStaleDays(settings, installedAt);
+  const stale = staleTargets(settings, installedAt, Date.now(), await getBackupState())
+    .map((x) => esc(t('backup.staleTarget', { target: t(`bk.target.${x.id}`), n: x.days })));
   $('#backupStatus').innerHTML = `${t('backup.last')} <strong>${last}</strong><br>${esc(b.lastBackupStatus || '')}`
-    + (stale ? `<br><strong role="alert" style="color:var(--danger-text)">${esc(t('backup.stale', { n: stale }))}</strong>` : '');
+    + (stale.length ? `<br><strong role="alert" style="color:var(--danger-text)">${stale.join('<br>')}</strong>` : '');
 }
 
 /** The "undo the last replace" row: shown only while a pre-replace copy exists. */
@@ -210,7 +211,9 @@ export function wireSettings() {
     setSettings(await getSettings());
     renderBackupStatus();
   renderUndoReplace();
-    toast(r?.ran ? t('toast.backupDone') : (r?.status || t('toast.noTarget')), r?.ok === false ? 'error' : 'success');
+    if (r?.ran && r.ok) toast(t('toast.backupDone'), 'success');
+    else if (r?.ran === false) toast(r.status || t('toast.noTarget'), 'error');
+    else toast(t('toast.backupFailed'), 'error');          // a failed target, or no answer from the worker
   });
 
   $('#restoreSync').addEventListener('click', startRestoreFlow);

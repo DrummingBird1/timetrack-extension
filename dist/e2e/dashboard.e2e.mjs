@@ -771,7 +771,7 @@ test('local backup: the worker writes backup files into the chosen folder, rotat
   });
   const names = await listing();
   assert.equal(names.length, 1);
-  assert.match(names[0], /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  assert.match(names[0], /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{8}\.json$/);
 
   // The file is a real, verifiable backup.
   const verdict = await page.evaluate(async (libUrl, integrityUrl, settingsDefaults) => {
@@ -789,6 +789,16 @@ test('local backup: the worker writes backup files into the chosen folder, rotat
   const failed = await ext.message('runBackup');
   assert.equal(failed.ok, false);
   await ext.run(async (url) => (await import(url)).saveSettings({ backup: { localEnabled: false } }), `${ext.base}src/lib/storage.js`);
+});
+
+test('"Back up now" does not report success when the backup failed', async () => {
+  await ext.saveSettings({ backup: { endpointUrl: 'https://127.0.0.1:1/hook' } });   // nothing listens there
+  await openTab('settings');
+  await page.evaluate(() => document.querySelector('#toast').classList.remove('show', 'success', 'error'));
+  await page.click('#backupNow');
+  await page.waitForFunction(() => /failed|נכשל/i.test(document.querySelector('#toast').textContent), { timeout: 15000 });
+  assert.match(await page.$eval('#toast', (el) => el.className), /error/);
+  await ext.saveSettings({ backup: { endpointUrl: '' } });
 });
 
 // ------------------------------------------------------ command palette

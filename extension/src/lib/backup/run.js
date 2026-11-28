@@ -8,78 +8,111 @@ import { backupToSync } from './sync.js';
 import { backupToEndpoint } from './endpoint.js';
 import { backupToLocalFolder } from './folder.js';
 import { backupToDav } from './dav.js';
+import { enabledTargets, getBackupState, isDue, retryDelay, saveTargetState, syncBackupTargets } from './state.js';
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 /** Is any backup target configured? */
 export function hasBackupTarget(b) {
-  return !!(b.syncEnabled || b.endpointUrl || b.localEnabled || b.davUrl);
+  return enabledTargets(b).length > 0;
 }
 
 /**
- * How many whole days a configured backup has gone without succeeding, or 0 when there is
- * nothing to warn about (no target, warning switched off, or not yet overdue). The clock
- * starts at the last successful backup, or at install if there never was one.
+ * The configured targets that have gone too long without succeeding. Each target's clock starts at
+ * its own last success, or at the moment it was configured. Before the per-target records exist
+ * (an upgrade that hasn't run yet) the old single date, or the install date, stands in.
  * @param {{ backup: any, backupWarnDays?: number }} settings
  * @param {number} installedAt  ms timestamp from meta
+ * @param {Record<string, import('./state.js').TargetState> | null} [state]
+ * @returns {Array<{ id: string, days: number }>}
  */
-export function backupStaleDays(settings, installedAt, now = Date.now()) {
+export function staleTargets(settings, installedAt, now = Date.now(), state = null) {
   const warn = settings.backupWarnDays || 0;
-  if (warn <= 0 || !hasBackupTarget(settings.backup)) return 0;
-  const since = settings.backup.lastBackup || installedAt || now;
-  const days = Math.floor((now - since) / 86400000);
-  return days >= warn ? days : 0;
+  if (warn <= 0) return [];
+  return enabledTargets(settings.backup).map((id) => {
+    const since = state
+      ? state[id]?.lastOk || state[id]?.enabledAt || now
+      : settings.backup.lastBackup || installedAt || now;
+    return { id, days: Math.floor((now - since) / DAY) };
+  }).filter((x) => x.days >= warn);
 }
 
-/** Run whichever backup targets are configured; updates settings.backup meta. */
-/** @param {{ force?: boolean }} [opts]  force: a manual "Back up now" (skips the cloud shrink guard) */
-export async function runAutoBackup({ force = false } = {}) {
+/** The longest any configured backup has gone without succeeding, or 0 when there is nothing to warn about. */
+export function backupStaleDays(settings, installedAt, now = Date.now(), state = null) {
+  return Math.max(0, ...staleTargets(settings, installedAt, now, state).map((x) => x.days));
+}
+
+/** One run of each target: how many days it stored, and the result in words. */
+const RUNNERS = {
+  sync: async (settings, force) => {
+    const r = await backupToSync({ force });
+    const line = t('bk.syncOk', { n: r.chunks }) + (r.encrypted ? ' 🔒' : '') + (r.trimmed ? ` (${t('bk.trimmed', { n: r.trimmed })})` : '');
+    return { days: r.days, line };
+  },
+  endpoint: async (settings) => {
+    const r = await backupToEndpoint(settings.backup.endpointUrl, settings.backup.endpointToken);
+    return { days: r.days, line: t('bk.endpointOk') + (encryptionOn(settings) ? ' 🔒' : '') };
+  },
+  folder: async (settings, force) => {
+    const r = await backupToLocalFolder({ force });
+    return { days: r.days, line: t('bk.localOk', { name: r.name }) };
+  },
+  dav: async (settings, force) => {
+    const r = await backupToDav({ force });
+    return { days: r.days, line: t('bk.davOk', { name: r.name }) };
+  },
+};
+
+let runChain = /** @type {Promise<any>} */ (Promise.resolve());
+
+/**
+ * Run the configured targets that are due; updates each target's record and settings.backup.
+ * Runs never overlap, so the hourly check and "Back up now" can't upload or rotate at once.
+ * @param {{ force?: boolean }} [opts]  force: a manual "Back up now": every target, now, and the shrink guards are skipped
+ */
+export function runAutoBackup({ force = false } = {}) {
+  const locked = () => (typeof navigator !== 'undefined' && navigator.locks
+    ? navigator.locks.request('ttt_backup_run', () => runDue(force))
+    : runDue(force));
+  const run = runChain.then(locked);
+  runChain = run.catch(() => {});
+  return run;
+}
+
+async function runDue(force) {
   const settings = await getSettings();
   await setLang(settings.language || 'he');   // the worker runs this on its own: status lines are translated
   const b = settings.backup;
-  const results = [];
+  const state = await syncBackupTargets(b);
+  if (!hasBackupTarget(b)) return { ran: false, status: t('bk.noTargetSet') };
+
+  const interval = (b.autoIntervalHours || 24) * HOUR;
+  const due = enabledTargets(b).filter((id) => force || isDue(state[id], interval));
+  if (!due.length) return { ran: false, status: b.lastBackupStatus || '' };
+
   let ok = true;
-
-  if (b.syncEnabled) {
+  let stored = false;
+  for (const id of due) {
     try {
-      const r = await backupToSync({ force });
-      results.push(`ענן Google: ${r.chunks} מקטעים${r.encrypted ? ' 🔒' : ''}${r.trimmed ? ` (קוצצו ${r.trimmed} ימים)` : ''}`);
+      const { days, line } = await RUNNERS[id](settings, force);
+      stored = true;
+      await saveTargetState(id, { lastAttempt: Date.now(), lastOk: Date.now(), fails: 0, nextAt: 0, days, ok: true, line });
     } catch (e) {
       ok = false;
-      results.push(`שגיאת סנכרון: ${e.message}`);
+      const fails = (state[id].fails || 0) + 1;
+      await saveTargetState(id, {
+        lastAttempt: Date.now(), fails, nextAt: Date.now() + retryDelay(fails, interval), ok: false,
+        line: t('bk.targetFailed', { target: t(`bk.target.${id}`), error: e.message }),
+      });
     }
-  }
-  if (b.endpointUrl) {
-    try {
-      await backupToEndpoint(b.endpointUrl, b.endpointToken);
-      results.push(`שרת מותאם אישית: הצליח${encryptionOn(settings) ? ' 🔒' : ''}`);
-    } catch (e) {
-      ok = false;
-      results.push(`שגיאת שרת: ${e.message}`);
-    }
-  }
-  if (b.localEnabled) {
-    try {
-      const r = await backupToLocalFolder();
-      results.push(t('bk.localOk', { name: r.name }));
-    } catch (e) {
-      ok = false;
-      results.push(e.message);
-    }
-  }
-  if (b.davUrl) {
-    try {
-      const r = await backupToDav();
-      results.push(t('bk.davOk', { name: r.name }));
-    } catch (e) {
-      ok = false;
-      results.push(e.message);
-    }
-  }
-  if (!hasBackupTarget(b)) {
-    return { ran: false, status: 'לא הוגדר יעד גיבוי' };
   }
 
-  const status = (ok ? '✅ ' : '⚠️ ') + results.join(' • ');
-  // A failed run must not look like a fresh backup: only a successful one moves the date (and the next retry).
-  await saveSettings({ backup: ok ? { lastBackup: Date.now(), lastBackupStatus: status } : { lastBackupStatus: status } });
+  // The status line covers every target, including the ones that weren't due this time.
+  const after = await getBackupState();
+  const results = enabledTargets(b).map((id) => after?.[id]).filter((entry) => entry?.line);
+  const status = (results.every((entry) => entry.ok) ? '✅ ' : '⚠️ ') + results.map((entry) => entry.line).join(' • ');
+  // lastBackup is the last time anything was stored; per-target dates drive the schedule and the warnings.
+  await saveSettings({ backup: stored ? { lastBackup: Date.now(), lastBackupStatus: status } : { lastBackupStatus: status } });
   return { ran: true, ok, status };
 }

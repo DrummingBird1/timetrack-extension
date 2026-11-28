@@ -3,7 +3,7 @@
 
 import { getDays, getMeta, getSettings, saveMeta, saveSettings } from '../lib/storage.js';
 import { addDays, dayKey, formatDuration, rangeKeys } from '../lib/utils.js';
-import { backupStaleDays, hasBackupTarget, runAutoBackup } from '../lib/backup.js';
+import { backupStaleDays, getBackupState, hasBackupTarget, runAutoBackup, syncBackupTargets } from '../lib/backup.js';
 import { runScheduledReport } from '../lib/reportjob.js';
 import { aggregateDomains, byCategory, focusScore, topSites, totalTime } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
@@ -49,25 +49,19 @@ async function maybeWeeklySummary() {
 }
 
 async function maybeAutoBackup() {
-  let settings = await getSettings();
-  const b = settings.backup;
-  if (!hasBackupTarget(b)) return;
-  const dueAfter = (b.autoIntervalHours || 24) * 3600 * 1000;
-  if (Date.now() - (b.lastBackup || 0) >= dueAfter) {
-    try {
-      await runAutoBackup();
-    } catch (e) {
-      // Not stamping lastBackup: a failed attempt must not look like a fresh backup, and the next hourly run retries.
-      await saveSettings({ backup: { lastBackupStatus: `⚠️ ${e.message}` } });
-    }
-    settings = await getSettings();
+  const settings = await getSettings();
+  if (!hasBackupTarget(settings.backup)) { await syncBackupTargets(settings.backup); return; }
+  try {
+    await runAutoBackup();                           // only the targets that are due
+  } catch (e) {
+    await saveSettings({ backup: { lastBackupStatus: `⚠️ ${e.message}` } });
   }
-  await warnIfBackupStale(settings);
+  await warnIfBackupStale(await getSettings());
 }
 
 /** One notification a day while a configured backup keeps failing (or never ran) for backupWarnDays. */
 async function warnIfBackupStale(settings) {
-  const days = backupStaleDays(settings, (await getMeta()).installedAt);
+  const days = backupStaleDays(settings, (await getMeta()).installedAt, Date.now(), await getBackupState());
   if (!days) return;
   const key = `backupstale:${dayKey()}`;
   if ((await notifiedSet())[key]) return;

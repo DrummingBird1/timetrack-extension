@@ -8,7 +8,7 @@
 
 import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey } from './src/lib/utils.js';
-import { runAutoBackup } from './src/lib/backup.js';
+import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
 import { checkLimits, notify, setSnoozeKey } from './src/worker/notifications.js';
@@ -298,6 +298,7 @@ function init() {
 
 async function runInit() {
   await migrate();
+  await syncBackupTargets((await getSettings()).backup);
   await applyIdleInterval();
   const st = await loadState();
   // Re-sync focus/idle on startup.
@@ -376,6 +377,7 @@ async function handleMessage(raw) {
     }
     case 'settingsChanged': {
       await applyIdleInterval();
+      await syncBackupTargets((await getSettings()).backup);   // a new target's grace period starts now
       await refresh();
       return { ok: true };
     }

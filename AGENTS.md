@@ -460,9 +460,24 @@ encryption into a no-op). Before 1.5.0 both were exported in clear text.
 **Replace is safe, and undoable (1.7.0):** `importAll` validates the snapshot, saves the current
 data as a one-step undo copy (`ttt_prev_snapshot`, `undoLastReplace()`, the Settings button), writes the
 new days in one `set()` and only then removes what the snapshot lacks. History older than the retention
-setting makes retention "keep everything" instead of being pruned. An automatic cloud backup that would
-shrink the cloud copy to under half its days is refused (`SHRINK`; "Back up now" passes `force`), and a
-failed run does not move `lastBackup`.
+setting makes retention "keep everything" instead of being pruned.
+
+**Each target runs on its own** (`backup/state.js`, `ttt_backup_state`; never exported): `lastOk`, `fails`,
+`nextAt`, `days` and `enabledAt` per target. `runAutoBackup()` runs only the targets that are due (retry
+after 1, 2, 4… hours, capped at the interval); `force` ("Back up now") runs all of them. Stale warnings are
+per target, counted from its last success or from when it was configured; a changed address starts a fresh
+record. `settings.backup.lastBackup` is only "the last time anything was stored". Call `syncBackupTargets`
+after backup settings change (the worker does it on `settingsChanged`). Runs are serialized.
+
+**Shrink guard:** an automatic sync, WebDAV or folder backup with under half the days of the last one is
+refused (`SHRINK`); a forced one goes through, and for WebDAV and folder then deletes no older file.
+
+**Files** (WebDAV and folder) are `timetrack-backup-<date>-<HHMMSS>-<install id8>.json`. Rotation matches
+only this install's id; other installs' files and pre-2.1 names are listed and restorable, never deleted.
+
+**Network and failure rules:** every request goes through `backup/request.js` (30 s timeout that covers the
+body, `redirect: 'error'`, `credentials: 'omit'`). `encrypt` without a passphrase throws
+`NEEDS_PASSPHRASE` in the payload builders: never fall back to plaintext.
 
 **Encryption (`crypto.js`):** when `backup.encrypt` + `backup.passphrase` are set,
 the snapshot is AES-256-GCM encrypted (PBKDF2-SHA256 key) before it leaves the

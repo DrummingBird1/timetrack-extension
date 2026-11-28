@@ -330,7 +330,7 @@
         <li><strong>Session log (optional, off by default)</strong> — if you turn it on: the start time and length of each visit to a site. It stays local and can be deleted at any time.</li>
         <li><strong>Focus-session history</strong> — when each focus session started, how long it lasted and whether it was completed.</li>
         <li><strong>Your settings</strong> (goals, limits, categories, theme, etc.).</li>
-        <li><strong>Achievements and a device ID</strong> — the date each milestone was first reached, and a random ID of this install that travels inside backups so a restore can tell devices apart. Neither identifies you.</li>
+        <li><strong>Achievements and a device ID</strong> — the date each milestone was first reached, and a random ID of this install that travels inside backups so a restore can tell devices apart. Neither identifies you. Its first eight characters are also part of the names of backup files written to a WebDAV server or a local folder, so each install deletes only its own files; a file name is readable there even when the file is encrypted.</li>
       </ul>
       <p>The extension does <strong>not</strong> collect: full browsing history (URLs),
       page content, titles, keystrokes, passwords, location, or any personal identifier.</p>
@@ -386,7 +386,7 @@
         <li><strong>יומן ביקורים (אופציונלי, כבוי כברירת מחדל)</strong> — אם תפעיל אותו: שעת ההתחלה ואורך כל ביקור באתר. נשאר מקומי, ואפשר למחוק אותו בכל עת.</li>
         <li><strong>היסטוריית סשני פוקוס</strong> — מתי התחיל כל סשן, כמה זמן נמשך והאם הושלם.</li>
         <li><strong>ההגדרות שלך</strong> (יעדים, מגבלות, קטגוריות, ערכת נושא וכו׳).</li>
-        <li><strong>הישגים ומזהה מכשיר</strong> — התאריך שבו הושג כל אבן דרך לראשונה, ומזהה אקראי של ההתקנה הזו שנכלל בגיבויים כדי שאפשר יהיה להבחין בין מכשירים בשחזור. אף אחד מהם לא מזהה אותך.</li>
+        <li><strong>הישגים ומזהה מכשיר</strong> — התאריך שבו הושג כל אבן דרך לראשונה, ומזהה אקראי של ההתקנה הזו שנכלל בגיבויים כדי שאפשר יהיה להבחין בין מכשירים בשחזור. אף אחד מהם לא מזהה אותך. שמונת התווים הראשונים שלו הם גם חלק משמות קובצי הגיבוי שנכתבים לשרת WebDAV או לתיקייה מקומית, כדי שכל התקנה תמחק רק את הקבצים שלה. שם הקובץ גלוי שם גם כשהקובץ מוצפן.</li>
       </ul>
       <p>התוסף <strong>אינו</strong> אוסף: היסטוריית גלישה מלאה (URLs), תוכן דפים,
       כותרות, הקלדות, סיסמאות, מיקום, או כל מזהה אישי.</p>
@@ -433,7 +433,7 @@
         <li><strong>سجل الزيارات (اختياري، متوقف افتراضيًا)</strong> — إذا فعّلته: وقت بدء كل زيارة لموقع ومدتها. يبقى محليًا ويمكن حذفه في أي وقت.</li>
         <li><strong>سجل جلسات التركيز</strong> — وقت بدء كل جلسة ومدتها وهل اكتملت.</li>
         <li><strong>إعداداتك</strong> (الأهداف، الحدود، التصنيفات، السمة، وما إلى ذلك).</li>
-        <li><strong>الإنجازات ومعرّف الجهاز</strong> — تاريخ بلوغ كل إنجاز لأول مرة، ومعرّف عشوائي لهذا التثبيت يُضمَّن في النسخ الاحتياطية ليمكن التمييز بين الأجهزة عند الاستعادة. لا يحدّد أيٌّ منهما هويتك.</li>
+        <li><strong>الإنجازات ومعرّف الجهاز</strong> — تاريخ بلوغ كل إنجاز لأول مرة، ومعرّف عشوائي لهذا التثبيت يُضمَّن في النسخ الاحتياطية ليمكن التمييز بين الأجهزة عند الاستعادة. لا يحدّد أيٌّ منهما هويتك. وتظهر أحرفه الثمانية الأولى أيضًا في أسماء ملفات النسخ المكتوبة على خادم WebDAV أو في مجلد محلي، كي يحذف كل تثبيت ملفاته فقط؛ ويبقى اسم الملف مقروءًا هناك حتى عندما يكون الملف مشفّرًا.</li>
       </ul>
       <p>الإضافة <strong>لا</strong> تجمع: سجل التصفح الكامل (عناوين URL)، محتوى الصفحات، العناوين، ضغطات المفاتيح، كلمات المرور، الموقع الجغرافي، أو أي معرّف شخصي.</p>
 
@@ -472,7 +472,7 @@
         <li><strong>Журнал визитов (опционально, по умолчанию выключен)</strong> — если включить: время начала и длительность каждого визита на сайт. Остаётся локально и может быть удалён в любой момент.</li>
         <li><strong>История сессий фокусировки</strong> — когда началась каждая сессия, сколько длилась и была ли завершена.</li>
         <li><strong>Ваши настройки</strong> (цели, лимиты, категории, тема оформления и т. д.).</li>
-        <li><strong>Достижения и идентификатор устройства</strong> — дата первого достижения каждой отметки и случайный идентификатор этой установки, который попадает в копии, чтобы при восстановлении различать устройства. Ни то, ни другое не идентифицирует вас.</li>
+        <li><strong>Достижения и идентификатор устройства</strong> — дата первого достижения каждой отметки и случайный идентификатор этой установки, который попадает в копии, чтобы при восстановлении различать устройства. Ни то, ни другое не идентифицирует вас. Первые восемь его символов также входят в имена файлов копий, записываемых на сервер WebDAV или в локальную папку, чтобы каждая установка удаляла только свои файлы; имя файла видно там, даже если сам файл зашифрован.</li>
       </ul>
       <p>Расширение <strong>не</strong> собирает: полную историю браузера (URL-адреса), содержимое страниц, заголовки, нажатия клавиш, пароли, местоположение или какие-либо личные идентификаторы.</p>
 
@@ -511,7 +511,7 @@
         <li><strong>Registro de visitas (opcional, desactivado por defecto)</strong> — si lo activa: la hora de inicio y la duración de cada visita a un sitio. Permanece local y puede eliminarse en cualquier momento.</li>
         <li><strong>Historial de sesiones de enfoque</strong> — cuándo empezó cada sesión, cuánto duró y si se completó.</li>
         <li><strong>Su configuración</strong> (objetivos, límites, categorías, tema, etc.).</li>
-        <li><strong>Logros e identificador de dispositivo</strong> — la fecha en que se alcanzó cada hito por primera vez y un identificador aleatorio de esta instalación que viaja dentro de las copias para distinguir dispositivos al restaurar. Ninguno de los dos te identifica.</li>
+        <li><strong>Logros e identificador de dispositivo</strong> — la fecha en que se alcanzó cada hito por primera vez y un identificador aleatorio de esta instalación que viaja dentro de las copias para distinguir dispositivos al restaurar. Ninguno de los dos te identifica. Sus ocho primeros caracteres forman parte además del nombre de las copias escritas en un servidor WebDAV o en una carpeta local, para que cada instalación borre solo sus propios archivos; el nombre se puede leer allí aunque el archivo esté cifrado.</li>
       </ul>
       <p>La extensión <strong>no</strong> recopila: historial de navegación completo (URL), contenido de las páginas, títulos, pulsaciones de teclado, contraseñas, ubicación ni ningún identificador personal.</p>
 
@@ -550,7 +550,7 @@
         <li><strong>Journal des visites (optionnel, désactivé par défaut)</strong> — si vous l’activez : l’heure de début et la durée de chaque visite d’un site. Il reste local et peut être supprimé à tout moment.</li>
         <li><strong>Historique des sessions de concentration</strong> — quand chaque session a commencé, sa durée et si elle est allée à son terme.</li>
         <li><strong>Vos paramètres</strong> (objectifs, limites, catégories, thème, etc.).</li>
-        <li><strong>Réussites et identifiant d'appareil</strong> — la date à laquelle chaque étape a été atteinte pour la première fois, et un identifiant aléatoire de cette installation qui voyage dans les sauvegardes pour distinguer les appareils lors d'une restauration. Aucun des deux ne vous identifie.</li>
+        <li><strong>Réussites et identifiant d'appareil</strong> — la date à laquelle chaque étape a été atteinte pour la première fois, et un identifiant aléatoire de cette installation qui voyage dans les sauvegardes pour distinguer les appareils lors d'une restauration. Aucun des deux ne vous identifie. Ses huit premiers caractères figurent aussi dans le nom des sauvegardes écrites sur un serveur WebDAV ou dans un dossier local, afin que chaque installation ne supprime que ses propres fichiers ; ce nom reste lisible à cet endroit même si le fichier est chiffré.</li>
       </ul>
       <p>L'extension ne collecte <strong>pas</strong> : l'historique de navigation complet (URL), le contenu des pages, les titres, les frappes clavier, les mots de passe, la localisation, ni aucun identifiant personnel.</p>
 

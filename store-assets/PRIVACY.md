@@ -23,7 +23,7 @@ Locally, and only locally, the extension measures:
 - **Focus-session history** — when each focus session started, how long it lasted and whether
   it was completed.
 - **Your settings** (goals, limits, categories, theme, etc.).
-- **Achievements and a device ID** — the date each milestone was first reached, and a random ID of this install that travels inside backups so a restore can tell devices apart. Neither identifies you.
+- **Achievements and a device ID** — the date each milestone was first reached, and a random ID of this install that travels inside backups so a restore can tell devices apart. Neither identifies you. Its first eight characters are also part of the names of backup files written to a WebDAV server or a local folder, so each install deletes only its own files; a file name is readable there even when the file is encrypted.
 
 The extension does **not** collect: full browsing history (URLs), page content,
 titles, keystrokes, passwords, location, or any personal identifier.

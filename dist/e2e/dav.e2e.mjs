@@ -99,20 +99,26 @@ test('a backup goes out as a new file, through a real CORS preflight, with Basic
   assert.match(put.origin, /^chrome-extension:\/\//);
   assert.ok(seen.some((s) => s.method === 'OPTIONS'), 'Chrome sent a CORS preflight first');
   const [name] = [...files.keys()];
-  assert.match(name, /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  assert.match(name, /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{8}\.json$/);
   const snap = JSON.parse(files.get(name));
   assert.equal(snap.app, 'TimeTrack');
   assert.ok(snap.integrity && snap.integrity.days > 0, 'carries its checksum block');
   assert.equal(JSON.stringify(snap).includes(PASSWORD), false, 'the WebDAV password is not in the backup');
 });
 
-test('older versions beyond "keep" are deleted, and a hostile listing entry is never requested', async () => {
-  files.set('timetrack-backup-2020-01-01-0800.json', '{}');
-  files.set('timetrack-backup-2020-01-02-0800.json', '{}');
+test('versions of this install beyond "keep" are deleted, other files stay, and a hostile listing entry is never requested', async () => {
+  await ext.message('runBackup');
+  const id = /-([0-9a-f]{8})\.json$/.exec([...files.keys()][0])[1];
+  files.clear();
+  const older = [`timetrack-backup-2020-01-01-080000-${id}.json`, `timetrack-backup-2020-01-02-080000-${id}.json`];
+  const foreign = ['timetrack-backup-2019-01-01-0800.json', 'timetrack-backup-2019-01-01-080000-00000000.json'];
+  for (const name of [...older, ...foreign]) files.set(name, '{}');
   const result = await ext.message('runBackup');
   assert.equal(result.ok, true, result.status);
-  assert.equal(files.size, 2, 'keep = 2: the newest two remain');
-  assert.ok(!files.has('timetrack-backup-2020-01-01-0800.json'), 'the oldest was removed');
+  assert.ok(!files.has(older[0]), 'the oldest of ours was removed (keep = 2)');
+  assert.ok(files.has(older[1]));
+  for (const name of foreign) assert.ok(files.has(name), `${name} is not ours to delete`);
+  assert.equal(files.size, 4);
   assert.ok(!seen.some((s) => /secret/.test(s.path)), 'the odd href in the listing was ignored');
 });
 

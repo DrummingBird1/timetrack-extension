@@ -19,7 +19,8 @@ async function renderReportStatus() {
   $('#setReportFreq').value = settings.reportFrequency || 'off';
   const code = (await getMeta()).lastReportStatus || '';
   const key = { 'no-folder': 'report.status.noFolder', 'needs-permission': 'report.status.needsPermission', empty: 'report.status.empty' }[code];
-  $('#reportStatus').textContent = settings.reportFrequency === 'off' ? '' : key ? t(key) : code.startsWith('ok:') ? t('report.status.ok', { name: code.slice(3) }) : '';
+  $('#reportStatus').textContent = settings.reportFrequency === 'off' ? '' : key ? t(key) : code.startsWith('ok:') ? t('report.status.ok', { name: code.slice(3) })
+    : code.startsWith('error:') ? t('report.status.error', { msg: code.slice(6) }) : '';
 }
 
 export async function renderLocalFolder() {
@@ -41,7 +42,13 @@ export async function renderLocalFolder() {
 
 async function downloadReportNow() {
   const frequency = settings.reportFrequency === 'monthly' ? 'monthly' : 'weekly';
-  const report = await generateReport(frequency);
+  let report;
+  try {
+    report = await generateReport(frequency);
+  } catch (e) {
+    toast(e.message, 'error');
+    return;
+  }
   const url = URL.createObjectURL(new Blob([report.html], { type: 'text/html;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;

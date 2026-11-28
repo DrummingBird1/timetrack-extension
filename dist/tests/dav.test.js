@@ -55,12 +55,13 @@ test('the listing parser trusts only our own backup file names', () => {
 });
 
 test('a backup is a new file with Basic auth, and the oldest versions beyond davKeep are deleted', async () => {
-  files.set('timetrack-backup-2026-01-01-0800.json', '{}');
-  files.set('timetrack-backup-2026-01-02-0800.json', '{}');
+  await storage.saveMeta({ deviceId: 'abcdef12-0000-4000-8000-000000000000' });
+  files.set('timetrack-backup-2026-01-01-080000-abcdef12.json', '{}');
+  files.set('timetrack-backup-2026-01-02-080000-abcdef12.json', '{}');
   const r = await backup.backupToDav();
-  assert.match(r.name, /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  assert.match(r.name, /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{6}-abcdef12\.json$/);
   assert.equal(r.removed, 1);
-  assert.deepEqual([...files.keys()].sort(), ['timetrack-backup-2026-01-02-0800.json', r.name].sort());
+  assert.deepEqual([...files.keys()].sort(), ['timetrack-backup-2026-01-02-080000-abcdef12.json', r.name].sort());
   const put = calls.find((c) => c.method === 'PUT');
   assert.equal(put.auth, `Basic ${Buffer.from('idan:p@ss').toString('base64')}`);
   assert.ok(!calls.some((c) => c.url.includes('passwd')), 'a hostile listing entry is never requested');
