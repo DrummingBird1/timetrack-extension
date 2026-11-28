@@ -23,7 +23,7 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 
 **[🌐 Sitio web](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 Registro de cambios](CHANGELOG.md)** · **[🔒 Política de privacidad](store-assets/PRIVACY.md)**
 
-> Todos los datos permanecen **en su dispositivo**, de forma local. No se envía nada a ningún lugar a menos que active explícitamente la copia de seguridad en la nube.
+> Todos los datos se almacenan **localmente** en su dispositivo. No se envía nada a ningún lugar a menos que active una copia de seguridad, o la sincronización entre sus ordenadores, hacia un lugar que usted controle.
 
 ## ✨ Funciones
 
@@ -43,8 +43,9 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 - **Comparación de períodos y detalle de sitio** — esta semana frente a la semana pasada; al hacer clic en un sitio se abre una línea de tiempo diaria **más un desglose por horas** (las horas de mayor actividad de ese sitio).
 - **Rangos de fechas personalizados** — además de los rangos rápidos (hoy / 7 / 30 / 90 / todo).
 - **Copia de seguridad cifrada en la nube** — sincronización con Google o con un servidor personalizado (HTTPS), con cifrado opcional mediante frase de contraseña AES-256 (de conocimiento cero, con un **medidor de solidez de la frase de contraseña**), y una **vista previa antes de restaurar** (rango de días, tiempo total, número de sitios) para que nunca restaure a ciegas.
-- **Etiquetas, logros y paleta de comandos** — agrupa sitios en tus propias etiquetas con presupuestos semanales, consigue logros locales, salta a cualquier parte con Ctrl/Cmd+K y obtén ideas más inteligentes (uso nocturno, sitios nuevos, tu hora más productiva).
+- **Etiquetas, logros y paleta de comandos** — agrupa sitios en tus propias etiquetas con límites diarios y presupuestos semanales, consigue logros locales, salta a cualquier parte con Ctrl/Cmd+K y obtén ideas más inteligentes (uso nocturno, sitios nuevos, tu hora más productiva).
 - **Más formas de proteger tus datos** — copias programadas en una carpeta de tu equipo o en un servidor WebDAV con historial de versiones, verificación de un archivo de copia sin restaurarlo, restauración solo de un rango de fechas o solo de los ajustes, informes HTML semanales o mensuales y un aviso cuando las copias dejan de funcionar.
+- **Sincronización entre tus ordenadores** — opcional y desactivada por defecto: con tu carpeta WebDAV, una carpeta que Dropbox o Drive mantiene igual, o la sincronización de Google (solo días recientes). El tiempo, las etiquetas y las categorías se ven juntos, los límites y objetivos cuentan el total, antes de conectar ves lo que aporta cada ordenador y se respeta el cifrado de las copias.
 - **Exportación/importación** — JSON (copia de seguridad completa) y CSV (todo, o solo la vista actual).
 - **Seis idiomas** — hebreo, inglés, árabe, ruso, español y francés, con cambio en tiempo real.
 - **Privacidad** — sin permisos de host obligatorios, sin seguimiento externo, sin llamadas de red involuntarias (los iconos se generan localmente), eliminación automática de datos antiguos.
@@ -58,7 +59,7 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 
 ## 🚀 Instalación
 
-Como la extensión aún no está en la Chrome Web Store, instálela en modo de desarrollador:
+Para ejecutar el código de este repositorio (la Chrome Web Store puede tener una versión anterior), cárguelo en modo de desarrollador:
 
 1. Abra `chrome://extensions`
 2. Active el **modo de desarrollador** (esquina superior derecha)
@@ -72,6 +73,8 @@ Al hacer clic en el icono se abre una ventana emergente rápida; el botón "Abri
 
 - **Sincronización con Google** — active "Sincronizar con la cuenta de Google" en Configuración. Los datos se respaldan automáticamente mediante el propio mecanismo de sincronización de Chrome (limitado a unos 100 KB; si es necesario, se recortan los días más antiguos, pero sus datos locales permanecen completos).
 - **Servidor personalizado** — introduzca una URL (y un token opcional) de un endpoint que usted controle; la extensión envía la copia de seguridad completa mediante `POST`.
+- **WebDAV o una carpeta** — cada copia en su servidor WebDAV o en una carpeta de su equipo es un archivo nuevo, así que se conservan las versiones anteriores.
+- **Sincronización entre ordenadores** — en Configuración, en «Sincronización entre tus dispositivos», elija un canal y pulse «Conectar»; antes verá una vista previa. Repítalo en cada ordenador.
 - **Archivo** — siempre puede exportar JSON/CSV manualmente y guardarlo donde prefiera.
 
 ## 🔧 Desarrollo
@@ -120,4 +123,4 @@ archive/                 ← recursos obsoletos (imágenes/versiones de compilac
 | `notifications` | Alertas de límites de tiempo |
 | `favicon` (opcional) | Iconos reales de sitios desde la caché local de Chrome — solo si se activa manualmente |
 
-No se exige ningún permiso de `host` ni hay acceso al contenido de las páginas: solo el nombre de dominio. El acceso a tu propio servidor WebDAV o de copias es opcional: Chrome solo pregunta cuando pulsas su botón.
+No se exige ningún permiso de `host` ni hay acceso al contenido de las páginas: solo el nombre de dominio. El acceso a tu propio servidor WebDAV o de copias es opcional: Chrome solo pregunta cuando pulsas su botón. Se usa solo para las copias y la sincronización.

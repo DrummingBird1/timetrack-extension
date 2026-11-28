@@ -1,6 +1,6 @@
 # Privacy Policy — TimeTrack
 
-**Effective date:** 2026-11-15
+**Effective date:** 2026-11-28
 **Contact:** via the project's GitHub repository — [open an issue](https://github.com/DrummingBird1/timetrack-extension/issues)
 **Other languages:** [Hebrew](PRIVACY.he.md). The site shows the policy in all six interface languages.
 

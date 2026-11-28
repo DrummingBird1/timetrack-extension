@@ -1,13 +1,13 @@
 # Chrome Web Store — Listing & Submission Pack
 
-<!-- descriptions-reviewed-for: 2.0.1 -->
+<!-- descriptions-reviewed-for: 2.1.0 -->
 <!-- Iron rule: every release re-reads the descriptions (short, detailed, READMEs, site copy) against what the extension now offers,
      fixes what is stale, and only then bumps the version above. dist/tests/docs.test.js fails until it matches manifest.json. -->
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
-dashboard (no manifest changes needed). Current release: **2.0.1** (1.7.0 is already in
-the Store).
+dashboard (no manifest changes needed). Current version: **2.1.0** (prepared; not tagged or
+uploaded yet).
 
 ---
 
@@ -24,7 +24,7 @@ the Store).
 - **Website / support:** https://github.com/DrummingBird1/timetrack-extension
 - **Privacy policy URL:** https://drummingbird1.github.io/timetrack-extension/ ✅ **live**
   (hosted on GitHub Pages; contains no personal data). It must be redeployed
-  (merge to `main` → `pages.yml`) so it matches the 1.5.0 policy text before you submit.
+  (merge to `main` → `pages.yml`) so it matches the current policy text before you submit.
 
 ### Short description (≤132 chars)
 
@@ -34,7 +34,7 @@ language (`en`, `he`, `ar`, `ru`, `es`, `fr`). The English one is shown here; ed
 package. `docs.test.js` fails if the English text here and `_locales/en` disagree, and checks that every
 language's summary is 60-132 characters.
 
-- **EN (122):** Track active time per site — analytics, tags, budgets, focus mode & backups you control. Private, local-first, no account.
+- **EN (130):** Active time per site: analytics, tags, budgets, focus mode, device sync and backups you control. Private, local-first, no account.
 
 ### Detailed description
 
@@ -46,7 +46,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 
 **English**
 
-> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup you control.
+> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, to a place you control.
 >
 > ■ TRACKING & INSIGHTS
 > • Accurate active time: only focused, non-idle time counts (optionally also while audio plays)
@@ -56,22 +56,31 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > • A Sites tab built for big histories: search everything, pin sites, merge a renamed site, and categorize, limit or untrack many at once
 >
 > ■ GOALS & FOCUS
-> • Daily and weekly goals, per-site limits, and weekly budgets for categories and for your own tags, with 80% and 100% alerts
+> • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
+> • The toolbar popup shows how much of each limit and budget is used, opens a site's details, and can stop tracking a site, with Undo
 > • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedule sessions, use strict mode or take a 10-minute pass
 > • Achievements for streaks, focus sessions and more, kept on your device only
 >
 > ■ MAKE IT YOURS
-> • Tags: group sites your own way (Work, Study…) with a time-by-tag view and weekly budgets
+> • Tags: group sites your own way (Work, Study…) with a time-by-tag view, daily limits and weekly budgets; rename or edit them any time
 > • Command palette (Ctrl/Cmd+K): jump to any screen or site, or run an action from the keyboard
 > • Weekly or monthly HTML reports, saved to a folder you choose or downloaded on demand
 >
+> ■ YOUR COMPUTERS TOGETHER
+> • Optional sync between your own computers, off by default: through your WebDAV folder, a folder that Dropbox, Drive or a similar service keeps in step, or Google sync
+> • Time, tags and categories appear together, and limits, budgets and goals count the total
+> • See what each computer would bring before you connect; stop or remove one at any time, or disconnect and delete this computer's files from the shared place
+> • History that two computers share, such as the same backup restored on both, is counted once; sync follows your backup encryption
+> • Google sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
+>
 > ■ BACKUP & YOUR DATA
 > • Back up to your Google account, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
-> • Verify a backup without restoring it, preview before you restore, restore only a date range or only your settings, and get a warning when backups stop working
+> • Verify a backup without restoring it, preview a cloud or server restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
 > • Import from CSV (including RescueTime-style files); export JSON or CSV any time
 >
 > ■ PRIVATE BY DESIGN
 > • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally, so no domain you visit leaves your device
+> • No required access to any website; access to your own backup server is optional and asked for only when you press its button
 > • Old data is deleted automatically after a period you choose
 >
 > ■ FOR EVERYONE
@@ -101,7 +110,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 | `optional_host_permissions` `https://*/*` | **Nothing is granted at install and tracking never uses it.** The user can back up to a server they run (a WebDAV folder or their own HTTPS endpoint), whose address is only known once they type it, so no narrower pattern can be declared. Access is requested **at runtime, only from the "Allow access to this server" button in Settings, only for that one host** (`https://<host>/*`), is used only to send and download the user's own backups, and is removed when the address is changed or cleared. Servers that allow CORS work without it. |
 | `web_accessible_resources` (block page) | During a focus session, redirect a blocked tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
 
-1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 add **no new permissions**. 2.1.0 adds the **optional** host permission
+1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 added **no new permissions**. 2.1.0 adds the **optional** host permission
 above and no required one (enforced by `dist/tests/package.test.js`).
 
 ---
@@ -191,6 +200,10 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 - [ ] **1.6.0 listing:** in the dashboard's Store listing tab, set the default language to
       English, add Hebrew, Arabic, Russian, Spanish and French from the language dropdown, and
       paste each language's `listing-text/description-<lang>.txt` into its Description box.
+- [ ] **2.1.0:** after merging to `main` and tagging `v2.1.0`, upload that Release's `timetrack-v2.1.0.zip`.
+      One **new optional** host permission: paste its justification (section 3). Re-check the data disclosures
+      (section 4, device sync is new), paste each language's `listing-text/description-<lang>.txt` again and use
+      the new screenshots. A broad optional host pattern can make the Store review take longer.
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened

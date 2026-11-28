@@ -26,7 +26,7 @@ cloud backup, and data export.
 All data lives **locally** in `chrome.storage.local`. Nothing is sent anywhere
 unless the user explicitly enables a backup target. The UI is available in six
 languages (Hebrew is the default and the source language; Hebrew and Arabic are RTL).
-Current version: **2.0.1** (see `CHANGELOG.md`).
+Current version: **2.1.0** (see `CHANGELOG.md`).
 
 ## Rules
 
@@ -73,7 +73,7 @@ extension's own no-dependency ethos. It has a runtime language switcher (a
 six languages as the extension itself (he/en/ar/ru/es/fr) — deliberately a
 separate, much smaller pattern from `extension/src/lib/i18n.js` (the site isn't
 part of the shippable extension bundle, so it has its own compact dictionary,
-~25 keys vs. the extension's ~530). The privacy-policy section shows only the
+~25 keys vs. the extension's ~680). The privacy-policy section shows only the
 currently-selected language's card (translated per language, not just en/he
 shown side-by-side); its content mirrors `store-assets/PRIVACY.md` (and `PRIVACY.he.md`) — keep them
 in sync (across **all six languages**) when the policy changes. Any change to what
@@ -178,7 +178,7 @@ Dev tooling lives in `dist/` and uses **pnpm** (never npm — see the core rules
 cd dist
 pnpm install
 pnpm exec puppeteer browsers install chrome   # once — Chrome for Testing, for the E2E suite
-pnpm test            # unit + integration (node --test), ~300 tests, seconds
+pnpm test            # unit + integration (node --test), ~470 tests, seconds
 pnpm typecheck       # tsc --checkJs over the extension, 0 errors expected
 pnpm test:e2e        # real extension in Chrome for Testing, ~85 tests, a couple of minutes
 ```
@@ -376,7 +376,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/crypto.js` | Optional AES-256-GCM backup encryption (PBKDF2 key from passphrase), optionally gzipping first. |
 | `src/lib/compress.js` | gzip/gunzip via the platform's CompressionStream (size-capped on read), base64 helpers, the plaintext compressed wrapper. |
 | `src/lib/i18n.js` | Small core: `t()`, `localize()`, direction/locale tables, lazy per-language loading. |
-| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~530 keys each), `fetch()`ed on demand. Add keys with `dist/tools/add-strings.mjs`. |
+| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~680 keys each), `fetch()`ed on demand. Add keys with `dist/tools/add-strings.mjs`. |
 | `src/lib/messages.js` | The typed UI ⇄ worker protocol (`MessageMap`, `sendMessage`, `parseMessage`). |
 | `src/lib/csvimport.js` | Tolerant CSV parser/mapper for imports (aliased headers, RescueTime-style, hourly detail). |
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
@@ -762,11 +762,13 @@ backup endpoint.
 
 Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** lists.
 
-- **Chrome Web Store:** `timetrack-v2.0.1.zip` is uploaded but was not yet published when
-  this was written (the previous Store version is 1.7.0). Listing pack:
-  `store-assets/STORE_LISTING.md`.
-- **Multi-device merge** — needs a design decision first (which device wins, how to
-  merge day records, whether `storage.sync` is the transport).
+- **Chrome Web Store:** 2.1.0 is prepared and not yet tagged or uploaded. `timetrack-v2.0.1.zip` was
+  uploaded but had not been published when last checked (the version published before it is 1.7.0).
+  Listing pack: `store-assets/STORE_LISTING.md`.
+- **Checks only a person can make, before releasing 2.1.0:** an upgrade of a copy of a real profile; Google
+  sync between two signed-in computers; a real WebDAV server (such as Nextcloud); a folder kept by Dropbox
+  or Drive; whether the worker may still use a picked folder after the browser restarts; and Chrome's own
+  prompt for the optional server access.
 - **A dedicated Webtime Tracker importer** — needs a real sample of their export (the
   generic CSV import, incl. RescueTime-style files, covers migration meanwhile).
 - **Edge Add-ons listing** (same zip) and a possible **Firefox port** — see
@@ -777,9 +779,9 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
   1.6.0 (list version 2026-10-22).
-- Deferred ideas: per-device day merge (the install ID is already in every backup), incremental
-  backup upload, S3-style targets, a per-day limit per tag, a "replay the tour" button, a weekly
-  email summary (only an in-browser notification and the HTML report exist today).
+- Deferred ideas: deleting one site's history, carrying site merges and visit logs across devices,
+  incremental backup upload, S3-style targets, a weekly email summary (only an in-browser notification
+  and the HTML report exist today).
 
 Done in 1.2.0: per-site **hourly** timeline in the drill-down (uses the per-domain `dh`
 map), and reaching the blacklist / focus per-domain settings from the UI. Done in 1.3.0:
@@ -797,4 +799,7 @@ markets (plus the registrable-domain fix for subdomain-keyed defaults), a refres
 and a translatable store listing (`_locales` + detailed descriptions in all six languages). Done in 1.7.0:
 reliability and data safety — see `CHANGELOG.md` (alarms that actually fire, atomic and undoable replace,
 validated imports, escaped output, and the visible defects from the live test).
-Done in 2.0.0: tags with weekly budgets and a change-vs-previous panel, a Ctrl/Cmd+K command palette, achievements, smarter insights (`stats.smartInsights`), scheduled HTML reports (`lib/report.js`, `lib/reportjob.js`), backup to a local folder (`lib/localbackup.js`) and a WebDAV server with version history (`backup.js`), integrity checksums with verify-without-restoring and partial restore (`lib/integrity.js`), a stale-backup warning, per-product buckets for multi-product hosts (schema v4, `PRODUCT_HOSTS` in `utils.js`), snapshot-and-rollback migrations, a three-step welcome, and the split of `storage.js` / `background.js` into `storage/` and `src/worker/`.
+Done in 2.0.0: tags with weekly budgets and a change-vs-previous panel, a Ctrl/Cmd+K command palette, achievements, smarter insights (`stats.smartInsights`), scheduled HTML reports (`lib/report.js`, `lib/reportjob.js`), backup to a local folder (`lib/localbackup.js`) and a WebDAV server with version history (`backup.js`), integrity checksums with verify-without-restoring and partial restore (`lib/integrity.js`), a stale-backup warning, per-product buckets for multi-product hosts (schema v4, `PRODUCT_HOSTS` in `utils.js`), snapshot-and-rollback migrations, a three-step welcome, and the split of `storage.js` / `background.js` into `storage/` and `src/worker/`. Done in 2.1.0: sync between the user's own devices (`lib/merge.js`, `lib/shared.js`,
+`lib/sync/`, the Devices screen), daily limits for tags, tag editing, popup limits, and the fixes from a review
+of 2.0 (see `CHANGELOG.md`): backup targets with their own state, a data lock, checked restores, rules that cover
+products, translated errors and the optional server access.

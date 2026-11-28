@@ -1,4 +1,4 @@
-TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup you control.
+TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, to a place you control.
 
 ■ TRACKING & INSIGHTS
 • Accurate active time: only focused, non-idle time counts (optionally also while audio plays)
@@ -8,22 +8,31 @@ TimeTrack shows where your time really goes — privacy-first and local-first. E
 • A Sites tab built for big histories: search everything, pin sites, merge a renamed site, and categorize, limit or untrack many at once
 
 ■ GOALS & FOCUS
-• Daily and weekly goals, per-site limits, and weekly budgets for categories and for your own tags, with 80% and 100% alerts
+• Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
+• The toolbar popup shows how much of each limit and budget is used, opens a site's details, and can stop tracking a site, with Undo
 • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedule sessions, use strict mode or take a 10-minute pass
 • Achievements for streaks, focus sessions and more, kept on your device only
 
 ■ MAKE IT YOURS
-• Tags: group sites your own way (Work, Study…) with a time-by-tag view and weekly budgets
+• Tags: group sites your own way (Work, Study…) with a time-by-tag view, daily limits and weekly budgets; rename or edit them any time
 • Command palette (Ctrl/Cmd+K): jump to any screen or site, or run an action from the keyboard
 • Weekly or monthly HTML reports, saved to a folder you choose or downloaded on demand
 
+■ YOUR COMPUTERS TOGETHER
+• Optional sync between your own computers, off by default: through your WebDAV folder, a folder that Dropbox, Drive or a similar service keeps in step, or Google sync
+• Time, tags and categories appear together, and limits, budgets and goals count the total
+• See what each computer would bring before you connect; stop or remove one at any time, or disconnect and delete this computer's files from the shared place
+• History that two computers share, such as the same backup restored on both, is counted once; sync follows your backup encryption
+• Google sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
+
 ■ BACKUP & YOUR DATA
 • Back up to your Google account, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
-• Verify a backup without restoring it, preview before you restore, restore only a date range or only your settings, and get a warning when backups stop working
+• Verify a backup without restoring it, preview a cloud or server restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
 • Import from CSV (including RescueTime-style files); export JSON or CSV any time
 
 ■ PRIVATE BY DESIGN
 • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally, so no domain you visit leaves your device
+• No required access to any website; access to your own backup server is optional and asked for only when you press its button
 • Old data is deleted automatically after a period you choose
 
 ■ FOR EVERYONE

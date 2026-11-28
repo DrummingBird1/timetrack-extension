@@ -38,7 +38,7 @@ try {
     const snapshot = buildSnapshot({ days: 90, seed: 21 });
     await ext.seed(snapshot);
     await ext.saveSettings({
-      language: lang, theme: 'dark', dailyGoalMinutes: 75, sessionLog: true,
+      language: lang, theme: 'dark', dailyGoalMinutes: 75, dailyLimitMinutes: 60, sessionLog: true,
       focus: { defaultMinutes: 25, mode: 'block', blockDomains: ['youtube.com'] },
     });
     // Richer panels: a budget, some visits for the top site, and a few finished focus sessions.
@@ -91,7 +91,7 @@ try {
     const popup = await ext.openPage('src/popup/popup.html', { viewport: { width: 380, height: 640 } });
     await popup.waitForSelector('#todayTotal');
     await pause(500);
-    const popupPng = (await popup.screenshot({ type: 'png' })).toString('base64');
+    const popupPng = (await popup.screenshot({ type: 'png', fullPage: true })).toString('base64');   // all of it, however tall
     await popup.close();
     const canvas = await ext.browser.newPage();
     await canvas.setViewport(SIZE);

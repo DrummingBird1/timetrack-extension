@@ -1,6 +1,6 @@
 # מדיניות פרטיות — TimeTrack
 
-**תאריך תחילה:** 2026-11-15
+**תאריך תחילה:** 2026-11-28
 **יצירת קשר:** דרך מאגר ה-GitHub של הפרויקט — [פתיחת issue](https://github.com/DrummingBird1/timetrack-extension/issues)
 **שפות נוספות:** [English](PRIVACY.md) (הנוסח הראשי).
 
