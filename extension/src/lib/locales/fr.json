@@ -544,5 +544,10 @@
   "backup.staleTarget": "⚠️ {target} : aucune sauvegarde réussie depuis {n} jours",
   "toast.backupFailed": "La sauvegarde a échoué. Voir les détails dans la ligne d'état",
   "dav.thisDevice": "cet appareil",
-  "report.status.error": "Impossible d'enregistrer le dernier rapport : {msg}"
+  "report.status.error": "Impossible d'enregistrer le dernier rapport : {msg}",
+  "restore.settingsToo": "Restaurer aussi les réglages de la sauvegarde",
+  "restore.willDelete": "Les jours de cet appareil absents de la sauvegarde seront supprimés : {n}. « Annuler le remplacement » dans les réglages les rétablit.",
+  "restore.damaged": "⚠️ La somme de contrôle ne correspond pas : la sauvegarde a été modifiée ou endommagée après sa création.",
+  "confirm.damaged": "Cette sauvegarde ne correspond pas à sa somme de contrôle : elle a été modifiée ou endommagée. La restaurer quand même ?",
+  "confirm.replace": "Remplacer écrase vos données locales et supprime les jours absents du fichier : {n}. Vous pourrez annuler dans les réglages. Continuer ?"
 }

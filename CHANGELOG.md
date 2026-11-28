@@ -24,8 +24,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
   upgrade, which still held the backup passphrase and passwords, is deleted at the next start.
 - "Delete all data" also removes notification history, achievements and old result messages.
 - Demo data is no longer included in exports and backups.
+- A Google sync copy that had to leave days out now carries the checksum of what it holds.
+- A backup made with an older passphrase can be restored: you are asked for it when the stored one fails.
+- Restoring settings changes only what the backup holds, so an older backup no longer resets newer settings.
+- "Undo replace" also puts back the settings and the retention period that the replace changed.
+- The dashboard tells the tracker to reload its settings after a restore.
 
 ### Changed
+- Every restore is checked against the backup's checksum first (it now also covers sessions, focus history
+  and settings). A damaged backup is restored only if you confirm.
+- The cloud and server restore preview starts on "Merge" without settings; choosing "Replace" shows how many
+  days of this device it would delete. "Replace" from a file or CSV asks for confirmation.
 - Backup file names include seconds and a short install ID. Each install deletes only its own old files;
   files of other installs, and files named the old way, are never deleted automatically.
 - WebDAV and folder backups have the same safeguard as Google sync: an automatic backup that lost most of

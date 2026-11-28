@@ -1,47 +1,51 @@
 // Backup restore flow plus file export / import (JSON, CSV).
-import { getSettings, getIndex, getDays, exportAll, importAll, importSettingsOnly, summarizeSnapshot, getPreReplaceInfo, undoLastReplace, DEFAULT_SETTINGS } from '../lib/storage.js';
-import { verifySnapshot, filterSnapshotRange } from '../lib/integrity.js';
-import { restoreFromSync, peekSync, listDavVersions, fetchDavVersion } from '../lib/backup.js';
+import { getSettings, getIndex, getDays, exportAll, importAll, importSettingsOnly, summarizeSnapshot, countDaysLostByReplace, getPreReplaceInfo, undoLastReplace, DEFAULT_SETTINGS } from '../lib/storage.js';
+import { verifySnapshot, filterSnapshotRange, checksumState } from '../lib/integrity.js';
+import { restoreFromSync, peekSync, listDavVersions, peekDavVersion } from '../lib/backup.js';
 import { isEncrypted, decryptJSON } from '../lib/crypto.js';
 import { dayKey, parseDayKey, formatDuration } from '../lib/utils.js';
 import { categorize } from '../lib/categories.js';
 import { parseUsageCsv } from '../lib/csvimport.js';
 import { t, locale } from '../lib/i18n.js';
-import { $, settings, setSettings, cache, setAllCache, toast, actions } from './core.js';
+import { $, settings, setSettings, cache, setAllCache, toast, actions, send } from './core.js';
 
-// Fetch + decrypt the cloud backup and show a preview (day range, total time,
-// site count, encrypted y/n, and a replace/merge choice) before committing.
-export async function startRestoreFlow() {
-  try {
-    showRestorePreview(await peekSync());
-  } catch (e) {
-    if (e.code !== 'ENCRYPTED') { toast(e.message, 'error'); return; }
-    // Encrypted: ask for the passphrase, and ask again when it is wrong (three tries).
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const pass = prompt(t(attempt ? 'prompt.passphraseRetry' : 'prompt.passphrase'));
-      if (!pass) return;
-      try {
-        showRestorePreview(await peekSync({ passphrase: pass }), pass);
-        return;
-      } catch (e2) {
-        if (e2.code !== 'BAD_PASSPHRASE' || attempt === 2) { toast(e2.message, 'error'); return; }
-      }
+/**
+ * Run `attempt(passphrase)`, asking for the passphrase while it says one is needed or the one used is
+ * wrong (the stored one is tried first: a backup may be older than a passphrase change). Three
+ * prompts at most. Returns { value, passphrase }, or null when the user cancels.
+ * @template T
+ * @param {(passphrase?: string) => Promise<T>} attempt
+ */
+async function withPassphrase(attempt) {
+  let passphrase;
+  for (let asked = 0; ; asked++) {
+    try {
+      return { value: await attempt(passphrase), passphrase };
+    } catch (e) {
+      if ((e.code !== 'ENCRYPTED' && e.code !== 'BAD_PASSPHRASE') || asked === 3) throw e;
+      passphrase = prompt(t(e.code === 'BAD_PASSPHRASE' ? 'prompt.passphraseRetry' : 'prompt.passphrase'));
+      if (!passphrase) return null;
     }
   }
 }
 
-/** Decrypt an encrypted export, asking for the passphrase again (three tries) when it is wrong. Null when cancelled. */
+/** Decrypt an encrypted export file. Null when cancelled. */
 async function decryptWithPrompt(envelope) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const pass = prompt(t(attempt ? 'prompt.passphraseRetry' : 'prompt.passphrase'));
-    if (!pass) return null;
-    try {
-      return await decryptJSON(envelope, pass);
-    } catch (e) {
-      if (e.code !== 'BAD_PASSPHRASE' || attempt === 2) throw e;
-    }
+  const got = await withPassphrase(async (passphrase) => {
+    if (!passphrase) throw Object.assign(new Error(t('bk.needPassphrase')), { code: 'ENCRYPTED' });
+    return decryptJSON(envelope, passphrase);
+  });
+  return got && got.value;
+}
+
+// Fetch + decrypt the cloud backup and show a preview before committing.
+export async function startRestoreFlow() {
+  try {
+    const got = await withPassphrase((passphrase) => peekSync({ passphrase }));
+    if (got) showRestorePreview(got.value, (choice) => doRestore(got.passphrase, choice));
+  } catch (e) {
+    toast(e.message, 'error');
   }
-  return null;
 }
 
 /** What to tell the user beyond "imported N days": records that were left out, and a retention change. */
@@ -62,9 +66,14 @@ async function afterDataChange() {
   actions.applyTheme();
   await actions.refresh();
   actions.fillSettingsForm();
+  await send('settingsChanged');          // the worker re-applies the idle interval and the backup targets
 }
 
-function showRestorePreview(preview, passphrase, onConfirm = (mode) => doRestore(passphrase, mode)) {
+/**
+ * The preview before a cloud or server restore. "Merge" is the default and leaves the settings alone.
+ * @param {(choice: { mode: string, includeSettings: boolean, allowDamaged: boolean }) => Promise<void>} onConfirm
+ */
+function showRestorePreview(preview, onConfirm) {
   const fmtDay = (k) => k ? parseDayKey(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '—';
   const range = preview.dayCount ? `${fmtDay(preview.firstDay)} – ${fmtDay(preview.lastDay)}` : '—';
   const card = $('#restoreModalCard');
@@ -82,11 +91,14 @@ function showRestorePreview(preview, passphrase, onConfirm = (mode) => doRestore
     <div class="detail-section-title">${range}</div>
     <div class="setting-row">
       <div class="set-label">${t('set.import')}</div>
-      <select id="restoreModeSelect">
-        <option value="replace">${t('import.replace')}</option>
+      <select id="restoreModeSelect" aria-label="${t('set.import')}">
         <option value="merge">${t('import.merge')}</option>
+        <option value="replace">${t('import.replace')}</option>
       </select>
     </div>
+    <label class="check-row"><input type="checkbox" id="restoreSettingsToo"> ${t('restore.settingsToo')}</label>
+    <p class="restore-warning hidden" id="restoreLost" role="status"></p>
+    ${preview.checksum === 'mismatch' ? `<p class="restore-warning" role="alert">${t('restore.damaged')}</p>` : ''}
     <div class="btn-group" style="justify-content:flex-end;margin-top:16px">
       <button class="btn ghost" id="restoreModalCancel">${t('restore.cancelBtn')}</button>
       <button class="btn-primary" id="restoreModalConfirm">${t('restore.confirmBtn')}</button>
@@ -95,11 +107,22 @@ function showRestorePreview(preview, passphrase, onConfirm = (mode) => doRestore
   $('#restoreModal').classList.remove('hidden');
   $('#restoreModalClose').addEventListener('click', closeRestoreModal);
   $('#restoreModalCancel').addEventListener('click', closeRestoreModal);
+  $('#restoreModeSelect').addEventListener('change', async () => {
+    const replace = $('#restoreModeSelect').value === 'replace';
+    $('#restoreSettingsToo').checked = replace;
+    const lost = replace ? await countDaysLostByReplace(preview.keys) : 0;
+    $('#restoreLost').textContent = lost ? t('restore.willDelete', { n: lost }) : '';
+    $('#restoreLost').classList.toggle('hidden', !lost);
+  });
   $('#restoreModalConfirm').addEventListener('click', async () => {
-    const mode = $('#restoreModeSelect').value;
+    const choice = { mode: $('#restoreModeSelect').value, includeSettings: $('#restoreSettingsToo').checked, allowDamaged: false };
+    if (preview.checksum === 'mismatch') {
+      if (!confirm(t('confirm.damaged'))) return;
+      choice.allowDamaged = true;
+    }
     closeRestoreModal();
     try {
-      await onConfirm(mode);
+      await onConfirm(choice);
     } catch (e) {
       toast(e.message, 'error');
     }
@@ -110,46 +133,35 @@ function closeRestoreModal() {
   $('#restoreModal').classList.add('hidden');
 }
 
-async function doRestore(passphrase, mode = 'replace') {
-  const r = await restoreFromSync({ mode, passphrase });
+async function doRestore(passphrase, choice) {
+  const r = await restoreFromSync({ ...choice, passphrase });
   await afterDataChange();
-  const msg = mode === 'merge' && r.domainsChanged != null
+  const msg = choice.mode === 'merge' && r.domainsChanged != null
     ? t('toast.importedWithChanges', { n: r.days, mode: t('import.merge'), c: r.domainsChanged })
     : t('toast.restored', { n: r.days });
   toast(msg + importNotes(r), 'success');
 }
 
-/** Put back the data the last "replace" (import or cloud restore) overwrote. */
 /** The versions kept on the WebDAV server, newest first (the caller shows the list). */
 export const davVersions = listDavVersions;
 
 /** Download one server version, show the same preview as a cloud restore, then restore it. */
 export async function restoreDavVersion(name) {
-  let snapshot;
-  let encrypted = false;
-  try {
-    snapshot = await fetchDavVersion(name);
-  } catch (e) {
-    if (e.code !== 'ENCRYPTED') throw e;
-    encrypted = true;
-    for (let attempt = 0; attempt < 3 && !snapshot; attempt++) {
-      const pass = prompt(t(attempt ? 'prompt.passphraseRetry' : 'prompt.passphrase'));
-      if (!pass) return;
-      try {
-        snapshot = await fetchDavVersion(name, { passphrase: pass });
-      } catch (e2) {
-        if (e2.code !== 'BAD_PASSPHRASE' || attempt === 2) throw e2;
-      }
-    }
-  }
-  const preview = { ...summarizeSnapshot(snapshot), encrypted };
-  showRestorePreview(preview, undefined, async (mode) => {
-    const r = await importAll(snapshot, { mode, includeSettings: true });
+  const got = await withPassphrase((passphrase) => peekDavVersion(name, { passphrase }));
+  if (!got) return;
+  const { snapshot, encrypted } = got.value;
+  const preview = {
+    ...summarizeSnapshot(snapshot), encrypted,
+    keys: Object.keys(snapshot.days || {}), checksum: await checksumState(snapshot),
+  };
+  showRestorePreview(preview, async (choice) => {
+    const r = await importAll(snapshot, choice);
     await afterDataChange();
     toast(t('toast.restored', { n: r.days }) + importNotes(r), 'success');
   });
 }
 
+/** Put back what the last "replace" (import or cloud restore) overwrote. */
 export async function undoReplace() {
   const info = await getPreReplaceInfo();
   if (!info) return;
@@ -164,6 +176,10 @@ export async function undoReplace() {
 }
 
 // ---- export / import ----
+async function confirmReplace(incomingKeys) {
+  return confirm(t('confirm.replace', { n: await countDaysLostByReplace(incomingKeys) }));
+}
+
 async function download(filename, content, type) {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
@@ -209,8 +225,11 @@ export async function handleImport(e) {
       if (!snapshot) { e.target.value = ''; return; }
     }
     const scope = $('#importScope').value;
+    // The whole file is checked first: a part cut out of it no longer has a checksum to check.
+    const allowDamaged = (await checksumState(snapshot)) === 'mismatch';
+    if (allowDamaged && !confirm(t('confirm.damaged'))) return;
     if (scope === 'settings') {
-      await importSettingsOnly(snapshot);
+      await importSettingsOnly(snapshot, { allowDamaged });
       await afterDataChange();
       toast(t('toast.settingsRestored'), 'success');
       return;
@@ -223,7 +242,9 @@ export async function handleImport(e) {
       snapshot = filterSnapshotRange(snapshot, { from, to });
       mode = 'merge';                                  // a partial restore must never delete the days outside the range
     }
-    const r = await importAll(snapshot, { mode, includeSettings: scope !== 'range' });
+    if (mode === 'replace' && !(await confirmReplace(Object.keys(snapshot.days || {})))) return;
+    const includeSettings = scope === 'all' && $('#importSettingsToo').checked;
+    const r = await importAll(snapshot, { mode, includeSettings, allowDamaged });
     await afterDataChange();
     const modeLabel = mode === 'merge' ? t('import.merge') : t('import.replace');
     const msg = mode === 'merge' && r.domainsChanged != null
@@ -268,7 +289,8 @@ export async function handleCsvImport(e) {
     const { days, skipped } = parseUsageCsv(await file.text());
     const count = Object.keys(days).length;
     const mode = $('#importMode').value;
-    const r = await importAll({ app: 'TimeTrack', version: 3, days }, { mode, includeSettings: false });
+    if (mode === 'replace' && !(await confirmReplace(Object.keys(days)))) return;
+    const r = await importAll({ app: 'TimeTrack', version: 4, days }, { mode, includeSettings: false });
     await afterDataChange();
     actions.renderStorageInfo();
     toast((skipped ? t('toast.importedCsvSkipped', { n: count, s: skipped }) : t('toast.importedCsv', { n: count })) + importNotes(r), 'success');

@@ -8,6 +8,7 @@ import { gzip, unpackJSON, isPacked } from '../compress.js';
 import { t } from '../i18n.js';
 import { encryptionOn, buildSyncPayload } from './payload.js';
 import { isShrink } from './state.js';
+import { checksumState, describeIntegrity } from '../integrity.js';
 
 const SYNC_PREFIX = 'ttt_sync_';
 const SYNC_META = 'ttt_sync_meta';
@@ -102,6 +103,7 @@ export async function backupToSync({ force = false } = {}) {
   let result = null;
   for (let attempt = 0; attempt < SYNC_MAX_ATTEMPTS && !result; attempt++) {
     const snapshot = newestDays(full, keep);
+    snapshot.integrity = await describeIntegrity(snapshot.days, snapshot);   // the checksum of what this copy holds
     const { json, encrypted } = await buildSyncPayload(settings, snapshot);
     const chunks = chunkForSync(json);
     const stored = chunksStoredSize(chunks);
@@ -177,23 +179,31 @@ async function fetchSyncSnapshot(passphrase) {
       throw new Error(t('bk.corruptContent'));
     }
   }
+  // Before 2.1 a trimmed copy kept the checksum of the full history, which it can never match.
+  if (meta.trimmed > 0 && snapshot?.integrity && !snapshot.integrity.restSha) delete snapshot.integrity;
   return { snapshot, meta, wasEncrypted };
 }
 
 /**
  * Fetch + decrypt the cloud backup and summarize it, WITHOUT importing —
  * lets the UI show what a restore would do (day range, total time, site count,
- * encrypted y/n) before the user commits to replace/merge.
+ * encrypted y/n, which days it holds, whether its checksum matches) before the user commits.
  * @param {{ passphrase?: string }} [opts]
  */
 export async function peekSync({ passphrase } = {}) {
   const { snapshot, meta, wasEncrypted } = await fetchSyncSnapshot(passphrase);
-  return { ...summarizeSnapshot(snapshot), encrypted: wasEncrypted, ts: meta.ts };
+  return {
+    ...summarizeSnapshot(snapshot), encrypted: wasEncrypted, ts: meta.ts,
+    keys: Object.keys(snapshot.days || {}), checksum: await checksumState(snapshot),
+  };
 }
 
-/** @param {{ mode?: string, passphrase?: string }} [opts] */
-export async function restoreFromSync({ mode = 'replace', passphrase } = {}) {
+/**
+ * Settings come back with "replace" and stay with "merge", unless `includeSettings` says otherwise.
+ * @param {{ mode?: string, passphrase?: string, includeSettings?: boolean, allowDamaged?: boolean }} [opts]
+ */
+export async function restoreFromSync({ mode = 'replace', passphrase, includeSettings = mode === 'replace', allowDamaged = false } = {}) {
   const { snapshot, meta } = await fetchSyncSnapshot(passphrase);
-  const { days, domainsChanged } = await importAll(snapshot, { mode, includeSettings: true });
-  return { days, domainsChanged, ts: meta.ts };
+  const { days, domainsChanged, dropped, retentionRelaxed } = await importAll(snapshot, { mode, includeSettings, allowDamaged });
+  return { days, domainsChanged, dropped, retentionRelaxed, ts: meta.ts };
 }

@@ -465,6 +465,13 @@ Two zero-infra targets plus manual file I/O:
 forces `encrypt` off when there is no passphrase (so a restore can't silently turn
 encryption into a no-op). Before 1.5.0 both were exported in clear text.
 
+**Checked before anything changes:** `importAll` and `importSettingsOnly` verify the snapshot's checksums
+(`integrity.sha` over the days, `restSha` over sessions, focus log and settings) and throw `CHECKSUM`
+unless `allowDamaged` (the UI asks first). Anything that cuts a snapshot down must recompute or delete
+`integrity`. Restored settings are laid over the local ones key by key (`restoreSettings`), never over the
+defaults. The UI defaults to merge without settings, and asks for a passphrase on `ENCRYPTED` and
+`BAD_PASSPHRASE` alike (`withPassphrase`).
+
 **Replace is safe, and undoable (1.7.0):** `importAll` validates the snapshot, saves the current
 data as a one-step undo copy (`ttt_prev_snapshot`, `undoLastReplace()`, the Settings button), writes the
 new days in one `set()` and only then removes what the snapshot lacks. History older than the retention

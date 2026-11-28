@@ -544,5 +544,10 @@
   "backup.staleTarget": "⚠️ {target}: no successful backup for {n} days",
   "toast.backupFailed": "The backup failed. See the status line for details",
   "dav.thisDevice": "this device",
-  "report.status.error": "The last report could not be saved: {msg}"
+  "report.status.error": "The last report could not be saved: {msg}",
+  "restore.settingsToo": "Also restore the settings from the backup",
+  "restore.willDelete": "Days on this device that are not in the backup will be deleted: {n}. \"Undo replace\" in Settings brings them back.",
+  "restore.damaged": "⚠️ The checksum does not match: this backup was changed or damaged after it was made.",
+  "confirm.damaged": "This backup does not match its checksum: it was changed or damaged. Restore it anyway?",
+  "confirm.replace": "Replace overwrites your local data and deletes the days that are not in the file: {n}. You can undo it afterwards in Settings. Continue?"
 }

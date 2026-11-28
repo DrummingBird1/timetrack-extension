@@ -544,5 +544,10 @@
   "backup.staleTarget": "⚠️ {target}: sin una copia correcta desde hace {n} días",
   "toast.backupFailed": "La copia falló. Consulta los detalles en la línea de estado",
   "dav.thisDevice": "este dispositivo",
-  "report.status.error": "No se pudo guardar el último informe: {msg}"
+  "report.status.error": "No se pudo guardar el último informe: {msg}",
+  "restore.settingsToo": "Restaurar también los ajustes de la copia",
+  "restore.willDelete": "Se borrarán los días de este dispositivo que no están en la copia: {n}. «Deshacer el reemplazo» en Ajustes los recupera.",
+  "restore.damaged": "⚠️ La suma de comprobación no coincide: la copia se modificó o dañó después de crearse.",
+  "confirm.damaged": "Esta copia no coincide con su suma de comprobación: se modificó o está dañada. ¿Restaurarla igualmente?",
+  "confirm.replace": "Reemplazar sobrescribe tus datos locales y borra los días que no están en el archivo: {n}. Podrás deshacerlo en Ajustes. ¿Continuar?"
 }

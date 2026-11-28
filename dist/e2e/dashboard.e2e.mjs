@@ -298,6 +298,66 @@ test('backup → restore: an encrypted backup asks for the passphrase when this 
   assert.equal(await text('#restoreModalCard .detail-stat:nth-child(4) .v'), yes, 'preview reports the backup as encrypted');
 });
 
+test('restore preview: "merge" is the default and keeps the settings; "replace" says what it would delete', async () => {
+  await ext.saveSettings({ backup: { syncEnabled: true } });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#backupNow');
+  await waitFor(async () => ext.run(async () => !!(await chrome.storage.sync.get('ttt_sync_meta')).ttt_sync_meta), { message: 'sync backup' });
+  await ext.run(async (url) => (await import(url)).addTime({ dateKey: '2099-01-01', domain: 'only-here.example.com', seconds: 60, hour: 9 }), `${ext.base}src/lib/storage.js`);
+
+  await page.click('#restoreSync');
+  await page.waitForSelector('#restoreModal:not(.hidden) #restoreModeSelect');
+  assert.equal(await page.$eval('#restoreModeSelect', (e) => e.value), 'merge');
+  assert.equal(await page.$eval('#restoreSettingsToo', (e) => e.checked), false);
+  assert.ok(await page.$('#restoreLost.hidden'), 'a merge deletes nothing');
+
+  await page.select('#restoreModeSelect', 'replace');
+  await page.waitForSelector('#restoreLost:not(.hidden)');
+  assert.match(await text('#restoreLost'), /1/, 'the one day the backup does not hold');
+  assert.equal(await page.$eval('#restoreSettingsToo', (e) => e.checked), true);
+  await page.click('#restoreModalCancel');
+});
+
+test('restore: when the stored passphrase no longer opens the backup, the old one can be typed in', async () => {
+  await ext.saveSettings({ backup: { syncEnabled: true, encrypt: true, passphrase: 'the-old-passphrase' } });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#backupNow');
+  await waitFor(async () => ext.run(async () => (await chrome.storage.sync.get('ttt_sync_meta')).ttt_sync_meta?.encrypted === true), { message: 'encrypted backup' });
+
+  await ext.saveSettings({ backup: { passphrase: 'a-newer-passphrase' } });
+  ext.promptAnswer = 'the-old-passphrase';
+  ext.dialogs.length = 0;
+  await page.reload();
+  await openTab('settings');
+  await page.click('#restoreSync');
+  await page.waitForSelector('#restoreModal:not(.hidden) .detail-stat');
+  assert.equal(ext.dialogs.filter((d) => d.type === 'prompt').length, 1);
+  await page.click('#restoreModalCancel');
+});
+
+test('import: "replace" from a file asks for confirmation, and the settings box follows the mode', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
+  try {
+    await openTab('settings');
+    const small = buildSnapshot({ days: 3, seed: 4 });
+    delete small.integrity;
+    const file = path.join(dir, 'replace.json');
+    fs.writeFileSync(file, JSON.stringify(small));
+    ext.dialogs.length = 0;
+    await page.select('#importMode', 'replace');
+    assert.equal(await page.$eval('#importSettingsToo', (e) => e.checked), true, 'settings follow "replace"');
+    await (await page.$('#importFile')).uploadFile(file);
+    await waitFor(async () => (await dayData()).idx.length === Object.keys(small.days).length, { message: 'replaced' });
+    assert.ok(ext.dialogs.some((d) => d.type === 'confirm'), 'asked before deleting');
+    await page.select('#importMode', 'merge');
+    assert.equal(await page.$eval('#importSettingsToo', (e) => e.checked), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('export: a JSON snapshot never contains the passphrase or the endpoint token', async () => {
   await ext.saveSettings({ backup: { encrypt: true, passphrase: 'top-secret-passphrase', endpointToken: 'bearer-secret-token' } });
   const json = await ext.run(async (url) => JSON.stringify(await (await import(url)).exportAll()), `${ext.base}src/lib/storage.js`);

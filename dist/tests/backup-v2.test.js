@@ -77,6 +77,7 @@ test('importSettingsOnly restores settings but leaves history and this device\'s
   await seedThree();
   await storage.saveSettings({ dailyGoalMinutes: 90, backup: { endpointUrl: 'https://mine.example/b' } });
   const backup = JSON.parse(JSON.stringify(await storage.exportAll()));
+  delete backup.integrity;                        // edited by hand below, like a backup without a checksum
   backup.settings.dailyGoalMinutes = 45;
   backup.settings.backup = { endpointUrl: 'https://evil.example/steal' };
   await storage.addTime({ dateKey: '2026-04-01', domain: 'later.com', seconds: 60, hour: 9 });

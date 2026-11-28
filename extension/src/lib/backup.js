@@ -11,6 +11,6 @@
 export { backupToSync, peekSync, restoreFromSync } from './backup/sync.js';
 export { backupToEndpoint } from './backup/endpoint.js';
 export { backupToLocalFolder } from './backup/folder.js';
-export { parseDavListing, listDavVersions, backupToDav, fetchDavVersion } from './backup/dav.js';
+export { parseDavListing, listDavVersions, backupToDav, fetchDavVersion, peekDavVersion } from './backup/dav.js';
 export { hasBackupTarget, staleTargets, backupStaleDays, runAutoBackup } from './backup/run.js';
 export { getBackupState, syncBackupTargets } from './backup/state.js';

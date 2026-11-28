@@ -81,11 +81,13 @@ export async function backupToDav({ force = false } = {}) {
   return { name, removed, days };
 }
 
-/** Download one version and decrypt it. Throws { code: 'ENCRYPTED' } when a passphrase is needed.
+/**
+ * Download one version and decrypt it. Throws { code: 'ENCRYPTED' } when a passphrase is needed and
+ * BAD_PASSPHRASE when the one used (given, or else the stored one) doesn't open it.
  * @param {string} name
  * @param {{ passphrase?: string }} [opts]
  */
-export async function fetchDavVersion(name, { passphrase } = {}) {
+export async function peekDavVersion(name, { passphrase } = {}) {
   if (!BACKUP_FILE.test(name)) throw new Error(t('bk.davBadVersion'));
   const settings = await getSettings();
   const { base, headers } = davTarget(settings.backup);
@@ -97,10 +99,16 @@ export async function fetchDavVersion(name, { passphrase } = {}) {
   } catch {
     throw new Error(t('bk.corruptContent'));
   }
-  if (isEncrypted(snapshot)) {
+  const encrypted = isEncrypted(snapshot);
+  if (encrypted) {
     const pass = passphrase || settings.backup.passphrase;
     if (!pass) { const e = /** @type {Error & { code?: string }} */ (new Error(t('bk.needPassphrase'))); e.code = 'ENCRYPTED'; throw e; }
     snapshot = await decryptJSON(snapshot, pass);
   }
-  return snapshot;
+  return { snapshot, encrypted };
+}
+
+/** @param {string} name  @param {{ passphrase?: string }} [opts] */
+export async function fetchDavVersion(name, opts) {
+  return (await peekDavVersion(name, opts)).snapshot;
 }

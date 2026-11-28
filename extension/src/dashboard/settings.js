@@ -224,7 +224,10 @@ export function wireSettings() {
   $('#exportView').addEventListener('click', () => exportCsv(true));
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', handleImport);
+  // Settings come along with "replace" and stay put with "merge", unless the box says otherwise.
+  $('#importMode').addEventListener('change', () => { $('#importSettingsToo').checked = $('#importMode').value === 'replace'; });
   $('#importScope').addEventListener('change', () => {
+    $('#importSettingsRow').classList.toggle('hidden', $('#importScope').value !== 'all');
     const range = $('#importScope').value === 'range';
     $('#importFrom').classList.toggle('hidden', !range);
     $('#importTo').classList.toggle('hidden', !range);
