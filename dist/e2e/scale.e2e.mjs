@@ -86,3 +86,45 @@ test('3 years of history: storage, dashboard and backup stay responsive', async 
   assert.deepEqual(ext.errors, []);
   await page.close();
 });
+
+test('two other devices with two years each: reading everything combined stays responsive and adds up', async (t) => {
+  await ext.reset();
+  await ext.seed(snapshot);
+  const peers = [buildSnapshot({ days: 730, seed: 11 }), buildSnapshot({ days: 730, seed: 12 })];
+  const total = (days) => Object.values(days).reduce((sum, d) => sum + Object.values(d.domains).reduce((a, r) => a + r.t, 0), 0);
+  const url = `${ext.base}src/lib/storage.js`;
+  await ext.saveSettings({ retentionDays: 0 });
+
+  const applied = await ext.run(async (u, others) => {
+    const s = await import(u);
+    const started = performance.now();
+    let n = 0;
+    for (let i = 0; i < others.length; i++) {
+      const days = Object.fromEntries(Object.entries(others[i].days).map(([k, d]) => [k, { ...d, seq: 1 }]));
+      n += (await s.applyRemote(`peer-${i}-device`, { name: `Peer ${i}`, days })).applied;
+    }
+    return { n, ms: performance.now() - started };
+  }, url, peers);
+
+  const read = await ext.run(async (u) => {
+    const s = await import(u);
+    const sum = (days) => Object.values(days).reduce((a, d) => a + Object.values(d.domains).reduce((x, r) => x + r.t, 0), 0);
+    let started = performance.now();
+    const combined = await s.getDays(await s.getIndex());
+    const allMs = performance.now() - started;
+    const week = (await s.getIndex()).slice(-7);
+    started = performance.now();
+    await s.getDays(week);
+    const weekMs = performance.now() - started;
+    return { allMs, weekMs, combined: sum(combined), local: sum(await s.getLocalDays(await s.getLocalIndex())) };
+  }, url);
+
+  t.diagnostic(`applied ${applied.n} remote days in ${ms(applied.ms)} · combined read-all ${ms(read.allMs)} · one week ${ms(read.weekMs)}`);
+  const everything = total(snapshot.days) + peers.reduce((sum, p) => sum + total(p.days), 0);
+  assert.ok(Math.abs(read.local - total(snapshot.days)) < 1, 'local data is untouched');
+  // the three histories are independent, so almost nothing in them may be mistaken for a shared record
+  assert.ok(read.combined <= everything + 1 && read.combined > everything * 0.995, `combined ${read.combined} of ${everything}`);
+  assert.ok(read.allMs < 8000, `reading everything combined took ${ms(read.allMs)}`);
+  assert.ok(read.weekMs < 1000, `reading a week took ${ms(read.weekMs)}`);
+  assert.deepEqual(ext.errors, []);
+});

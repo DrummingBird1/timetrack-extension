@@ -3,7 +3,8 @@
 
 import { DAY_PREFIX, K } from './keys.js';
 import { deepMerge, getSettings, removeSettingsMapEntry, setSettingsMapEntry, updateSettingsList, withSettingsLock, writeSettingsUnlocked } from './settings.js';
-import { getDays, getIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { getLocalDays, getLocalIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { addAliasUnlocked, clearRemoteUnlocked, pruneRemoteUnlocked } from './remote.js';
 import { clearSessionsUnlocked, getSessions } from './logs.js';
 import { withDataLock } from './lock.js';
 import { dayKey } from '../utils.js';
@@ -15,19 +16,15 @@ export function prunableDays(index, retentionDays, now = Date.now()) {
   return index.filter((k) => k < cutoff);
 }
 
-/** How many days a retention of `retentionDays` would delete right now — for confirming before lowering it. */
-export async function countPrunable(retentionDays) {
-  return prunableDays(await getIndex(), retentionDays).length;
-}
-
 export function pruneOld(retentionDays) {
   return withDataLock(() => pruneOldUnlocked(retentionDays));
 }
 
 async function pruneOldUnlocked(retentionDays) {
   if (!retentionDays || retentionDays <= 0) return 0;
-  const idx = await getIndex();
+  const idx = await getLocalIndex();
   const cutoff = dayKey(new Date(Date.now() - retentionDays * 86400000));
+  await pruneRemoteUnlocked(cutoff);                       // even when nothing of this device's is old enough
   const remove = prunableDays(idx, retentionDays);
   if (!remove.length) return 0;
   await chrome.storage.local.remove([...remove.map(K.day), ...remove.map(K.sess)]);
@@ -45,7 +42,7 @@ export function removeDays(keys) {
 export async function removeDaysUnlocked(keys) {
   const drop = new Set(keys);
   await chrome.storage.local.remove([...keys.map(K.day), ...keys.map(K.sess)]);
-  const kept = (await getIndex()).filter((k) => !drop.has(k));
+  const kept = (await getLocalIndex()).filter((k) => !drop.has(k));
   await chrome.storage.local.set({ [K.INDEX]: kept });
   await saveMetaUnlocked({ firstDay: kept[0] || null });
 }
@@ -53,7 +50,7 @@ export async function removeDaysUnlocked(keys) {
 /**
  * Delete all history, and everything that describes it: old copies (undo and migration, which also
  * hold the settings with their secrets), notification history, achievements and result messages.
- * Settings stay. The backup records keep their day counts, so the shrink guard still protects the
+ * Settings stay (merge is switched off). The backup records keep their day counts, so the shrink guard still protects the
  * versions already stored elsewhere.
  */
 export function clearAllData() {
@@ -63,6 +60,7 @@ export function clearAllData() {
     const dayKeys = Object.keys(all).filter((k) => k.startsWith(DAY_PREFIX));
     if (dayKeys.length) await chrome.storage.local.remove(dayKeys);
     await clearSessionsUnlocked();
+    await clearRemoteUnlocked();
     await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED]);
     await chrome.storage.session?.remove(K.SNOOZED);
     await chrome.storage.local.set({ [K.INDEX]: [] });
@@ -76,7 +74,8 @@ export function clearAllData() {
       const quiet = Object.fromEntries(Object.entries(targets).map(([id, { line, ok, ...rest }]) => [id, rest]));
       await chrome.storage.local.set({ [K.BACKUP_STATE]: quiet });
     }
-    await withSettingsLock(async () => writeSettingsUnlocked(deepMerge(await getSettings(), { backup: { lastBackupStatus: '' } })));
+    // Merge goes off with the data: left on, the next sync would bring the other devices' history back.
+    await withSettingsLock(async () => writeSettingsUnlocked(deepMerge(await getSettings(), { backup: { lastBackupStatus: '' }, merge: { enabled: false } })));
   });
 }
 
@@ -99,14 +98,17 @@ export async function storageFootprint() {
  */
 export async function mergeDomainAlias(oldDomain, newDomain) {
   if (!oldDomain || !newDomain || oldDomain === newDomain) return 0;
-  const touched = await withDataLock(() => mergeDomainHistory(oldDomain, newDomain));
+  const touched = await withDataLock(async () => {
+    await addAliasUnlocked(oldDomain, newDomain);
+    return mergeDomainHistory(oldDomain, newDomain);
+  });
   await renameDomainInSettings(oldDomain, newDomain);
   return touched;
 }
 
 async function mergeDomainHistory(oldDomain, newDomain) {
-  const idx = await getIndex();
-  const days = await getDays(idx);
+  const idx = await getLocalIndex();
+  const days = await getLocalDays(idx);
   const writes = {};
   let touched = 0;
   const touchedKeys = [];

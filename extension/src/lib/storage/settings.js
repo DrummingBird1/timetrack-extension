@@ -29,6 +29,12 @@ export const DEFAULT_SETTINGS = {
   pinnedSites: [],                // domains pinned to the top of the Sites table
   realFavicons: false,           // use Chrome's local _favicon icons (opt-in perm)
   sessionLog: false,             // also record each visit's start + length (opt-in; powers session-length stats)
+  merge: {                       // combining data with this person's other devices; stays on this device
+    enabled: false,
+    channels: { dav: false, folder: false, sync: false },
+    intervalMinutes: 15,
+    deviceName: '',              // shown to the other devices
+  },
   focus: {
     defaultMinutes: 25,                          // suggested work length
     breakMinutes: 5,                             // Pomodoro break length

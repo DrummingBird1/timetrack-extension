@@ -94,7 +94,7 @@ async function daysThatFit(snapshot, encrypted) {
 /** @param {{ force?: boolean }} [opts]  force: a manual backup the user asked for skips the shrink guard */
 export async function backupToSync({ force = false } = {}) {
   const settings = await getSettings();
-  const full = await exportAll({ sessions: false });   // session logs would not fit the 100 KB quota
+  const full = await exportAll({ sessions: false, remote: false });   // session logs would not fit the 100 KB quota
   const totalDays = Object.keys(full.days).length;
 
   // Pick how many days fit (estimated), then pack for real and check the actual stored size;

@@ -3,22 +3,14 @@
 
 import { DAY_PREFIX, K, SCHEMA_VERSION, SESS_PREFIX } from './keys.js';
 import { DEFAULT_SETTINGS, getSettings, saveSettings, withSettingsLock, writeSettingsUnlocked } from './settings.js';
-import { emptyDay, getDays, getIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { emptyDay, getLocalDays, getLocalIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { ensureDeviceIdUnlocked } from './identity.js';
+import { applyRemoteUnlocked, exportRemoteUnlocked } from './remote.js';
 import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
 import { prunableDays, removeDaysUnlocked } from './maintenance.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
 import { sanitizeSnapshot } from '../snapshot.js';
-
-/**
- * A random id for this install, created on first need and stored in meta. It travels in backups
- * so a future multi-device merge can tell whose days are whose; it identifies an install, not a person.
- */
-async function ensureDeviceId() {
-  const meta = await getMeta();
-  if (meta.deviceId) return meta;
-  return saveMetaUnlocked({ deviceId: crypto.randomUUID() });
-}
 
 /**
  * A backup's settings laid over this device's: only what the backup holds changes, so restoring an
@@ -28,7 +20,7 @@ async function ensureDeviceId() {
 async function restoreSettings(fromBackup) {
   await withSettingsLock(async () => {
     const local = await getSettings();
-    const next = { ...local, ...fromBackup, backup: local.backup };
+    const next = { ...local, ...fromBackup, backup: local.backup, merge: local.merge };
     if (fromBackup.focus) next.focus = { ...local.focus, ...fromBackup.focus };
     await writeSettingsUnlocked(next);
   });
@@ -62,16 +54,16 @@ function stripSecrets(settings) {
  * Session logs ride along only when there are any; the 100 KB chrome.storage.sync
  * backup passes { sessions: false } because they would not fit.
  */
-export function exportAll({ sessions = true } = {}) {
-  return withDataLock(() => exportUnlocked({ sessions }));
+export function exportAll({ sessions = true, remote = true } = {}) {
+  return withDataLock(() => exportUnlocked({ sessions, remote }));
 }
 
-async function exportUnlocked({ sessions }) {
+async function exportUnlocked({ sessions, remote }) {
   const settings = stripSecrets(await getSettings());
-  const stored = await ensureDeviceId();
+  const stored = await ensureDeviceIdUnlocked();
   const demo = new Set(stored.demoDays || []);                  // fake history never leaves the device
-  const idx = (await getIndex()).filter((key) => !demo.has(key));
-  const days = await getDays(idx);
+  const idx = (await getLocalIndex()).filter((key) => !demo.has(key));
+  const days = await getLocalDays(idx);
   const meta = { ...stored, demoDays: [] };
   /** @type {Record<string, any>} */
   const snapshot = {
@@ -89,6 +81,9 @@ async function exportUnlocked({ sessions }) {
   }
   const focusLog = await getFocusLog();
   if (focusLog.length) snapshot.focusLog = focusLog;
+  // `days` is this device's own. What it holds of other devices travels apart, and goes back apart.
+  const others = remote ? await exportRemoteUnlocked() : null;
+  if (others) snapshot.remote = others;
   snapshot.integrity = await describeIntegrity(days, snapshot);
   return snapshot;
 }
@@ -126,8 +121,8 @@ async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true
   const withSettings = includeSettings && !!clean.settings;
   const undoSaved = mode === 'replace' && await savePreReplaceSnapshot(withSettings);
 
-  const oldIndex = await getIndex();
-  const existing = mode === 'merge' ? await getDays(keys) : {};
+  const oldIndex = await getLocalIndex();
+  const existing = mode === 'merge' ? await getLocalDays(keys) : {};
   const writes = {};
   let domainsChanged = 0;
   for (const key of keys) {
@@ -177,10 +172,18 @@ async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true
   // History older than the retention setting would be deleted at the next worker start. Importing it
   // was deliberate, so keep it and say so instead.
   const retention = (await getSettings()).retentionDays;
-  const retentionRelaxed = prunableDays(keys, retention).length > 0;
+  const imported = [...keys, ...Object.values(clean.remote).flatMap((peer) => Object.keys(peer.days))];
+  const retentionRelaxed = prunableDays(imported, retention).length > 0;
   if (retentionRelaxed) {
     await saveSettings({ retentionDays: 0 });
     if (undoSaved) await noteForUndo({ relaxedFrom: retention });
+  }
+
+  // Other devices' days go back to the cache, never into this device's records. Last, so that the
+  // retention applied to them is the one decided above.
+  for (const [id, peer] of Object.entries(clean.remote)) {
+    await applyRemoteUnlocked(id, { name: peer.name, days: peer.days, newState: 'archived' })
+      .catch((e) => { if (e.code !== 'TOO_MANY_PEERS') throw e; });
   }
 
   return { days: keys.length, domainsChanged: mode === 'merge' ? domainsChanged : null, dropped: clean.dropped, retentionRelaxed };
@@ -191,8 +194,8 @@ async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true
 // file or a wrong backup is a click away from being undone. One generation: the next replace overwrites it.
 // The record also notes what else the replace changed, so undo puts back exactly that and nothing more.
 async function savePreReplaceSnapshot(restoreSettingsOnUndo) {
-  if (!(await getIndex()).length) return false;
-  const snapshot = await exportUnlocked({ sessions: true });
+  if (!(await getLocalIndex()).length) return false;
+  const snapshot = await exportUnlocked({ sessions: true, remote: false });   // a replace never touches the cache
   await chrome.storage.local.set({ [K.PREV]: { savedAt: Date.now(), snapshot, restoreSettings: restoreSettingsOnUndo } });
   return true;
 }
@@ -206,7 +209,7 @@ async function noteForUndo(patch) {
 export async function countDaysLostByReplace(incomingKeys) {
   const incoming = new Set(incomingKeys);
   const demo = new Set((await getMeta()).demoDays || []);
-  return (await getIndex()).filter((key) => !incoming.has(key) && !demo.has(key)).length;
+  return (await getLocalIndex()).filter((key) => !incoming.has(key) && !demo.has(key)).length;
 }
 
 /** { savedAt, days } for the saved pre-replace copy, or null. */

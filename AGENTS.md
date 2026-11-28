@@ -267,10 +267,31 @@ Supporting keys in `chrome.storage.local`:
   wouldn't fit the quota).
 - `ttt_focuslog` — finished focus sessions (capped at 300), for the focus history.
 
-Schema is **v4** (`SCHEMA_VERSION`; v2 added the per-domain `dh` map, v3 the optional
-session keys, v4 per-product buckets for multi-product hosts). `storage.migrate()` runs on
-`init()`. The v3 step is intentionally a no-op; the v4 step rewrites no history and only
-records `meta.productSplitFrom`, the day the split began.
+Schema is **v5** (`SCHEMA_VERSION`; v2 added the per-domain `dh` map, v3 the optional
+session keys, v4 per-product buckets for multi-product hosts, v5 the cache of other devices' days).
+`storage.migrate()` runs on `init()`. The v3 and v5 steps are intentionally no-ops; the v4 step rewrites
+no history and only records `meta.productSplitFrom`, the day the split began.
+
+### Other devices (merge)
+
+**The one rule: `ttt_day_*` holds only this device's own data, and nothing merged is ever written into it.**
+Other devices' days are cached as `ttt_remote_<device>_<day>` (`{domains, hours, seq}`), described by
+`ttt_merge` (peers, which days exist, site-merge aliases). Reads come in two kinds:
+
+- **Combined** (`getDay`, `getDays`, `getIndex`, `countPrunable`: `storage/combined.js`) for everything that
+  *shows* data. With no peers it returns exactly what is stored.
+- **Local** (`getLocalDay`, `getLocalDays`, `getLocalIndex`: `storage/days.js`) for everything that *writes*,
+  exports or backs up. Using a combined read there would store other devices' time as this device's and count
+  it twice from then on; `remote.test.js` fails if a writer module does.
+
+`lib/merge.js` (`combineDay`, pure) adds devices up, but counts once what two devices share exactly (history
+restored on both, or a copied profile): a whole record, or a fractional hour, equal to a tenth of a second.
+Short whole values are never treated as shared. `applyRemote` is idempotent (per-day `seq`), treats ids and
+records as untrusted, ignores this install's own and former ids (`meta.ancestors`), and caps peers at 10.
+A backup carries the cache in a separate `remote` section (not the sync copy or the undo copy), and a restore
+puts it back into the cache only. `settings.merge` is device-local like `settings.backup`
+(`DEVICE_LOCAL_SETTINGS`). Retention, "delete all" (which also turns merge off) and site merges (as aliases,
+applied before combining) cover the cache. Nothing publishes or fetches yet.
 
 Why per-day records: each tracking commit rewrites only one small object instead
 of one giant blob, which keeps writes cheap as history grows. Measured: reading three
@@ -314,6 +335,8 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
+| `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
+| `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |

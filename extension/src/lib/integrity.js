@@ -24,6 +24,7 @@ async function sha256Hex(text) {
 function restOf(snapshot) {
   return JSON.parse(JSON.stringify({
     sessions: snapshot.sessions || {}, focusLog: snapshot.focusLog || [], settings: snapshot.settings || null,
+    ...(snapshot.remote ? { remote: snapshot.remote } : {}),     // absent in older backups
   }));
 }
 
@@ -93,6 +94,7 @@ export function filterSnapshotRange(snapshot, { from = '', to = '' } = {}) {
   const out = { ...snapshot, days: pick(snapshot && snapshot.days), sessions: pick(snapshot && snapshot.sessions) };
   delete out.settings;
   delete out.focusLog;
+  delete out.remote;                    // a range restore is about this device's history
   delete out.integrity;
   return out;
 }

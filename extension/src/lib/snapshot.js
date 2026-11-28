@@ -30,8 +30,33 @@ export function isDayKey(key) {
   return date.getFullYear() === y && date.getMonth() === mo - 1 && date.getDate() === d;
 }
 
+/** The settings that describe where THIS device sends and receives data: never taken from a file. */
+export const DEVICE_LOCAL_SETTINGS = ['backup', 'merge'];
+
+/** A device id as it appears in storage keys and file names (no "_" or path characters). */
+export const isDeviceId = (id) => typeof id === 'string' && /^[A-Za-z0-9-]{4,64}$/.test(id) && !/^(constructor|prototype)$/.test(id);
+
+/** A device name is shown in the UI and written by another device: plain, short text. */
+export const cleanDeviceName = (name) => String(typeof name === 'string' ? name : '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
+
+/** Other devices' days carried by a backup: valid ids and days only, at most ten devices. */
+function cleanRemote(raw) {
+  const out = {};
+  if (!isObj(raw)) return out;
+  for (const [id, peer] of Object.entries(raw).slice(0, 10)) {
+    if (!isDeviceId(id) || !isObj(peer) || !isObj(peer.days)) continue;
+    const days = {};
+    for (const [key, rawDay] of Object.entries(peer.days)) {
+      const cleaned = isDayKey(key) && isNum(rawDay?.seq, 1e15) ? cleanDay(rawDay) : null;
+      if (cleaned) days[key] = { ...cleaned.day, seq: rawDay.seq };
+    }
+    if (Object.keys(days).length) out[id] = { name: cleanDeviceName(peer.name), days };
+  }
+  return out;
+}
+
 /** One day record → a clean one, or null when it is not a day record at all. */
-function cleanDay(raw) {
+export function cleanDay(raw) {
   if (!isObj(raw) || !isObj(raw.domains)) return null;
   const domains = {};
   let dropped = 0;
@@ -145,7 +170,7 @@ export function sanitizeSettings(raw, defaults) {
   const out = {};
   if (!isObj(raw)) return out;
   for (const [key, def] of Object.entries(defaults)) {
-    if (key === 'backup' || !(key in raw)) continue;
+    if (DEVICE_LOCAL_SETTINGS.includes(key) || !(key in raw)) continue;
     const v = coerce(key, raw[key], def);
     if (v !== undefined) out[key] = v;
   }
@@ -173,6 +198,8 @@ export function sanitizeSnapshot(raw, defaults) {
     days,
     sessions: cleanSessions(raw.sessions, keys),
     focusLog: Array.isArray(raw.focusLog) ? cleanFocusLog(raw.focusLog) : null,
+    device: isDeviceId(raw.device) ? raw.device : null,          // whose backup this is
+    remote: cleanRemote(raw.remote),
     settings: isObj(raw.settings) ? sanitizeSettings(raw.settings, defaults) : null,
     dropped,
   };

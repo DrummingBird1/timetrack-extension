@@ -52,13 +52,13 @@ test('a successful migration reports the snapshot it took and removes it', async
   assert.equal((await chrome.storage.local.get('ttt_migration_backup')).ttt_migration_backup, undefined);
 });
 
-test('v3 -> v4 keeps all history as-is, snapshots first and records when the product split began', async () => {
+test('an upgrade from v3 keeps all history as-is, snapshots first and records when the product split began', async () => {
   await seed(3);
   const r = await storage.migrate();
-  assert.equal(r.to, 4);
+  assert.equal(r.to, storage.SCHEMA_VERSION);
   assert.equal(r.snapshot, true);
   const all = await chrome.storage.local.get(null);
   assert.deepEqual(all['ttt_day_2026-01-01'], day);
   assert.match(all.ttt_meta.productSplitFrom, /^\d{4}-\d{2}-\d{2}$/);
-  assert.equal(all.ttt_meta.version, 4);
+  assert.equal(all.ttt_meta.version, storage.SCHEMA_VERSION);
 });

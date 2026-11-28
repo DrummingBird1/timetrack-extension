@@ -22,6 +22,8 @@ const MIGRATIONS = [
   // and the day the split began is recorded for the UI to explain the change.
   // A step runs while the data lock is held, so it must use the *Unlocked writers.
   { to: 4, run: async () => { await saveMetaUnlocked({ productSplitFrom: dayKey() }); } },
+  // v5 adds the cache of other devices' days beside the local records. Nothing to transform.
+  { to: 5, run: async () => {} },
 ];
 
 // Keys a migration may rewrite: day records, session logs, focus log, index, settings, meta.

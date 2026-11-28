@@ -4,7 +4,8 @@
 import { K, SCHEMA_VERSION } from './keys.js';
 import { withDataLock } from './lock.js';
 
-export async function getIndex() {
+/** The days this device recorded. (getIndex in combined.js adds other devices'.) */
+export async function getLocalIndex() {
   const r = await chrome.storage.local.get(K.INDEX);
   return r[K.INDEX] || [];
 }
@@ -39,12 +40,12 @@ export function emptyDay() {
   return { domains: {}, hours: new Array(24).fill(0) };
 }
 
-export async function getDay(key) {
+export async function getLocalDay(key) {
   const r = await chrome.storage.local.get(K.day(key));
   return r[K.day(key)] || null;
 }
 
-export async function getDays(keys) {
+export async function getLocalDays(keys) {
   if (!keys.length) return {};
   const storeKeys = keys.map(K.day);
   const r = await chrome.storage.local.get(storeKeys);
@@ -67,7 +68,7 @@ export function addTime({ dateKey, domain, seconds, hour }) {
 
 async function addTimeUnlocked({ dateKey, domain, seconds, hour }) {
   if (!domain || seconds <= 0) return;
-  const day = (await getDay(dateKey)) || emptyDay();
+  const day = (await getLocalDay(dateKey)) || emptyDay();
   const rec = domainRecord(day, domain);
   rec.t += seconds;
   if (hour >= 0 && hour < 24) {
@@ -82,7 +83,7 @@ async function addTimeUnlocked({ dateKey, domain, seconds, hour }) {
 export function addVisit(dateKey, domain) {
   return withDataLock(async () => {
     if (!domain) return;
-    const day = (await getDay(dateKey)) || emptyDay();
+    const day = (await getLocalDay(dateKey)) || emptyDay();
     domainRecord(day, domain).v += 1;
     await commitDay(dateKey, day);
   });
@@ -101,7 +102,7 @@ function domainRecord(day, domain) {
  */
 async function commitDay(dateKey, day) {
   const writes = { [K.day(dateKey)]: day };
-  const idx = await getIndex();
+  const idx = await getLocalIndex();
   const isNew = !idx.includes(dateKey);
   if (isNew) writes[K.INDEX] = [...idx, dateKey].sort();
   await chrome.storage.local.set(writes);

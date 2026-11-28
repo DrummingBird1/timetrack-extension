@@ -52,6 +52,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
   only for that one server, and the access is removed when you change or clear the address.
 
 ### Changed
+- Groundwork for combining your devices (no visible change yet): data schema 5 keeps other devices' days
+  apart from this device's own and adds them only when shown; backups carry them in a separate section.
 - Every restore is checked against the backup's checksum first (it now also covers sessions, focus history
   and settings). A damaged backup is restored only if you confirm.
 - The cloud and server restore preview starts on "Merge" without settings; choosing "Replace" shows how many

@@ -69,7 +69,7 @@ test('a 1.7.0 profile opens in the current build with all history, settings and 
         return r;
       }, { timeout: 20000, message: 'the profile to be migrated' });
 
-      assert.equal(after.version, 4);
+      assert.equal(after.version, 5);
       assert.equal(after.days, before.days, 'no day lost');
       assert.equal(after.total, before.total, 'not one second lost');
       assert.equal(after.backupFrom, undefined, 'the rollback snapshot (with the settings secrets) is gone after success');
