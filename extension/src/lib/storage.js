@@ -11,6 +11,7 @@ export * from './storage/days.js';
 export { getDeviceId } from './storage/identity.js';
 export { MAX_PEERS, getMergeState, applyRemote, removePeer, setPeerState, addAncestor, adoptNewDeviceId } from './storage/remote.js';
 export * from './storage/combined.js';
+export { startSharing, exportShared, applyShared } from './storage/sharing.js';
 export * from './storage/logs.js';
 export * from './storage/maintenance.js';
 export * from './storage/transfer.js';

@@ -75,7 +75,10 @@ export function clearAllData() {
       await chrome.storage.local.set({ [K.BACKUP_STATE]: quiet });
     }
     // Merge goes off with the data: left on, the next sync would bring the other devices' history back.
-    await withSettingsLock(async () => writeSettingsUnlocked(deepMerge(await getSettings(), { backup: { lastBackupStatus: '' }, merge: { enabled: false } })));
+    await withSettingsLock(async () => {
+      await chrome.storage.local.remove(K.SHARED);             // sharing starts over when merge is turned on again
+      await writeSettingsUnlocked(deepMerge(await getSettings(), { backup: { lastBackupStatus: '' }, merge: { enabled: false } }));
+    });
   });
 }
 

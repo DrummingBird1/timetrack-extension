@@ -2,6 +2,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
+import { expire, stamp } from '../shared.js';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
@@ -102,8 +103,20 @@ export function withSettingsLock(fn) {
   return run;
 }
 
-export async function writeSettingsUnlocked(next) {
-  await chrome.storage.local.set({ [K.SETTINGS]: next });
+/**
+ * The one place settings are written. Once tag and category sharing has started, what this write
+ * changes in them is recorded here too, in the same set(), so no edit path can miss it.
+ * @param {any} next
+ * @param {{ renamed?: { from: string, to: string } }} [hint]  a tag rename looks like delete + add without it
+ */
+export async function writeSettingsUnlocked(next, { renamed } = {}) {
+  const writes = { [K.SETTINGS]: next };
+  const stored = await chrome.storage.local.get([K.SHARED, K.META]);
+  if (stored[K.SHARED]) {
+    const doc = stamp(stored[K.SHARED], await getSettings(), next, { by: stored[K.META]?.deviceId || '', renamed });
+    if (doc !== stored[K.SHARED]) writes[K.SHARED] = expire(doc);
+  }
+  await chrome.storage.local.set(writes);
   return next;
 }
 
@@ -209,7 +222,7 @@ export function saveTag({ previousName, name, domains, weekly, daily }) {
       if (value > 0) map[name] = value; else delete map[name];
       next[key] = map;
     }
-    return writeSettingsUnlocked(next);
+    return writeSettingsUnlocked(next, renamed ? { renamed: { from: previousName, to: name } } : {});
   });
 }
 

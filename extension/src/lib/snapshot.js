@@ -138,7 +138,8 @@ function coerce(path, value, def) {
       else if (path === 'tagDailyLimits') { const name = cleanTagName(k); if (name && name === k && isNum(v, 1440) && v > 0) out[k] = v; }
       else if (path === 'tags') {
         const name = cleanTagName(k);
-        if (name && name === k && Array.isArray(v)) out[k] = [...new Set(v.filter((d) => isTrackableHost(d)))].slice(0, 200);
+        // Far above the editor's limit of 200: two devices' tags joined must survive a backup whole.
+        if (name && name === k && Array.isArray(v)) out[k] = [...new Set(v.filter((d) => isTrackableHost(d)))].slice(0, 5000);
       }
       else if (path === 'categoryBudgets') { if (k in CATEGORY_DEFS && isNum(v, 10080) && v > 0) out[k] = v; }
       else if (path === 'siteLimits') { if (isTrackableHost(k) && isNum(v, 1440) && v > 0) out[k] = v; }

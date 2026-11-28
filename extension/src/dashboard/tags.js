@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.js';
 import { $, settings, setSettings, cache, currentRange, toast, send } from './core.js';
 
 const MAX_TAGS = 30;
+const MAX_SITES = 200;
 let editing = null;          // the name of the tag in the form, while one is being edited
 
 // ---- Settings: editor ----
@@ -86,7 +87,9 @@ export async function addTag() {
   }
   const [weekly, daily] = NUMBERS.map(([input, , max]) => minutesIn(input, max));
   try {
-    setSettings(await saveTag({ previousName: editing || undefined, name, domains: domains.slice(0, 200), weekly, daily }));
+    // The limit stops a tag growing past it here; a longer one (joined from two devices) is not cut.
+    const room = Math.max(MAX_SITES, settings.tags?.[editing || name]?.length || 0);
+    setSettings(await saveTag({ previousName: editing || undefined, name, domains: domains.slice(0, room), weekly, daily }));
   } catch (e) {
     if (e.code !== 'TAG_EXISTS') throw e;
     toast(t('tags.nameTaken', { n: name }), 'error');

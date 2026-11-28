@@ -293,6 +293,16 @@ puts it back into the cache only. `settings.merge` is device-local like `setting
 (`DEVICE_LOCAL_SETTINGS`). Retention, "delete all" (which also turns merge off) and site merges (as aliases,
 applied before combining) cover the cache. Nothing publishes or fetches yet.
 
+**Shared tags and categories** (`lib/shared.js`, pure; `storage/sharing.js`). `ttt_shared` exists only after
+`startSharing()` (or the first `applyShared`). It holds a last-writer-wins register per site category, per tag
+and per tag member; deletions are remembered for 180 days, and a rename is a deletion with `to`, which
+redirects edits made under the old name (two different renames of one tag leave both names). The stamp is
+taken in `writeSettingsUnlocked`, the one place settings are written, so write settings no other way;
+`applyShared` writes directly so received changes aren't stamped again. Stamps are wall-clock but always
+later than anything seen. **Do not clamp incoming times to "now"** (see the comment in `shared.js`). Limits and
+budgets stay per device; a rename or delete received from a peer moves or drops this device's tag budget and
+daily limit. Editor limits (30 tags, 200 sites) block additions only: never truncate a merged result.
+
 Why per-day records: each tracking commit rewrites only one small object instead
 of one giant blob, which keeps writes cheap as history grows. Measured: reading three
 years of history takes ~90 ms, so pre-aggregated rollups were deliberately not built —
@@ -335,6 +345,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
+| `src/lib/shared.js` | **Pure** rules for tags and categories shared between devices (registers, tombstones, renames). Stored by `storage/sharing.js`. |
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
