@@ -664,6 +664,15 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 ## Common gotchas
 
+- **A picked folder does not stay allowed by itself.** After a real browser restart `queryPermission` answers
+  `prompt` again and the worker can't ask, so folder backup, reports and folder sync stop (`NEEDS_PERMISSION`).
+  `requestPermission` from a click then offers "this time / every visit"; only **every visit** survives later
+  restarts. Every message that asks for access says so (`sync.test.js` checks the strings).
+- **Puppeteer's `enableExtensions` is not a restart or an update.** Each launch installs the extension again
+  (`onInstalled` reason `install`, which resets the language), and after swapping files the old service-worker
+  script can keep running. To check a restart, install once with `chrome.developerPrivate.loadUnpacked` and
+  relaunch without loading anything; to check an update, swap the files and call
+  `chrome.developerPrivate.reload(id)` with developer mode on (what the reload button does).
 - **Chrome returns stored objects with their keys sorted**, so never compare a stored object with an
   in-memory one through `JSON.stringify`; compare fields. The Node mocks keep insertion order, so only
   the E2E suite catches this.
@@ -765,10 +774,12 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
 - **Chrome Web Store:** 2.1.0 is prepared and not yet tagged or uploaded. `timetrack-v2.0.1.zip` was
   uploaded but had not been published when last checked (the version published before it is 1.7.0).
   Listing pack: `store-assets/STORE_LISTING.md`.
-- **Checks only a person can make, before releasing 2.1.0:** an upgrade of a copy of a real profile; Google
-  sync between two signed-in computers; a real WebDAV server (such as Nextcloud); a folder kept by Dropbox
-  or Drive; whether the worker may still use a picked folder after the browser restarts; and Chrome's own
-  prompt for the optional server access.
+- **Still unverified for 2.1.0:** an upgrade of a real person's profile; Google sync between two signed-in
+  computers; a real WebDAV server (such as Nextcloud); and a folder delivered between computers by Dropbox or
+  Drive. Checked once in a visible Chrome for Testing on Windows (2026-11-29, synthetic data, native dialogs
+  driven by UI Automation): the in-place update from 2.0.1 with the new worker migrating by itself; picked
+  folders across a real browser restart (see "Common gotchas"); and Chrome's prompt for the optional server
+  access against the local no-CORS test server.
 - **A dedicated Webtime Tracker importer** — needs a real sample of their export (the
   generic CSV import, incl. RescueTime-style files, covers migration meanwhile).
 - **Edge Add-ons listing** (same zip) and a possible **Firefox port** — see

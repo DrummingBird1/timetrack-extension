@@ -62,7 +62,7 @@ async function openFolder() {
   const dir = await folderLoader();
   if (!dir) throw fail('NO_FOLDER', t('bk.localNoFolder'));
   // The worker can't ask; only a click in Settings can (and the browser may forget after a restart).
-  if ((await folderPermission(dir)) !== 'granted') throw fail('NEEDS_PERMISSION', t('bk.localPermission'));
+  if ((await folderPermission(dir)) !== 'granted') throw fail('NEEDS_PERMISSION', t('devices.folderBlocked'));
   return {
     async list() {
       const names = [];

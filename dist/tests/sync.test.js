@@ -413,6 +413,8 @@ test('a folder the browser no longer lets the worker use is reported, not silent
   const a = await device('Desk', { channels: { folder: true } });
   const result = await a.sync();
   assert.equal(result.channels.folder.error, 'NEEDS_PERMISSION');
+  // It names the sync folder, and the choice that survives a browser restart.
+  assert.match(result.channels.folder.message, /^Sync folder:.*Allow on every visit/);
   setSyncFolderLoader(async () => null);
   assert.equal((await a.sync()).channels.folder.error, 'NO_FOLDER');
   const status = await a.on(() => engine.syncStatus());
@@ -561,4 +563,14 @@ test('leaving one of two channels removes the files there and does not stop the 
   await ok(b);
   assert.equal((await b.peers())[aId].state, 'active');
   assert.equal(await b.time('a.com'), 16);
+});
+
+test('every message that asks for folder access again says which choice lasts after a restart', async () => {
+  const fs = await import('node:fs');
+  const read = (lang) => JSON.parse(fs.readFileSync(new URL(`../../extension/src/lib/locales/${lang}.json`, import.meta.url), 'utf8'));
+  const asking = ['set.localDesc', 'local.needsPermission', 'bk.localPermission', 'devices.folderPerm', 'devices.folderBlocked', 'report.status.needsPermission'];
+  // Chrome's own button, as it reads in the two languages it was checked in.
+  for (const [lang, choice] of [['en', 'Allow on every visit'], ['he', 'לאפשר בכל ביקור']]) {
+    for (const key of asking) assert.ok(read(lang)[key]?.includes(choice), `${lang} ${key} does not say "${choice}"`);
+  }
 });

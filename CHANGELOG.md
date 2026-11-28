@@ -46,6 +46,9 @@ optional host permission, asked for only when you press its button.
 - Internal: `backup.js` is split into one module per backup target under `src/lib/backup/`. No behaviour change.
 
 ### Fixed
+- The messages that ask for folder access again now say to choose "Allow on every visit". With "this time"
+  only, Chrome withdraws the access when the browser restarts and automatic folder backup stops until it is
+  allowed again.
 - Backup, decryption and file errors, heatmap tooltips and page titles that showed Hebrew or English in
   every language now follow the chosen language.
 - A "never track", focus-list or daily-limit rule on a multi-product domain covers its products again:
