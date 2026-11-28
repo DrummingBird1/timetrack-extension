@@ -9,6 +9,7 @@
 import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
+import { maybeSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
 import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
@@ -276,10 +277,25 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === TICK_ALARM) {
     await refresh(); // periodic commit so long sessions aren't lost
     await runHourlyJobs();   // the worker cold-starts on most ticks, so the 60-minute alarm alone can't be relied on
+    await syncDevices();
   } else if (alarm.name === BACKUP_ALARM) {
     await runHourlyJobs({ force: true });
   }
 });
+
+// Sync with this person's other devices when it is due. It does its own locking and runs outside the
+// tracking mutex: a slow server must never delay a commit. New data from elsewhere can cross a limit,
+// so the limits are checked again after it arrives.
+async function syncDevices(run = maybeSync) {
+  try {
+    const result = await run();
+    if (result.changed) await refresh();
+    return result;
+  } catch (e) {
+    console.warn('[TimeTrack] sync failed:', e);
+    return { ran: false, ok: false, changed: false, channels: {} };
+  }
+}
 
 // An alarm that already exists is left alone: chrome.alarms.create() with the same name restarts
 // its countdown, and init() runs on every worker start (most ticks).
@@ -381,6 +397,7 @@ async function handleMessage(raw) {
       await applyIdleInterval();
       await syncBackupTargets((await getSettings()).backup);   // a new target's grace period starts now
       await refresh();
+      syncDevices();                                            // not awaited: the page is waiting
       return { ok: true };
     }
     case 'flush': {
@@ -418,6 +435,10 @@ async function handleMessage(raw) {
         await saveFocus(focus);
         return focusView(focus);
       });
+    case 'syncNow':
+      return syncDevices(() => syncNow({ force: true, confirmShrink: msg.confirmShrink }));
+    case 'syncStatus':
+      return syncStatus();
     default:
       return { ok: false, unknown: true };
   }

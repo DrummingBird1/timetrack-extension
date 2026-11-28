@@ -586,5 +586,12 @@
   "popup.openSite": "Ouvrir {d} dans le tableau de bord",
   "popup.stopSite": "Ne plus suivre {d}",
   "popup.stopped": "{d} n'est plus suivi",
-  "popup.undo": "Annuler"
+  "popup.undo": "Annuler",
+  "err.needsPassphrase": "Un mot de passe est nécessaire : le chiffrement est activé ou les fichiers sont chiffrés",
+  "err.plaintextRejected": "Un fichier non chiffré a été refusé car le chiffrement est activé. Activez-le aussi sur l'appareil qui l'a envoyé",
+  "err.hashMismatch": "Les fichiers de l'autre appareil sont encore en cours de mise à jour. Ils seront lus à la prochaine synchronisation",
+  "err.badSyncFile": "Fichier de synchronisation endommagé ou inconnu",
+  "err.newerFormat": "Un autre appareil utilise une version plus récente. Mettez l'extension à jour sur celui-ci",
+  "err.syncShrink": "L'historique de cet appareil a diminué de plus de moitié et n'a pas été envoyé. Confirmez avant de l'envoyer",
+  "err.tooManyPeers": "Trop d'appareils connectés"
 }

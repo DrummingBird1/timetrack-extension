@@ -77,3 +77,42 @@ export async function decryptJSON(envelope, passphrase) {
     throw Object.assign(new Error('wrong passphrase, or the backup is damaged'), { code: 'BAD_PASSPHRASE' });
   }
 }
+
+/**
+ * Encryption for many small files (device sync). Deriving a key costs 600,000 PBKDF2 rounds, too much
+ * to repeat per file, so a writer keeps one salt and each key is derived once; every file still gets
+ * its own random IV. The envelope is the same as encryptJSON's, so either can read the other.
+ * @param {string} passphrase
+ * @param {string} [saltB64]  this writer's salt, kept from last time
+ */
+export function createCipher(passphrase, saltB64) {
+  const salt = saltB64 || toB64(crypto.getRandomValues(new Uint8Array(16)));
+  /** @type {Map<string, Promise<CryptoKey>>} */
+  const keys = new Map();
+  const keyFor = (s, iterations) => {
+    const id = `${s}|${iterations}`;
+    if (!keys.has(id)) keys.set(id, deriveKey(passphrase, fromB64(s), iterations));
+    return /** @type {Promise<CryptoKey>} */ (keys.get(id));
+  };
+  return {
+    salt,
+    derived: () => keys.size,
+    async seal(obj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(salt, PBKDF2_ITERATIONS), await gzip(enc.encode(JSON.stringify(obj))));
+      return { app: 'TimeTrack', enc: 'aes-256-gcm', kdf: 'pbkdf2-sha256', iterations: PBKDF2_ITERATIONS, zip: 'gzip', salt, iv: toB64(iv), ct: toB64(new Uint8Array(ct)) };
+    },
+    async open(envelope) {
+      try {
+        // Only today's cost is accepted: sync files are always new, and a hostile one may not set the price.
+        if (envelope.iterations !== PBKDF2_ITERATIONS) throw new Error('unexpected cost');
+        const key = await keyFor(envelope.salt, PBKDF2_ITERATIONS);
+        const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(envelope.iv) }, key, fromB64(envelope.ct)));
+        return JSON.parse(dec.decode(await gunzip(pt, 20 * 1024 * 1024)));
+      } catch {
+        throw Object.assign(new Error('wrong passphrase, or the file is damaged'), { code: 'BAD_PASSPHRASE' });
+      }
+    },
+  };
+}
+

@@ -38,12 +38,14 @@
  *   startFocus:      { req: { minutes?: number }, res: FocusView },
  *   stopFocus:       { req: {}, res: { active: boolean, refused?: boolean } },
  *   snoozeFocus:     { req: { minutes?: number }, res: FocusView },
+ *   syncNow:         { req: { confirmShrink?: boolean }, res: { ran: boolean, ok: boolean, changed: boolean, channels: Record<string, any> } },
+ *   syncStatus:      { req: {}, res: Record<string, any> },
  * }} MessageMap
  */
 
 /** @type {Array<keyof MessageMap>} */
 export const MESSAGE_TYPES = [
-  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus',
+  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus', 'syncNow', 'syncStatus',
 ];
 
 /**
@@ -71,6 +73,8 @@ export function parseMessage(raw) {
   switch (msg.type) {
     case 'setEnabled':
       return { type: 'setEnabled', value: !!msg.value };
+    case 'syncNow':
+      return { type: 'syncNow', confirmShrink: msg.confirmShrink === true };
     case 'startFocus':
     case 'snoozeFocus': {
       const minutes = Number(msg.minutes);

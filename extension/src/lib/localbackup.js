@@ -7,6 +7,7 @@
 const DB_NAME = 'ttt_local_backup';
 const STORE = 'handles';
 const KEY = 'folder';
+export const SYNC_FOLDER = 'sync-folder';      // the folder devices sync through (may be the same directory)
 // Both name forms: the current one (seconds + install id) and the one written before 2.1.
 export const BACKUP_FILE = /^timetrack-backup-\d{4}-\d{2}-\d{2}-(?:\d{4}|\d{6}-[0-9a-f]{8})\.json$/;
 export const REPORT_FILE = /^timetrack-report-\d{4}-\d{2}-\d{2}\.html$/;
@@ -34,9 +35,9 @@ async function idb(mode, run) {
   }
 }
 
-export const saveFolderHandle = (handle) => idb('readwrite', (s) => s.put(handle, KEY));
-export const loadFolderHandle = () => idb('readonly', (s) => s.get(KEY));
-export const clearFolderHandle = () => idb('readwrite', (s) => s.delete(KEY));
+export const saveFolderHandle = (handle, key = KEY) => idb('readwrite', (s) => s.put(handle, key));
+export const loadFolderHandle = (key = KEY) => idb('readonly', (s) => s.get(key));
+export const clearFolderHandle = (key = KEY) => idb('readwrite', (s) => s.delete(key));
 
 /** 'granted' | 'prompt' | 'denied' | 'none' (no folder chosen). */
 export async function folderPermission(handle) {
@@ -89,7 +90,7 @@ export async function writeReportToFolder(dir, name, html, { keep = 12 } = {}) {
 }
 
 /** Create or overwrite a file. On failure nothing is committed, and a file created here is removed. */
-async function writeFile(dir, name, content) {
+export async function writeFile(dir, name, content) {
   const existed = await dir.getFileHandle(name).then(() => true, () => false);
   const file = await dir.getFileHandle(name, { create: true });
   let writable;

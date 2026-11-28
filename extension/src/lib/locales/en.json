@@ -586,5 +586,12 @@
   "popup.openSite": "Open {d} in the dashboard",
   "popup.stopSite": "Never track {d}",
   "popup.stopped": "{d} is no longer tracked",
-  "popup.undo": "Undo"
+  "popup.undo": "Undo",
+  "err.needsPassphrase": "A passphrase is needed: encryption is on, or the files are encrypted",
+  "err.plaintextRejected": "An unencrypted file was refused because encryption is on. Turn encryption on for the device that sent it too",
+  "err.hashMismatch": "The other device's files are still being updated. They will be read at the next sync",
+  "err.badSyncFile": "A damaged or unknown sync file",
+  "err.newerFormat": "Another device uses a newer version. Update the extension on this device",
+  "err.syncShrink": "This device's history shrank to less than half, so it was not sent to the other devices. Confirm before sending it",
+  "err.tooManyPeers": "Too many connected devices"
 }

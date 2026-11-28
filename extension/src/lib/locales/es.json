@@ -586,5 +586,12 @@
   "popup.openSite": "Abrir {d} en el panel",
   "popup.stopSite": "No registrar {d}",
   "popup.stopped": "{d} ya no se registra",
-  "popup.undo": "Deshacer"
+  "popup.undo": "Deshacer",
+  "err.needsPassphrase": "Se necesita una contraseña: el cifrado está activado o los archivos están cifrados",
+  "err.plaintextRejected": "Se rechazó un archivo sin cifrar porque el cifrado está activado. Actívalo también en el dispositivo que lo envió",
+  "err.hashMismatch": "Los archivos del otro dispositivo aún se están actualizando. Se leerán en la próxima sincronización",
+  "err.badSyncFile": "Un archivo de sincronización dañado o desconocido",
+  "err.newerFormat": "Otro dispositivo usa una versión más reciente. Actualiza la extensión en este",
+  "err.syncShrink": "El historial de este dispositivo se redujo a menos de la mitad, así que no se envió. Confirma antes de enviarlo",
+  "err.tooManyPeers": "Demasiados dispositivos conectados"
 }

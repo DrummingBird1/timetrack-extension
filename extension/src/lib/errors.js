@@ -11,6 +11,13 @@ const KEYS = {
   CHECKSUM: 'verify.mismatch',
   NO_UNDO: 'err.noUndo',
   HAS_DATA: 'demo.hasData',
+  NEEDS_PASSPHRASE: 'err.needsPassphrase',
+  PLAINTEXT_REJECTED: 'err.plaintextRejected',
+  HASH_MISMATCH: 'err.hashMismatch',
+  BAD_FILE: 'err.badSyncFile',
+  NEWER_FORMAT: 'err.newerFormat',
+  SYNC_SHRINK: 'err.syncShrink',
+  TOO_MANY_PEERS: 'err.tooManyPeers',
 };
 // A backup that can't be used says why in `reason`.
 const SNAPSHOT_KEYS = { 'no-settings': 'err.noSettings', 'no-days': 'err.noDays' };

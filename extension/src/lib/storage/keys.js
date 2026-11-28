@@ -22,6 +22,7 @@ export const K = {
   BACKUP_STATE: 'ttt_backup_state',   // per-target backup records (see ../backup/state.js)
   MERGE: 'ttt_merge',             // other devices: who they are and which days are cached (see remote.js)
   remote: (device, key) => `ttt_remote_${device}_${key}`,
+  MERGE_OUT: 'ttt_merge_out',     // what this device has published, and each channel's state (see ../sync/engine.js)
   SHARED: 'ttt_shared',           // history of tag and category changes (see sharing.js)
 };
 export const SESS_PREFIX = 'ttt_sess_';

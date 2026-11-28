@@ -291,7 +291,19 @@ records as untrusted, ignores this install's own and former ids (`meta.ancestors
 A backup carries the cache in a separate `remote` section (not the sync copy or the undo copy), and a restore
 puts it back into the cache only. `settings.merge` is device-local like `settings.backup`
 (`DEVICE_LOCAL_SETTINGS`). Retention, "delete all" (which also turns merge off) and site merges (as aliases,
-applied before combining) cover the cache. Nothing publishes or fetches yet.
+applied before combining) cover the cache.
+
+**Sync engine** (`lib/sync/`, run only by the worker: the tick via `maybeSync`, `syncNow`, `settingsChanged`;
+outside the tracking mutex, its own `ttt_merge` lock). Channels: `dav` (the backups' WebDAV folder and
+credentials) and `folder` (a handle saved as `SYNC_FOLDER`; `NEEDS_PERMISSION` when the worker may not use
+it). Files per device: `-manifest`, one per month, `-shared` (`format.js`); gzip, plus the backup passphrase
+when `encrypt` is on (`createCipher`: one salt per writer, a fresh IV per file, keys derived once).
+Rules to keep: one writer per file; **the manifest is written last** and a file that doesn't match its
+checksum is left for later; with encryption on, readable files are refused; a manifest under our id with a
+`writer` nonce we never wrote means a copied profile (`fork`: new id, old one in `ancestors`, which also
+tells every device to drop that id); a history that shrank to under half is not published without
+`confirmShrink`; `ttt_merge_out` keeps writers and published counts through "delete all". There is no UI
+yet, so merge can't be switched on by a user.
 
 **Shared tags and categories** (`lib/shared.js`, pure; `storage/sharing.js`). `ttt_shared` exists only after
 `startSharing()` (or the first `applyShared`). It holds a last-writer-wins register per site category, per tag
@@ -345,6 +357,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
 | `src/dashboard/liveRefresh.js` | Re-reads settings and data when something else changes them, without overwriting a field being typed in. |
 | `src/lib/hostAccess.js` | The optional access to one backup server: `originPattern`, `hasHostAccess`, `requestHostAccess` (only from a click in `dashboard/serverAccess.js`; the worker never asks) and `releaseUnusedHostAccess`. |
+| `src/lib/sync/{format,channels,engine}.js` | Device sync: the file format, the WebDAV and folder channels, and the engine (`syncNow`, `maybeSync`, `unpublish`, `syncStatus`). |
 | `src/lib/shared.js` | **Pure** rules for tags and categories shared between devices (registers, tombstones, renames). Stored by `storage/sharing.js`. |
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |

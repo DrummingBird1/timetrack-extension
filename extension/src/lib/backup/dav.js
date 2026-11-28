@@ -16,7 +16,7 @@ import { getBackupState, isShrink } from './state.js';
 // cross-origin PUT / GET / DELETE / PROPFIND with Basic auth (Nextcloud, ownCloud, most WebDAV
 // servers behind a CORS-enabling proxy). Names the server returns are only trusted when they
 // match our own file pattern, so a hostile listing can't point us at other paths.
-function davTarget(b) {
+export function davTarget(b) {
   const url = String(b.davUrl || '').trim();
   if (!url) throw new Error(t('bk.davNoUrl'));
   if (!/^https:\/\//i.test(url)) throw new Error(t('bk.needHttps'));
@@ -30,15 +30,20 @@ function davTarget(b) {
   return { base, headers };
 }
 
-/** Backup file names found in a PROPFIND (207) body, newest first. Anything else the server lists is ignored. */
-export function parseDavListing(xml) {
+/** The last path segment of every entry in a PROPFIND (207) body. Untrusted: match names before using them. */
+export function parseDavNames(xml) {
   const names = new Set();
   for (const m of String(xml).matchAll(/<(?:\w+:)?href>([^<]+)<\/(?:\w+:)?href>/gi)) {
     let last = '';
     try { last = decodeURIComponent(m[1].trim().split('/').filter(Boolean).pop() || ''); } catch { /* undecodable name: skip */ }
-    if (BACKUP_FILE.test(last)) names.add(last);
+    if (last) names.add(last);
   }
-  return [...names].sort().reverse();
+  return [...names];
+}
+
+/** Backup file names in a listing, newest first. Anything else the server lists is ignored. */
+export function parseDavListing(xml) {
+  return parseDavNames(xml).filter((name) => BACKUP_FILE.test(name)).sort().reverse();
 }
 
 /** The backup versions on the server, newest first. */

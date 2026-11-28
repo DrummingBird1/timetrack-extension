@@ -15,7 +15,8 @@ import { dayKey } from '../utils.js';
 export const MAX_PEERS = 10;
 
 /**
- * @typedef {{ name: string, state: 'active' | 'archived' | 'ignored', lastData?: number }} Peer
+ * @typedef {{ name: string, state: 'active' | 'archived' | 'ignored', lastData?: number, restored?: boolean }} Peer
+ *   restored: archived only because it came from a backup, so hearing from it makes it active again
  * @typedef {{ peers: Record<string, Peer>, remoteIndex: Record<string, string[]>, aliases: Record<string, string> }} MergeState
  * @typedef {object} RemoteUpdate
  * @property {string} [name]
@@ -73,7 +74,7 @@ export async function applyRemoteUnlocked(id, { name, days, listed = undefined, 
     throw fail('TOO_MANY_PEERS', `at most ${MAX_PEERS} other devices`);
   }
   state.peers[id] = /** @type {Peer} */ ({
-    ...(peer || { state: newState }),
+    ...(peer || { state: newState, ...(newState === 'archived' ? { restored: true } : {}) }),
     name: cleanDeviceName(name) || peer?.name || `Device ${id.slice(0, 4)}`,
     lastData: Date.now(),
   });
@@ -134,9 +135,29 @@ export function setPeerState(id, next) {
   return withDataLock(async () => {
     const state = await getMergeState();
     if (!Object.hasOwn(state.peers, id)) return;
-    state.peers[id] = { ...state.peers[id], state: next };
+    const { restored, ...peer } = state.peers[id];
+    state.peers[id] = { ...peer, state: next };
     await saveState(state);
   });
+}
+
+/** Drop a device and its data without ignoring it: its files were superseded (a copied profile). */
+export function forgetPeer(id) {
+  return withDataLock(async () => {
+    const state = await getMergeState();
+    if (!Object.hasOwn(state.peers, id)) return;
+    await dropDays(state, id);
+    delete state.peers[id];
+    await saveState(state);
+  });
+}
+
+/** The version of each day cached from a device. */
+export async function remoteSeqs(id) {
+  const keys = daysOf(await getMergeState(), id);
+  if (!keys.length) return {};
+  const stored = await chrome.storage.local.get(keys.map((key) => K.remote(id, key)));
+  return Object.fromEntries(keys.map((key) => [key, stored[K.remote(id, key)]?.seq || 0]));
 }
 
 async function rememberAncestor(id) {
@@ -202,6 +223,13 @@ export async function pruneRemoteUnlocked(cutoffKey) {
 export async function clearRemoteUnlocked() {
   const all = await chrome.storage.local.get(null);
   await chrome.storage.local.remove([...Object.keys(all).filter((k) => k.startsWith(REMOTE_PREFIX)), K.MERGE]);
+  // What this install published is kept only as far as it protects: its own manifests stay recognised
+  // (else they would look like a copied profile's), and publishing an emptied history asks first.
+  const out = all[K.MERGE_OUT];
+  if (out) {
+    const channels = Object.fromEntries(Object.entries(out.channels || {}).map(([id, c]) => [id, { published: c.published, manifestSeq: c.manifestSeq }]));
+    await chrome.storage.local.set({ [K.MERGE_OUT]: { writers: out.writers, salt: out.salt, lastSeq: out.lastSeq, channels } });
+  }
 }
 
 /** A site merge here also applies to other devices' data, when it is read. Only needed when there is any. */

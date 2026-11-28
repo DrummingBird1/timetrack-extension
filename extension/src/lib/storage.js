@@ -9,7 +9,7 @@ export { withDataLock } from './storage/lock.js';
 export * from './storage/settings.js';
 export * from './storage/days.js';
 export { getDeviceId } from './storage/identity.js';
-export { MAX_PEERS, getMergeState, applyRemote, removePeer, setPeerState, addAncestor, adoptNewDeviceId } from './storage/remote.js';
+export { MAX_PEERS, getMergeState, applyRemote, removePeer, forgetPeer, remoteSeqs, setPeerState, addAncestor, adoptNewDeviceId } from './storage/remote.js';
 export * from './storage/combined.js';
 export { startSharing, exportShared, applyShared } from './storage/sharing.js';
 export * from './storage/logs.js';
