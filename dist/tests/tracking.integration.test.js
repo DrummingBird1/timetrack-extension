@@ -384,6 +384,37 @@ test('the snooze button on a tag-budget notification works', async () => {
   await Promise.all([chrome.storage.local.remove('ttt_notified'), chrome.storage.session.remove('ttt_snoozed')]);
 });
 
+test('a daily limit on a tag warns at 80%, notifies at 100%, once each, and can be snoozed', async () => {
+  const today = dayKey();
+  await chrome.storage.local.remove([`ttt_day_${today}`, 'ttt_index', 'ttt_notified']);
+  await chrome.storage.session.remove('ttt_snoozed');
+  await storage.saveSettings({ notifyLimits: true, dailyLimitMinutes: 0 });
+  await storage.setSettingsMapEntry('tags', 'Video', ['youtube.com']);
+  await storage.setSettingsMapEntry('tagDailyLimits', 'Video', 10);
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 500, hour: 12 });
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  const warn = `tagday:${today}:Video:80`;
+  const own = () => createdNotifications.filter((n) => n.id.startsWith('tagday:'));
+  assert.deepEqual(own().map((n) => n.id), [warn]);
+  assert.match(own()[0].opts.message, /Video/);
+  await chrome.notifications.onButtonClicked._fire(warn, 0);
+  await settle();
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 200, hour: 12 });
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  assert.deepEqual(own(), [], 'snoozed');
+  await chrome.storage.session.remove('ttt_snoozed');
+  await send({ type: 'flush' });
+  await settle();
+  assert.deepEqual(own().map((n) => n.id), [`tagday:${today}:Video`]);
+  await storage.removeSettingsMapEntry('tagDailyLimits', 'Video');
+  await storage.removeSettingsMapEntry('tags', 'Video');
+  await Promise.all([chrome.storage.local.remove('ttt_notified'), chrome.storage.session.remove('ttt_snoozed')]);
+});
+
 // ---------------------------------------------------------------- 1.7: alarms, hourly jobs, incognito
 test('the tick and backup alarms are each created exactly once on the first start', () => {
   assert.deepEqual([...alarmCreates].sort(), ['ttt_backup', 'ttt_tick']);

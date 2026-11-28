@@ -105,11 +105,12 @@ function coerce(path, value, def) {
   if (typeof def === 'number') return isNum(value, 1e6) ? value : undefined;
   if (typeof def === 'string') return typeof value === 'string' && value.length <= 500 ? value : undefined;
   if (Array.isArray(def)) return cleanList(path, value);
-  if (isObj(def) && Object.keys(def).length === 0) {            // the three free-form maps
+  if (isObj(def) && Object.keys(def).length === 0) {            // the free-form maps
     if (!isObj(value)) return undefined;
     const out = {};
     for (const [k, v] of Object.entries(value)) {
       if (path === 'tagBudgets') { const name = cleanTagName(k); if (name && name === k && isNum(v, 10080) && v > 0) out[k] = v; }
+      else if (path === 'tagDailyLimits') { const name = cleanTagName(k); if (name && name === k && isNum(v, 1440) && v > 0) out[k] = v; }
       else if (path === 'tags') {
         const name = cleanTagName(k);
         if (name && name === k && Array.isArray(v)) out[k] = [...new Set(v.filter((d) => isTrackableHost(d)))].slice(0, 200);

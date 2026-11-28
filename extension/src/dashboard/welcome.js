@@ -2,6 +2,7 @@
 // does not save anything itself: it sets the matching Settings control and fires its change event,
 // so there is exactly one place that persists each setting (settings.js).
 import { formatDuration, weekdaysFull } from '../lib/utils.js';
+import { getIndex } from '../lib/storage.js';
 import { t } from '../lib/i18n.js';
 import { $, $$, settings } from './core.js';
 
@@ -25,8 +26,10 @@ function buildSetup() {
   fill($('#wLang'), [...$('#setLanguage').options].map((o) => [o.value, o.textContent]), settings.language);
   const days = weekdaysFull(settings.language);
   fill($('#wWeek'), [[0, days[0]], [1, days[1]]], settings.weekStart);
-  const goal = GOAL_MINUTES.includes(settings.dailyGoalMinutes) ? settings.dailyGoalMinutes : 0;
-  fill($('#wGoal'), GOAL_MINUTES.map((m) => [m, m ? formatDuration(m * 60) : t('welcome.goalNone')]), goal);
+  // A goal of the user's own (typed in Settings) is offered too, so replaying the tour can't lose it.
+  const goal = settings.dailyGoalMinutes || 0;
+  const goals = [...new Set([...GOAL_MINUTES, goal])].sort((a, b) => a - b);
+  fill($('#wGoal'), goals.map((m) => [m, m ? formatDuration(m * 60) : t('welcome.goalNone')]), goal);
 }
 
 function render() {
@@ -40,6 +43,8 @@ export function showWelcome() {
   buildSetup();
   render();
   $('#welcomeModal').classList.remove('hidden');
+  // Demo data only goes into an empty history.
+  getIndex().then((days) => $('#welcomeDemo').classList.toggle('hidden', days.length > 0));
 }
 
 /** Drive an existing Settings control so its own handler saves the value. */
@@ -50,6 +55,7 @@ function applyThroughSettings(selector, value) {
 }
 
 export function wireWelcome() {
+  $('#replayWelcome').addEventListener('click', showWelcome);
   const go = (n) => { step = Math.min(STEPS, Math.max(1, n)); render(); $(`.welcome-step[data-step="${step}"] .btn-primary`)?.focus(); };
   $('#welcomeNext1').addEventListener('click', () => go(2));
   $('#welcomeNext2').addEventListener('click', () => go(3));

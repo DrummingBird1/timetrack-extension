@@ -286,6 +286,9 @@
             <div class="setting-row">
               <div><div class="set-label" data-i18n="set.shortcuts">קיצורי מקלדת</div><div class="set-desc" data-i18n="set.shortcutsDesc">Alt+Shift+T מעקב · Alt+Shift+F פוקוס · Alt+Shift+D לוח בקרה</div></div>
             </div>
+            <div class="setting-row">
+              <button class="btn ghost" id="replayWelcome" data-i18n="set.replayTour">הצג שוב את סיור ההיכרות</button>
+            </div>
           </div>
 
           <div class="panel">
@@ -327,8 +330,11 @@
                 <input type="text" id="tagName" maxlength="30" data-i18n-ph="tags.namePh" placeholder="שם התגית" />
                 <input type="text" id="tagDomains" data-i18n-ph="tags.domainsPh" placeholder="אתרים, מופרדים בפסיק" />
                 <input type="number" id="tagBudget" min="0" max="10080" data-i18n-ph="tags.budgetPh" data-i18n-aria="tags.budgetPh" placeholder="תקציב דקות בשבוע (אופציונלי)" />
+                <input type="number" id="tagDaily" min="0" max="1440" data-i18n-ph="tags.dailyPh" data-i18n-aria="tags.dailyPh" placeholder="מגבלת דקות ביום (אופציונלי)" />
                 <button class="btn" id="tagAdd" data-i18n="btn.add">הוסף</button>
+                <button class="btn ghost hidden" id="tagCancel" data-i18n="tags.cancelEdit">בטל עריכה</button>
               </div>
+              <div class="set-desc" id="tagEditing" role="status"></div>
               <div id="tagList" class="cat-list"></div>
             </div>
             <div class="hint-block" data-i18n="set.goalsHint">💡 ניתן להגדיר מגבלה לכל אתר בנפרד מלשונית "אתרים".</div>

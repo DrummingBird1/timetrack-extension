@@ -76,11 +76,22 @@
     <div id="weekChart" class="mini-chart"></div>
   </section>
 
+  <section class="limits hidden" id="limitsSection">
+    <div class="section-head">
+      <span data-i18n="popup.limits">מגבלות ותקציבים</span>
+    </div>
+    <ul id="limitList" class="limit-list"></ul>
+  </section>
+
   <section class="top-sites">
     <div class="section-head">
       <span data-i18n="popup.topToday">האתרים המובילים היום</span>
     </div>
     <ul id="topList" class="top-list"></ul>
+    <div class="undo-bar hidden" id="undoBar">
+      <span id="undoText" role="status"></span>
+      <button id="undoBtn" data-i18n="popup.undo">בטל</button>
+    </div>
     <div id="emptyState" class="empty hidden" data-i18n="popup.empty">אין נתונים עדיין — התחל לגלוש 🙂</div>
   </section>
   </main>

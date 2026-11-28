@@ -1,6 +1,7 @@
 // Dashboard entry point: theme/language, tab routing, range picker and startup.
 import { getSettings, saveSettings } from '../lib/storage.js';
-import { dayKey, parseDayKey, addDays } from '../lib/utils.js';
+import { dayKey, parseDayKey, addDays, cleanDomain } from '../lib/utils.js';
+import { openSiteDetail } from './siteDetail.js';
 import { setLang, getLang, t, dir, localize } from '../lib/i18n.js';
 import {
   $, $$, settings, setSettings, setCurrentRange, currentTab, setCurrentTab, siteAllHistory, setSiteAllHistory, setAllCache,
@@ -92,6 +93,17 @@ async function updateTrackState() {
   }
 }
 
+/** "#site=example.com" (a row clicked in the popup) opens that site's details. The text is untrusted. */
+function openLinkedSite() {
+  const match = /^#site=(.+)$/.exec(location.hash);
+  if (!match) return;
+  let domain = '';
+  try { domain = cleanDomain(decodeURIComponent(match[1])); } catch { /* not a valid escape sequence */ }
+  if (!domain) return;
+  switchTab('sites');
+  openSiteDetail(domain);
+}
+
 // ---------------- init ----------------
 async function init() {
   setSettings(await getSettings());
@@ -166,6 +178,7 @@ async function init() {
   if (location.hash === '#settings') switchTab('settings');
   else switchTab('overview');
   if (location.hash === '#welcome') showWelcome();
+  openLinkedSite();
 
   updateTrackState();
   updateDemoBanner();

@@ -730,14 +730,12 @@ test('onboarding: three steps, quick setup saves through Settings, back and skip
   }
 });
 
-test('onboarding: demo data refuses to mix with existing history', async () => {
+test('onboarding: with existing history the welcome screen offers no demo data', async () => {
   await page.goto(`${ext.base}src/dashboard/dashboard.html#welcome`);
   await page.reload();
   await page.waitForSelector('#welcomeModal:not(.hidden)');
-  const before = (await dayData()).idx.length;
-  await page.click('#welcomeDemo');
-  await page.waitForSelector('#toast.show.error');
-  assert.equal((await dayData()).idx.length, before);
+  assert.ok((await dayData()).idx.length > 0);
+  await page.waitForSelector('#welcomeDemo.hidden');
   assert.ok(await page.$('#demoBanner.hidden'));
 });
 
@@ -930,6 +928,83 @@ test('page titles and file errors follow the chosen language', async () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('tags: a tag can be edited and renamed; empty numbers keep what it had', async () => {
+  await ext.saveSettings({ language: 'en' });
+  await page.reload();
+  await openTab('settings');
+  await page.type('#tagName', 'Work');
+  await page.type('#tagDomains', 'github.com');
+  await page.type('#tagBudget', '300');
+  await page.type('#tagDaily', '60');
+  await page.click('#tagAdd');
+  await waitFor(async () => (await ext.getSettings()).tagDailyLimits.Work === 60, { message: 'tag with both numbers saved' });
+
+  await page.waitForSelector('#tagList .cat-chip .edit');
+  await page.click('#tagList .cat-chip .edit');
+  assert.equal(await page.$eval('#tagName', (e) => e.value), 'Work');
+  assert.match(await page.$eval('#tagBudget', (e) => e.placeholder), /^300 \S/);   // the number with its unit
+  await page.$eval('#tagName', (e) => { e.value = 'Job'; });
+  await page.type('#tagDaily', '0');
+  await page.click('#tagAdd');
+  await waitFor(async () => !!(await ext.getSettings()).tags.Job, { message: 'renamed' });
+  const s = await ext.getSettings();
+  assert.deepEqual([Object.keys(s.tags), s.tagBudgets, s.tagDailyLimits], [['Job'], { Job: 300 }, {}]);
+  await page.waitForFunction(() => document.querySelector('#tagCancel').classList.contains('hidden'));
+});
+
+test('the welcome tour can be shown again; with history it offers no demo data and keeps a custom goal', async () => {
+  await ext.saveSettings({ language: 'en', dailyGoalMinutes: 45 });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#replayWelcome');
+  await page.waitForSelector('#welcomeModal:not(.hidden)');
+  await page.waitForSelector('#welcomeDemo.hidden');
+  await page.click('#welcomeNext1');
+  assert.equal(await page.$eval('#wGoal', (e) => e.value), '45');
+  await page.click('#welcomeSkip');
+  await page.waitForSelector('#welcomeModal.hidden');
+  assert.equal((await ext.getSettings()).dailyGoalMinutes, 45);
+});
+
+test('popup: limits show their progress, a site can be stopped and brought back, and its row opens the details', async () => {
+  await ext.saveSettings({ language: 'en', dailyLimitMinutes: 20, blacklist: [] });
+  await ext.run(async (url) => {
+    const s = await import(url);
+    const { dayKey } = await import(url.replace('storage.js', 'utils.js'));
+    await s.addTime({ dateKey: dayKey(), domain: 'popup-site.example', seconds: 100000 / 2, hour: 9 });
+  }, `${ext.base}src/lib/storage.js`);
+  const popup = await ext.openPage('src/popup/popup.html', { viewport: { width: 380, height: 700 } });
+  await popup.waitForSelector('#limitList .limit-row [role="progressbar"]');
+  assert.equal(await popup.$eval('#limitList [role="progressbar"]', (e) => e.getAttribute('aria-valuenow')), '100');
+  assert.ok(await popup.$('#limitList .limit-fill.over'));
+
+  const row = '#topList .top-row:first-child';
+  await popup.waitForSelector(`${row} .top-block:not([disabled])`);
+  await popup.click(`${row} .top-block`);
+  await waitFor(async () => (await ext.getSettings()).blacklist.includes('popup-site.example'), { message: 'site stopped' });
+  await popup.waitForSelector('#undoBar:not(.hidden)');
+  await popup.waitForSelector(`${row} .top-block[disabled]`);
+  await popup.click('#undoBtn');
+  await waitFor(async () => !(await ext.getSettings()).blacklist.includes('popup-site.example'), { message: 'undone' });
+
+  const opened = ext.browser.waitForTarget((target) => target.url().includes('dashboard.html#site=popup-site.example'), { timeout: 10000 });
+  await popup.waitForSelector(`${row} .top-block:not([disabled])`);      // the list has been redrawn
+  await popup.click(`${row} .top-open`);
+  const dashboard = await (await opened).page();
+  await dashboard.waitForSelector('#siteModal:not(.hidden)', { timeout: 10000 });
+  assert.match(await dashboard.$eval('#siteModalCard h3', (e) => e.textContent), /popup-site\.example/);
+  await dashboard.close();
+  if (!popup.isClosed()) await popup.close();
+});
+
+test('a site address from the link is treated as untrusted text', async () => {
+  await ext.saveSettings({ language: 'en' });
+  const other = await ext.openPage(`src/dashboard/dashboard.html#site=${encodeURIComponent('<img src=x onerror=alert(1)>')}`);
+  await other.waitForSelector('#summaryCards .stat-card');
+  assert.ok(await other.$('#siteModal.hidden'));
+  await other.close();
 });
 
 // ------------------------------------------------------ command palette

@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = {
   categoryBudgets: {},           // category -> minutes/week (notifies at 80% and 100%)
   tags: {},                      // tag name -> domains (a tag matches a domain and its subdomains)
   tagBudgets: {},                // tag name -> minutes/week (notifies at 80% and 100%)
+  tagDailyLimits: {},            // tag name -> minutes/day (notifies at 80% and 100%)
   notifyLimits: true,            // fire notifications when limits are hit
   weeklySummary: true,           // weekly digest notification
   reportFrequency: 'off',        // off | weekly | monthly: an HTML report written into the backup folder
@@ -129,7 +130,7 @@ export function updateSettingsList(path, change) {
  * site-limit clearing before it was caught, so these two can no longer go through
  * saveSettings() at all: use setSettingsMapEntry / removeSettingsMapEntry.
  */
-export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets'];
+export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits'];
 
 export async function saveSettings(patch) {
   const mapKey = MAP_SETTINGS.find((k) => patch && k in patch);
@@ -177,3 +178,44 @@ export function removeSettingsMapEntries(key, entryKeys) {
 export function removeSettingsMapEntry(key, entryKey) {
   return editMapSetting(key, (map) => { delete map[entryKey]; });
 }
+
+// ---- tags: a tag, its weekly budget and its daily limit change together, in one write ----
+const TAG_NUMBERS = ['tagBudgets', 'tagDailyLimits'];
+
+/**
+ * Create, edit or rename a tag. `weekly` / `daily` (minutes): undefined keeps what the tag has,
+ * 0 removes it. A rename onto another tag's name throws { code: 'TAG_EXISTS' } and changes nothing.
+ * @param {{ previousName?: string, name: string, domains: string[], weekly?: number, daily?: number }} tag
+ */
+export function saveTag({ previousName, name, domains, weekly, daily }) {
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const renamed = !!previousName && previousName !== name;
+    if (renamed && Object.hasOwn(current.tags, name)) throw Object.assign(new Error('a tag with that name exists'), { code: 'TAG_EXISTS' });
+    const next = { ...current, tags: { ...current.tags } };
+    if (renamed) delete next.tags[previousName];
+    next.tags[name] = domains;
+    const wanted = { tagBudgets: weekly, tagDailyLimits: daily };
+    for (const key of TAG_NUMBERS) {
+      const map = { ...current[key] };
+      const value = wanted[key] ?? map[previousName || name];
+      if (renamed) delete map[previousName];
+      if (value > 0) map[name] = value; else delete map[name];
+      next[key] = map;
+    }
+    return writeSettingsUnlocked(next);
+  });
+}
+
+export function removeTag(name) {
+  return withSettingsLock(async () => {
+    const next = { ...(await getSettings()) };
+    for (const key of ['tags', ...TAG_NUMBERS]) {
+      const map = { ...next[key] };
+      delete map[name];
+      next[key] = map;
+    }
+    return writeSettingsUnlocked(next);
+  });
+}
+

@@ -1,16 +1,44 @@
 // Tags: your own groups of sites ("Work", "Uni", "Side project"). The Settings editor creates
 // them; the Overview panel shows the time each one took in the selected range. A site can carry
 // several tags, and a tag entry covers its subdomains too.
-import { setSettingsMapEntry, removeSettingsMapEntry, getDays } from '../lib/storage.js';
+import { saveTag, removeTag, getDays } from '../lib/storage.js';
 import { cleanTagName, cleanDomain, formatDuration, esc, rangeKeys, addDays, parseDayKey } from '../lib/utils.js';
 import { tagSeconds, trend } from '../lib/stats.js';
 import { t } from '../lib/i18n.js';
 import { $, settings, setSettings, cache, currentRange, toast, send } from './core.js';
 
 const MAX_TAGS = 30;
+let editing = null;          // the name of the tag in the form, while one is being edited
 
 // ---- Settings: editor ----
+// The two number fields of the form: [selector, the settings map it edits, its largest value,
+// placeholder key, the key that words a current value].
+/** @type {Array<[string, string, number, string, string]>} */
+const NUMBERS = [['#tagBudget', 'tagBudgets', 10080, 'tags.budgetPh', 'tags.budgetChip'], ['#tagDaily', 'tagDailyLimits', 1440, 'tags.dailyPh', 'tags.dailyChip']];
+
+/** Put a tag into the form (or empty the form). While editing, an empty number keeps the current one. */
+function showInForm(name) {
+  editing = name;
+  $('#tagName').value = name || '';
+  $('#tagDomains').value = name ? settings.tags[name].join(', ') : '';
+  for (const [input, map, , placeholder, shown] of NUMBERS) {
+    const current = name ? settings[map]?.[name] : 0;
+    $(input).value = '';
+    $(input).placeholder = current ? t(shown, { n: current }) : t(placeholder);     // "600 min a week", not a bare number
+  }
+  $('#tagAdd').textContent = t(name ? 'btn.save' : 'btn.add');
+  $('#tagCancel').classList.toggle('hidden', !name);
+  $('#tagEditing').textContent = name ? t('tags.editing', { n: name }) : '';
+}
+
+/** A chip control that works with the mouse and the keyboard. */
+function onActivate(el, run) {
+  el.addEventListener('click', run);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
+}
+
 export function renderTagEditor() {
+  if (editing && !Object.hasOwn(settings.tags || {}, editing)) showInForm(null);      // removed elsewhere
   const list = $('#tagList');
   list.innerHTML = '';
   const entries = Object.entries(settings.tags || {});
@@ -20,22 +48,29 @@ export function renderTagEditor() {
   }
   for (const [name, domains] of entries) {
     const budget = (settings.tagBudgets || {})[name];
+    const daily = (settings.tagDailyLimits || {})[name];
+    const numbers = [budget ? t('tags.budgetChip', { n: budget }) : '', daily ? t('tags.dailyChip', { n: daily }) : ''].filter(Boolean);
     const chip = document.createElement('div');
     chip.className = 'cat-chip';
-    chip.innerHTML = `<span><b>${esc(name)}</b> · ${esc(domains.slice(0, 3).join(', '))}${domains.length > 3 ? ` +${domains.length - 3}` : ''}${budget ? ` · ${esc(t('tags.budgetChip', { n: budget }))}` : ''}</span>
+    chip.innerHTML = `<span><b>${esc(name)}</b> · <bdi>${esc(domains.slice(0, 3).join(', '))}${domains.length > 3 ? ` +${domains.length - 3}` : ''}</bdi>${numbers.map((n) => ` · ${esc(n)}`).join('')}</span>
+      <span class="edit" role="button" tabindex="0" aria-label="${esc(t('tags.edit', { n: name }))}">✎</span>
       <span class="x" role="button" tabindex="0" aria-label="${esc(t('btn.remove'))}">✕</span>`;
-    const remove = async () => {
-      await removeSettingsMapEntry('tagBudgets', name);
-      setSettings(await removeSettingsMapEntry('tags', name));
+    onActivate(chip.querySelector('.edit'), () => { showInForm(name); $('#tagName').focus(); });
+    onActivate(chip.querySelector('.x'), async () => {
+      setSettings(await removeTag(name));
       renderTagEditor();
       toast(t('tags.removed', { n: name }), 'success');
       send('settingsChanged');
-    };
-    const x = chip.querySelector('.x');
-    x.addEventListener('click', remove);
-    x.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); remove(); } });
+    });
     list.appendChild(chip);
   }
+}
+
+/** What a number field asks for: undefined (leave as it is) when empty, else 0 (remove) or the minutes. */
+function minutesIn(input, max) {
+  const raw = $(input).value.trim();
+  const value = Math.round(Number(raw));
+  return raw === '' || !(value >= 0) ? undefined : Math.min(max, value);
 }
 
 export async function addTag() {
@@ -43,18 +78,21 @@ export async function addTag() {
   if (!name) { toast(t('tags.badName'), 'error'); return; }
   const domains = [...new Set($('#tagDomains').value.split(/[,\s]+/).map(cleanDomain).filter(Boolean))];
   if (!domains.length) { toast(t('tags.noDomains'), 'error'); return; }
-  if (!(name in (settings.tags || {})) && Object.keys(settings.tags || {}).length >= MAX_TAGS) {
+  const exists = Object.hasOwn(settings.tags || {}, name);
+  if (!editing && exists && !confirm(t('tags.confirmReplace', { n: name }))) return;
+  if (!editing && !exists && Object.keys(settings.tags || {}).length >= MAX_TAGS) {
     toast(t('tags.tooMany', { n: MAX_TAGS }), 'error');
     return;
   }
-  setSettings(await setSettingsMapEntry('tags', name, domains.slice(0, 200)));
-  const minutes = Math.round(Number($('#tagBudget').value));
-  setSettings(minutes > 0
-    ? await setSettingsMapEntry('tagBudgets', name, Math.min(10080, minutes))
-    : await removeSettingsMapEntry('tagBudgets', name));
-  $('#tagBudget').value = '';
-  $('#tagName').value = '';
-  $('#tagDomains').value = '';
+  const [weekly, daily] = NUMBERS.map(([input, , max]) => minutesIn(input, max));
+  try {
+    setSettings(await saveTag({ previousName: editing || undefined, name, domains: domains.slice(0, 200), weekly, daily }));
+  } catch (e) {
+    if (e.code !== 'TAG_EXISTS') throw e;
+    toast(t('tags.nameTaken', { n: name }), 'error');
+    return;
+  }
+  showInForm(null);
   renderTagEditor();
   toast(t('tags.saved', { n: name }), 'success');
   send('settingsChanged');
@@ -62,6 +100,7 @@ export async function addTag() {
 
 export function wireTags() {
   $('#tagAdd').addEventListener('click', addTag);
+  $('#tagCancel').addEventListener('click', () => showInForm(null));
   $('#tagDomains').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTag(); });
 }
 

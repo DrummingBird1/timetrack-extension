@@ -563,6 +563,10 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 ## Analytics features (where they live)
 
+- **Limits and budgets** (`stats.limitsFor` / `limitProgress`): the one pure calculation of what applies to
+  a site and how much is used, shared by `checkLimits` and the popup. A new kind of limit goes there, in
+  `TEXTS` in `worker/notifications.js` and in `SNOOZABLE`. A tag changes only through `saveTag` /
+  `removeTag`, so its weekly budget and daily limit move with it.
 - **Focus score** (`stats.focusScore`): weights each category's time by its
   `score` (+1 productive / 0 neutral / −1 distracting) → 0–100.
 - **Heatmap** (`stats.weekHourHeatmap` + `charts.heatmap`): weekday × hour-of-day.

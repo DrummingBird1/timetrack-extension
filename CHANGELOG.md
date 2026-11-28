@@ -41,6 +41,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 - The dashboard tells the tracker to reload its settings after a restore.
 
 ### Added
+- A daily time limit for a tag, with the same 80% warning, notification and snooze as the other limits.
+- Tags can be edited and renamed; a rename keeps the tag's budget and limit, and an empty number field
+  keeps its value (0 removes it).
+- The popup shows how much of each limit and budget that applies right now is used, opens a site's details
+  from its row, and can stop tracking a site, with Undo.
+- "Show the welcome tour again" in Settings.
 - "Allow access to this server" for a WebDAV folder or custom endpoint whose server does not allow CORS. The
   new host permission is optional: nothing is granted at install, Chrome asks only when you press the button,
   only for that one server, and the access is removed when you change or clear the address.

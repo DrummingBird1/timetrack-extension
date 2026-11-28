@@ -1,7 +1,7 @@
 // Pure analytics over the day records. Everything here is side-effect free so
 // the dashboard can slice the same data many ways cheaply.
 
-import { parseDayKey, sum, dayKey, addDays, startOfWeek } from './utils.js';
+import { parseDayKey, sum, dayKey, addDays, startOfWeek, ruleCovers } from './utils.js';
 import { categorize, CATEGORY_DEFS, categoryDef } from './categories.js';
 
 /** Sum every domain's time/visits across a set of day records. */
@@ -398,6 +398,60 @@ export function tagBudgetStatus(days, tags, budgets) {
       return { key, usedSeconds, limitSeconds, pct: (usedSeconds / limitSeconds) * 100 };
     })
     .sort((a, b) => b.pct - a.pct);
+}
+
+// ---- limits and budgets: what applies to a site, and how much of each is used ----
+// One calculation for the notifications and the popup, so they can't disagree.
+
+/**
+ * @typedef {{ kind: 'daily' | 'site' | 'cat' | 'tag' | 'tagday', name: string, minutes: number, period: 'day' | 'week' }} Limit
+ */
+
+/**
+ * The limits and budgets that apply while visiting `domain` (null: only the daily total).
+ * `name` is the rule domain, category or tag the limit belongs to.
+ * @returns {Limit[]}
+ */
+export function limitsFor(settings, domain) {
+  /** @type {Limit[]} */
+  const out = [];
+  const add = (kind, name, minutes, period) => { if (minutes > 0) out.push({ kind, name, minutes, period }); };
+  add('daily', '', settings.dailyLimitMinutes, 'day');
+  if (!domain) return out;
+  for (const [rule, minutes] of Object.entries(settings.siteLimits || {})) {
+    if (ruleCovers(rule, domain)) add('site', rule, minutes, 'day');
+  }
+  const category = categorize(domain, settings.categoryMap);
+  add('cat', category, settings.categoryBudgets?.[category], 'week');
+  for (const [tag, sites] of Object.entries(settings.tags || {})) {
+    if (!sites.some((entry) => domainInTag(domain, entry))) continue;
+    add('tag', tag, settings.tagBudgets?.[tag], 'week');
+    add('tagday', tag, settings.tagDailyLimits?.[tag], 'day');
+  }
+  return out;
+}
+
+/** Seconds a limit has used: of `day` for a daily one, of `weekDays` (this week's records) for a weekly one. */
+function limitUsed(limit, settings, { day, weekDays }) {
+  const today = { today: day || { domains: {} } };
+  const entries = Object.entries(day?.domains || {});
+  if (limit.kind === 'daily') return entries.reduce((total, [, rec]) => total + (rec.t || 0), 0);
+  if (limit.kind === 'site') return entries.reduce((total, [d, rec]) => total + (ruleCovers(limit.name, d) ? rec.t || 0 : 0), 0);
+  if (limit.kind === 'cat') return categorySeconds(weekDays || {}, settings.categoryMap)[limit.name] || 0;
+  const records = limit.kind === 'tag' ? weekDays || {} : today;
+  return tagSeconds(records, { [limit.name]: settings.tags[limit.name] })[0]?.seconds || 0;
+}
+
+/**
+ * The limits that apply to `domain`, each with what it has used.
+ * @returns {Array<Limit & { usedSeconds: number, limitSeconds: number, pct: number }>}
+ */
+export function limitProgress(settings, domain, usage) {
+  return limitsFor(settings, domain).map((limit) => {
+    const usedSeconds = limitUsed(limit, settings, usage);
+    const limitSeconds = limit.minutes * 60;
+    return { ...limit, usedSeconds, limitSeconds, pct: (usedSeconds / limitSeconds) * 100 };
+  });
 }
 
 export function budgetStatus(days, categoryMap, budgets) {

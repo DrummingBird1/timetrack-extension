@@ -293,6 +293,8 @@ select { cursor: pointer; }
 .cat-chip .x { cursor: pointer; color: var(--text-faint); width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; }
 .cat-chip .x:hover { background: var(--danger); color: #fff; }
 .cat-chip .dot { width: 9px; height: 9px; border-radius: 3px; }
+.cat-chip .edit { cursor: pointer; color: var(--text-faint); width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; }
+.cat-chip .edit:hover { background: var(--accent); color: #fff; }
 
 .empty { text-align: center; color: var(--text-dim); padding: 40px 0; font-size: 14px; }
 
