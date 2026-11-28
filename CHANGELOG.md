@@ -15,6 +15,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 - Uploads treat a redirect as an error (a redirected upload could be reported as successful), never send
   browser cookies, and report a timeout during a download as a timeout.
 - A failed write to the local folder leaves no partial file; a failed scheduled report is shown in Settings.
+- Time tracked while a site merge, an import or "Delete all data" is running is no longer lost, and
+  deleted data can't be written back by a commit that was already under way.
+- A focus phase that ends while the popup is open is no longer handled twice.
+- Two edits of the same list (never-track, pinned sites, focus lists, schedule) no longer overwrite each other.
+- Merging two sites also renames them inside tags.
+- The copy taken before a data upgrade is deleted when the upgrade ends. The one left over from the 2.0
+  upgrade, which still held the backup passphrase and passwords, is deleted at the next start.
+- "Delete all data" also removes notification history, achievements and old result messages.
+- Demo data is no longer included in exports and backups.
 
 ### Changed
 - Backup file names include seconds and a short install ID. Each install deletes only its own old files;

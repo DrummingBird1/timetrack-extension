@@ -207,7 +207,11 @@ root — it would create a stray root `package.json`/`node_modules`.
    read storage + getLive           read storage, render charts, edit settings
 ```
 
-The **background service worker is the only writer of tracking data.** Popup and
+The **background service worker is the only writer of tracked time.** The dashboard also changes
+history (merge, import, delete, demo), so **every data write takes one lock** (`storage/lock.js`,
+`withDataLock`, a Web Lock shared by all extension pages). It is not re-entrant: a public storage
+function takes it, and code already holding it calls the `*Unlocked` variant (migration steps too).
+It may take the settings lock inside, never the reverse. Popup and
 dashboard read `chrome.storage.local` directly for rendering and send messages to
 the worker for actions (toggle tracking, flush, run backup, prune, focus control).
 
@@ -291,7 +295,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `background.js` | Service worker entry = tracking engine + focus state machine + message router + alarms and event wiring. The self-contained parts live in `src/worker/`: `notifications.js` (limit/budget notifications, dedupe, snooze, storage warning), `jobs.js` (hourly jobs: auto backup, weekly summary, stale-backup warning, scheduled report), `focusState.js` (focus-session state helpers). |
 | `src/lib/utils.js` | Pure helpers: dates/day-keys, domain extraction (`registrableDomain`), duration formatting, favicons. No chrome/DOM. |
 | `src/lib/psl.js` | **Generated** Public Suffix List rules (`dist/tools/build-psl.mjs`) — don't edit by hand. |
-| `src/lib/storage.js` | Facade over `src/lib/storage/`, which holds all `chrome.storage.local` access, layered `keys` -> `settings` (defaults, write lock, map-setting helpers) -> `days` (day records, index, meta, tracking commits) -> `logs` (focus log, session logs) -> `maintenance` (prune, delete, alias merge) -> `transfer` (export/import, undo, settings-only restore); `migrations` (snapshot + rollback). Import from `storage.js`, not the parts. |
+| `src/lib/storage.js` | Facade over `src/lib/storage/`, which holds all `chrome.storage.local` access, layered `keys`, `lock` -> `settings` (defaults, write lock, map-setting helpers) -> `days` (day records, index, meta, tracking commits) -> `logs` (focus log, session logs) -> `maintenance` (prune, delete, alias merge) -> `transfer` (export/import, undo, settings-only restore); `migrations` (snapshot + rollback). Import from `storage.js`, not the parts. |
 | `src/lib/snapshot.js` | **Pure** validation of everything imported (JSON export, cloud backup, CSV-built snapshot): day keys, hostnames, numbers, sessions, focus log, settings. `importAll` runs it first; `backup.*` is never taken from a file. |
 | `src/lib/categories.js` | Category definitions + default domain→category map + `categorize()`. |
 | `src/lib/stats.js` | **Pure** analytics over day records (aggregation, categories, focus score + weekly trend, heatmap, streaks, trends, budgets, session stats, any-range comparison). |
@@ -409,6 +413,10 @@ problem — `deepMerge` replaces an array wholesale via `patch.slice()`. This bi
 features (category-mapping removal, site-limit clearing) before v1.4.0 and was made
 unrepresentable in 1.5.0.
 
+**List settings** (`blacklist`, `pinnedSites`, the focus lists and schedule: `LIST_SETTINGS`) are edited with
+`updateSettingsList(path, change)`, which applies the change to what is stored now. Building the whole array
+from a page's cached `settings` and saving it overwrites another page's edit.
+
 Every settings write goes through `withSettingsLock`: read-modify-write without it
 lost updates when two changes landed together (`backup.integration.test.js`:
 "concurrent settings writes…"), so don't read settings, mutate and `chrome.storage.local.set` them yourself.
@@ -519,7 +527,11 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 - **Migrations:** `storage.migrate()` runs on `init()`, applying any registered
   `MIGRATIONS` (`src/lib/storage/migrations.js`) whose target exceeds the stored
   `meta.version`, then stamps `meta.version = SCHEMA_VERSION`. Existing data is
-  snapshotted first and restored if a step throws. Append future data transforms there.
+  snapshotted first and restored if a step throws. The snapshot holds the settings with their
+  secrets, so it is deleted when the migration ends. A snapshot found at startup is restored only if it
+  is marked `pending` and the version never advanced; **never restore any other one** (2.0 kept its
+  snapshot after succeeding, and restoring it would erase everything tracked since). Append future data
+  transforms there.
 - **Weekly summary:** the hourly backup alarm also calls `maybeWeeklySummary()`,
   which fires one digest notification on the configured `weekStart` weekday
   (deduped via `meta.lastWeeklySummary`).
@@ -557,6 +569,9 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 ## Common gotchas
 
+- **Chrome returns stored objects with their keys sorted**, so never compare a stored object with an
+  in-memory one through `JSON.stringify`; compare fields. The Node mocks keep insertion order, so only
+  the E2E suite catches this.
 - The service worker is **ephemeral**. Don't keep important state only in module
   variables — persist to `storage.session` (hot state) or `storage.local` (data).
   The `state` variable is a cache that's reloaded from `storage.session`.
@@ -666,10 +681,8 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
   1.6.0 (list version 2026-10-22).
-- **Left over from the pre-2.0 audit:** the cross-context Web Lock covers settings writes
-  only (the dashboard also writes day records, so "the worker is the only writer" is not
-  strictly true), and some backup status and decryption error strings in `backup.js` and
-  `crypto.js` are still Hebrew only.
+- **Left over from the pre-2.0 audit:** some decryption error strings in `crypto.js` (and the chart
+  duration units) are still Hebrew only.
 - Deferred ideas: per-device day merge (the install ID is already in every backup), incremental
   backup upload, S3-style targets, a per-day limit per tag, a "replay the tour" button, a weekly
   email summary (only an in-browser notification and the HTML report exist today).

@@ -14,6 +14,10 @@ export const K = {
   day: (key) => `ttt_day_${key}`,
   sess: (key) => `ttt_sess_${key}`,
   FOCUS_LOG: 'ttt_focuslog',
+  MIGRATION_BACKUP: 'ttt_migration_backup',   // the copy a running migration can fall back to
+  NOTIFIED: 'ttt_notified',       // limit notifications already sent
+  SNOOZED: 'ttt_snoozed',         // storage.session: snoozed limit notifications
+  BACKUP_STATE: 'ttt_backup_state',   // per-target backup records (see ../backup/state.js)
 };
 export const SESS_PREFIX = 'ttt_sess_';
 export const DAY_PREFIX = 'ttt_day_';

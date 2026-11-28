@@ -3,9 +3,10 @@
 
 import { DAY_PREFIX, K, SCHEMA_VERSION, SESS_PREFIX } from './keys.js';
 import { DEFAULT_SETTINGS, deepMerge, getSettings, saveSettings, withSettingsLock, writeSettingsUnlocked } from './settings.js';
-import { emptyDay, getDays, getIndex, getMeta, saveMeta } from './days.js';
+import { emptyDay, getDays, getIndex, getMeta, saveMetaUnlocked } from './days.js';
 import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
-import { prunableDays, removeDays } from './maintenance.js';
+import { prunableDays, removeDaysUnlocked } from './maintenance.js';
+import { withDataLock } from './lock.js';
 import { describeIntegrity } from '../integrity.js';
 import { sanitizeSnapshot } from '../snapshot.js';
 
@@ -16,7 +17,7 @@ import { sanitizeSnapshot } from '../snapshot.js';
 async function ensureDeviceId() {
   const meta = await getMeta();
   if (meta.deviceId) return meta;
-  return saveMeta({ deviceId: crypto.randomUUID() });
+  return saveMetaUnlocked({ deviceId: crypto.randomUUID() });
 }
 
 /**
@@ -50,11 +51,17 @@ function stripSecrets(settings) {
  * Session logs ride along only when there are any; the 100 KB chrome.storage.sync
  * backup passes { sessions: false } because they would not fit.
  */
-export async function exportAll({ sessions = true } = {}) {
+export function exportAll({ sessions = true } = {}) {
+  return withDataLock(() => exportUnlocked({ sessions }));
+}
+
+async function exportUnlocked({ sessions }) {
   const settings = stripSecrets(await getSettings());
-  const idx = await getIndex();
+  const stored = await ensureDeviceId();
+  const demo = new Set(stored.demoDays || []);                  // fake history never leaves the device
+  const idx = (await getIndex()).filter((key) => !demo.has(key));
   const days = await getDays(idx);
-  const meta = await ensureDeviceId();
+  const meta = { ...stored, demoDays: [] };
   const snapshot = {
     app: 'TimeTrack',
     version: SCHEMA_VERSION,
@@ -87,7 +94,11 @@ export async function exportAll({ sessions = true } = {}) {
  * saves the current data as a one-step undo (see undoLastReplace), the new data is written in one
  * all-or-nothing set(), and only after that is anything the snapshot doesn't contain removed.
  */
-export async function importAll(snapshot, { mode = 'merge', includeSettings = true } = {}) {
+export function importAll(snapshot, options = {}) {
+  return withDataLock(() => importUnlocked(snapshot, options));
+}
+
+async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true } = {}) {
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
   const keys = Object.keys(clean.days);
   if (mode === 'replace' && !keys.length) throw Object.assign(new Error('the backup has no usable days'), { code: 'BAD_SNAPSHOT' });
@@ -95,8 +106,8 @@ export async function importAll(snapshot, { mode = 'merge', includeSettings = tr
   // Real data never mixes with demo data: drop the demo first (it is only ever fake days).
   const demo = (await getMeta()).demoDays || [];
   if (demo.length) {
-    await removeDays(demo);
-    await saveMeta({ demoDays: [] });
+    await removeDaysUnlocked(demo);
+    await saveMetaUnlocked({ demoDays: [] });
   }
   if (mode === 'replace') await savePreReplaceSnapshot();
 
@@ -169,7 +180,7 @@ export async function importAll(snapshot, { mode = 'merge', includeSettings = tr
 // file or a wrong backup is a click away from being undone. One generation: the next replace overwrites it.
 async function savePreReplaceSnapshot() {
   if (!(await getIndex()).length) return;
-  const snapshot = await exportAll({ sessions: true });
+  const snapshot = await exportUnlocked({ sessions: true });
   await chrome.storage.local.set({ [K.PREV]: { savedAt: Date.now(), snapshot } });
 }
 

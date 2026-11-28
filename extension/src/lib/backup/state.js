@@ -3,7 +3,9 @@
 // can't make the healthy ones run again, or hide behind them.
 // Part of the backup layer; import from ../backup.js (the facade).
 
-const KEY = 'ttt_backup_state';
+import { K } from '../storage/keys.js';
+
+const KEY = K.BACKUP_STATE;
 const HOUR = 3_600_000;
 const SLACK_MS = 60_000;          // the hourly check never fires exactly on the hour
 

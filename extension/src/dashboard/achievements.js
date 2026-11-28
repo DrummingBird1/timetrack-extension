@@ -1,5 +1,5 @@
 // Insights tab: the achievements panel, and a one-time toast when something new is reached.
-import { getIndex, getDays, getFocusLog, getMeta, saveMeta } from '../lib/storage.js';
+import { getIndex, getDays, getFocusLog, getMeta, updateMeta } from '../lib/storage.js';
 import { isDemoActive } from '../lib/demo.js';
 import { dayKey, parseDayKey, esc } from '../lib/utils.js';
 import { longestStreak, goalStreak, weeklyFocusScores, bestWeek } from '../lib/stats.js';
@@ -32,9 +32,14 @@ export async function renderAchievements() {
 
   // Demo data is not your history: show the panel, but never record or celebrate from it.
   if (!(await isDemoActive())) {
-    const { merged, added } = recordUnlocks(recorded, unlockedNow(await buildContext()), dayKey());
+    const unlocked = unlockedNow(await buildContext());
+    let merged = recorded;
+    let added = [];
+    await updateMeta((current) => {
+      ({ merged, added } = recordUnlocks(current.achievements || {}, unlocked, dayKey()));
+      return added.length ? { achievements: merged } : null;
+    });
     if (added.length) {
-      await saveMeta({ achievements: merged });
       const first = ACHIEVEMENTS.find((a) => a.id === added[0]);
       toast(t('ach.toast', { n: t(`ach.${first.kind}.name`, { n: first.n }) }), 'success');
     }

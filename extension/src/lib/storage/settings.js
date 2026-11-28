@@ -100,6 +100,27 @@ export async function writeSettingsUnlocked(next) {
   return next;
 }
 
+/** The settings whose value is a list; edit them with updateSettingsList so no edit overwrites another. */
+export const LIST_SETTINGS = [
+  'blacklist', 'pinnedSites', 'focus.blockCategories', 'focus.blockDomains',
+  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule',
+];
+
+/**
+ * Change a list setting based on what is stored now, not on a copy a page loaded earlier.
+ * @param {string} path  one of LIST_SETTINGS
+ * @param {(list: any[]) => any[]} change
+ */
+export function updateSettingsList(path, change) {
+  if (!LIST_SETTINGS.includes(path)) return Promise.reject(new Error(`"${path}" is not a list setting (${LIST_SETTINGS.join(', ')})`));
+  const [key, sub] = path.split('.');
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const next = change([...((sub ? current[key][sub] : current[key]) || [])]);
+    return writeSettingsUnlocked(deepMerge(current, sub ? { [key]: { [sub]: next } } : { [key]: next }));
+  });
+}
+
 /**
  * Settings whose value is a plain object used as a map (domain -> value). deepMerge
  * can only ADD or OVERWRITE keys it sees in a patch — a patch built by deleting a key

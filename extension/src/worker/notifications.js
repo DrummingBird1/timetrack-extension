@@ -1,14 +1,13 @@
 // Limit and budget notifications: the per-day dedupe, snoozing, the storage warning and notify helpers.
 // Part of the service worker; background.js owns the event wiring.
 
-import { getDay, getDays, getMeta, saveMeta, storageFootprint } from '../lib/storage.js';
+import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
 import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
 import { categorize } from '../lib/categories.js';
 import { categorySeconds, domainInTag, tagSeconds } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
 
-const NOTIFIED = 'ttt_notified';
-const SNOOZED = 'ttt_snoozed';
+const { NOTIFIED, SNOOZED } = K;
 const SNOOZE_MS = 60 * 60 * 1000;              // "+1h" snooze button on limit notifications
 const STORAGE_WARN_BYTES = 250 * 1024 * 1024;  // soft heads-up threshold (unlimitedStorage has no hard extension cap, but disk is still finite)
 

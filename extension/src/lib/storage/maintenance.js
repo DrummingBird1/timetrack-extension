@@ -2,9 +2,10 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { DAY_PREFIX, K } from './keys.js';
-import { getSettings, removeSettingsMapEntry, saveSettings, setSettingsMapEntry } from './settings.js';
-import { getDays, getIndex, saveMeta } from './days.js';
-import { clearFocusLog, clearSessions, getSessions } from './logs.js';
+import { deepMerge, getSettings, removeSettingsMapEntry, setSettingsMapEntry, updateSettingsList, withSettingsLock, writeSettingsUnlocked } from './settings.js';
+import { getDays, getIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { clearSessionsUnlocked, getSessions } from './logs.js';
+import { withDataLock } from './lock.js';
 import { dayKey } from '../utils.js';
 
 /** The days (from `index`) that a retention of `retentionDays` would delete. 0 or less keeps everything. */
@@ -19,7 +20,11 @@ export async function countPrunable(retentionDays) {
   return prunableDays(await getIndex(), retentionDays).length;
 }
 
-export async function pruneOld(retentionDays) {
+export function pruneOld(retentionDays) {
+  return withDataLock(() => pruneOldUnlocked(retentionDays));
+}
+
+async function pruneOldUnlocked(retentionDays) {
   if (!retentionDays || retentionDays <= 0) return 0;
   const idx = await getIndex();
   const cutoff = dayKey(new Date(Date.now() - retentionDays * 86400000));
@@ -32,24 +37,47 @@ export async function pruneOld(retentionDays) {
 }
 
 /** Delete specific days (and their session logs), keeping the index and firstDay consistent. */
-export async function removeDays(keys) {
+export function removeDays(keys) {
+  return withDataLock(() => removeDaysUnlocked(keys));
+}
+
+/** For code that already holds the data lock. */
+export async function removeDaysUnlocked(keys) {
   const drop = new Set(keys);
   await chrome.storage.local.remove([...keys.map(K.day), ...keys.map(K.sess)]);
   const kept = (await getIndex()).filter((k) => !drop.has(k));
   await chrome.storage.local.set({ [K.INDEX]: kept });
-  await saveMeta({ firstDay: kept[0] || null });
+  await saveMetaUnlocked({ firstDay: kept[0] || null });
 }
 
-export async function clearAllData() {
-  // Scan by prefix as well as by index: a day written without its index entry (an old crash) must not survive.
-  const all = await chrome.storage.local.get(null);
-  const dayKeys = Object.keys(all).filter((k) => k.startsWith(DAY_PREFIX));
-  if (dayKeys.length) await chrome.storage.local.remove(dayKeys);
-  await clearSessions();
-  await clearFocusLog();
-  await chrome.storage.local.remove(K.PREV);                    // the undo copy is old data too
-  await chrome.storage.local.set({ [K.INDEX]: [] });
-  await saveMeta({ firstDay: null, demoDays: [] });
+/**
+ * Delete all history, and everything that describes it: old copies (undo and migration, which also
+ * hold the settings with their secrets), notification history, achievements and result messages.
+ * Settings stay. The backup records keep their day counts, so the shrink guard still protects the
+ * versions already stored elsewhere.
+ */
+export function clearAllData() {
+  return withDataLock(async () => {
+    // Scan by prefix as well as by index: a day written without its index entry (an old crash) must not survive.
+    const all = await chrome.storage.local.get(null);
+    const dayKeys = Object.keys(all).filter((k) => k.startsWith(DAY_PREFIX));
+    if (dayKeys.length) await chrome.storage.local.remove(dayKeys);
+    await clearSessionsUnlocked();
+    await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED]);
+    await chrome.storage.session?.remove(K.SNOOZED);
+    await chrome.storage.local.set({ [K.INDEX]: [] });
+
+    const meta = { ...(await getMeta()) };
+    for (const field of ['achievements', 'lastReportId', 'lastReportAt', 'lastReportStatus', 'lastWeeklySummary']) delete meta[field];
+    await chrome.storage.local.set({ [K.META]: { ...meta, firstDay: null, demoDays: [] } });
+
+    const targets = all[K.BACKUP_STATE];
+    if (targets) {
+      const quiet = Object.fromEntries(Object.entries(targets).map(([id, { line, ok, ...rest }]) => [id, rest]));
+      await chrome.storage.local.set({ [K.BACKUP_STATE]: quiet });
+    }
+    await withSettingsLock(async () => writeSettingsUnlocked(deepMerge(await getSettings(), { backup: { lastBackupStatus: '' } })));
+  });
 }
 
 export async function storageFootprint() {
@@ -66,11 +94,17 @@ export async function storageFootprint() {
  * remove the old domain. Sums t/v/dh per day (these are two distinct domains
  * being combined, not a duplicate re-import of the same data — max-merging like
  * importAll would silently drop whichever domain has less time). Also migrates
- * categoryMap/siteLimits/blacklist/focus per-domain lists that reference the old
+ * categoryMap/siteLimits/tags/blacklist/pins/focus lists that reference the old
  * domain. Returns the number of day records touched.
  */
 export async function mergeDomainAlias(oldDomain, newDomain) {
   if (!oldDomain || !newDomain || oldDomain === newDomain) return 0;
+  const touched = await withDataLock(() => mergeDomainHistory(oldDomain, newDomain));
+  await renameDomainInSettings(oldDomain, newDomain);
+  return touched;
+}
+
+async function mergeDomainHistory(oldDomain, newDomain) {
   const idx = await getIndex();
   const days = await getDays(idx);
   const writes = {};
@@ -104,8 +138,11 @@ export async function mergeDomainAlias(oldDomain, newDomain) {
     }
     if (Object.keys(sessionWrites).length) await chrome.storage.local.set(sessionWrites);
   }
+  return touched;
+}
 
-  // Re-point every per-domain setting. An existing entry for the new domain wins.
+/** Re-point every per-domain setting. An existing entry for the new domain wins. */
+async function renameDomainInSettings(oldDomain, newDomain) {
   const settings = await getSettings();
   for (const mapKey of ['categoryMap', 'siteLimits']) {      // the domain-keyed maps (budgets are keyed by category)
     if (settings[mapKey][oldDomain] == null) continue;
@@ -113,15 +150,12 @@ export async function mergeDomainAlias(oldDomain, newDomain) {
     await removeSettingsMapEntry(mapKey, oldDomain);
   }
   const rename = (list) => [...new Set(list.map((d) => (d === oldDomain ? newDomain : d)))];
-  const patch = {};
-  if (settings.blacklist.includes(oldDomain)) patch.blacklist = rename(settings.blacklist);
-  if ((settings.pinnedSites || []).includes(oldDomain)) patch.pinnedSites = rename(settings.pinnedSites);
-  for (const listKey of ['blockDomains', 'allowDomains']) {
-    if ((settings.focus[listKey] || []).includes(oldDomain)) (patch.focus ||= {})[listKey] = rename(settings.focus[listKey]);
+  for (const [tag, domains] of Object.entries(settings.tags || {})) {
+    if (domains.includes(oldDomain)) await setSettingsMapEntry('tags', tag, rename(domains));
   }
-  if (Object.keys(patch).length) await saveSettings(patch);
-
-  return touched;
+  for (const path of ['blacklist', 'pinnedSites', 'focus.blockDomains', 'focus.allowDomains']) {
+    await updateSettingsList(path, (list) => (list.includes(oldDomain) ? rename(list) : list));
+  }
 }
 
 /** Sum (not max) two per-domain hourly maps — used when combining distinct domains. */

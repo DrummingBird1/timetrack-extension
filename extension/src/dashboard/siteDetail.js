@@ -1,5 +1,5 @@
 // Site detail modal: per-site stats and charts, alias merge, never-track toggle.
-import { getSettings, saveSettings, mergeDomainAlias, getSessions } from '../lib/storage.js';
+import { getSettings, mergeDomainAlias, getSessions, updateSettingsList } from '../lib/storage.js';
 import { parseDayKey, formatDuration, sum, esc } from '../lib/utils.js';
 import { domainPeakHour, domainHourly, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
 import { categorize, categoryDef } from '../lib/categories.js';
@@ -125,10 +125,8 @@ async function mergeDomainInto(oldDomain) {
 
 // Toggle a domain in the never-track blacklist from its detail modal.
 async function toggleBlacklist(domain, source) {
-  const set = new Set(settings.blacklist);
-  const wasBlocked = set.has(domain);
-  if (wasBlocked) set.delete(domain); else set.add(domain);
-  setSettings(await saveSettings({ blacklist: [...set] }));
+  const wasBlocked = settings.blacklist.includes(domain);
+  setSettings(await updateSettingsList('blacklist', (list) => (wasBlocked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])])));
   await send('settingsChanged');
   toast(wasBlocked ? t('toast.blacklistRemoved', { d: domain }) : t('toast.blacklistAdded', { d: domain }), 'success');
   openSiteDetail(domain, source);

@@ -24,6 +24,8 @@ const BACKUP_ALARM = 'ttt_backup';
 const MAX_SEGMENT_SECONDS = 120;
 
 // ---- tiny mutex so overlapping events never double-commit a segment ----
+// Focus-session changes go through it too, so two callers can't end the same phase twice.
+// It is not re-entrant: refresh() already holds it, so nothing it calls may take it again.
 // The chain always advances (errors are caught + logged) so one failure can't
 // wedge tracking, but the caller still sees rejections from their own call.
 let chain = Promise.resolve();
@@ -394,28 +396,28 @@ async function handleMessage(raw) {
       const removed = await pruneOld(settings.retentionDays);
       return { removed };
     }
-    case 'getFocus': {
-      return focusView(await checkFocusExpiry());
-    }
-    case 'startFocus': {
-      return startFocusSession(msg.minutes);
-    }
-    case 'stopFocus': {
-      const focus = await loadFocus();
-      if (sessionLive(focus) && focus.strict && focus.phase === 'work') return { active: true, refused: true };
-      if (sessionLive(focus)) await logFocusSession(focus, true);
-      focus.active = false;
-      await saveFocus(focus);
-      return { active: false };
-    }
-    case 'snoozeFocus': {
-      const focus = await loadFocus();
-      if (!sessionLive(focus) || focus.phase !== 'work' || focus.strict) return { ...focusView(focus), refused: true };
-      const minutes = Math.max(1, Math.min(30, msg.minutes || 10));
-      focus.pausedUntil = Date.now() + minutes * 60000;
-      await saveFocus(focus);
-      return focusView(focus);
-    }
+    case 'getFocus':
+      return locked(async () => focusView(await checkFocusExpiry()));
+    case 'startFocus':
+      return locked(() => startFocusSession(msg.minutes));
+    case 'stopFocus':
+      return locked(async () => {
+        const focus = await loadFocus();
+        if (sessionLive(focus) && focus.strict && focus.phase === 'work') return { active: true, refused: true };
+        if (sessionLive(focus)) await logFocusSession(focus, true);
+        focus.active = false;
+        await saveFocus(focus);
+        return { active: false };
+      });
+    case 'snoozeFocus':
+      return locked(async () => {
+        const focus = await loadFocus();
+        if (!sessionLive(focus) || focus.phase !== 'work' || focus.strict) return { ...focusView(focus), refused: true };
+        const minutes = Math.max(1, Math.min(30, msg.minutes || 10));
+        focus.pausedUntil = Date.now() + minutes * 60000;
+        await saveFocus(focus);
+        return focusView(focus);
+      });
     default:
       return { ok: false, unknown: true };
   }
@@ -480,6 +482,20 @@ async function startFocusSession(minutesArg) {
 }
 
 // ---- keyboard shortcuts (chrome.commands) ----
+async function toggleFocusByCommand() {
+  const focus = await loadFocus();
+  if (!sessionLive(focus)) { await startFocusSession(); return; }
+  await setLang((await getSettings()).language || 'he');
+  if (focus.strict && focus.phase === 'work') {
+    notify('TimeTrack', t('blocked.strict'));
+    return;
+  }
+  await logFocusSession(focus, true);
+  focus.active = false;
+  await saveFocus(focus);
+  notify('TimeTrack', t('notif.focusEndedCmd'));
+}
+
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'toggle-tracking') {
     const settings = await getSettings();
@@ -489,18 +505,7 @@ chrome.commands.onCommand.addListener(async (command) => {
     await setLang(next.language || 'he');
     notify('TimeTrack', next.enabled ? t('notif.trackOn') : t('notif.trackOff'));
   } else if (command === 'start-focus') {
-    const focus = await loadFocus();
-    if (sessionLive(focus)) {
-      await setLang((await getSettings()).language || 'he');
-      if (focus.strict && focus.phase === 'work') {
-        notify('TimeTrack', t('blocked.strict'));
-        return;
-      }
-      await logFocusSession(focus, true);
-      focus.active = false;
-      await saveFocus(focus);
-      notify('TimeTrack', t('notif.focusEndedCmd'));
-    } else await startFocusSession();
+    await locked(toggleFocusByCommand);
   } else if (command === 'open-dashboard') {
     chrome.runtime.openOptionsPage();
   }

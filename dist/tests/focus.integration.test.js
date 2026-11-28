@@ -227,6 +227,16 @@ test('history: finished and early-ended sessions are logged; trivial ones are no
   assert.ok(log[1].end > log[1].start);
 });
 
+test('a finished session is logged once even when the popup and the tick ask at the same moment', async () => {
+  await storage.saveSettings({ focus: { mode: 'block', defaultMinutes: 1, breakMinutes: 0, cycles: 1, strict: false } });
+  await chrome.storage.local.remove(storage.K.FOCUS_LOG);
+  await send({ type: 'startFocus', minutes: 1 });
+  clock += 61_000;
+  await Promise.all([send({ type: 'getFocus' }), send({ type: 'getFocus' }), send({ type: 'flush' })]);
+  await settle();
+  assert.equal((await storage.getFocusLog()).length, 1);
+});
+
 test('schedule: a session starts at its slot, once per day, only on chosen weekdays', async () => {
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;

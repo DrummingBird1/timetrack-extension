@@ -1,5 +1,5 @@
 // Settings-tab list editors: focus categories/domains, never-track list, category mappings.
-import { saveSettings, setSettingsMapEntry, removeSettingsMapEntry } from '../lib/storage.js';
+import { setSettingsMapEntry, removeSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
 import { weekdaysShort, esc } from '../lib/utils.js';
 import { CATEGORY_DEFS, CATEGORY_ORDER, categoryDef } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
@@ -23,10 +23,8 @@ export function renderFocusCats(hostSel, settingKey) {
     label.innerHTML = `<input type="checkbox" ${chosen.has(key) ? 'checked' : ''}>
       <span class="dot" style="background:${def.color}"></span>${categoryLabel(key)}`;
     label.querySelector('input').addEventListener('change', async (e) => {
-      const set = new Set(settings.focus[settingKey]);
       const checked = /** @type {HTMLInputElement} */ (e.target).checked;
-      if (checked) set.add(key); else set.delete(key);
-      setSettings(await saveSettings({ focus: { [settingKey]: [...set] } }));
+      setSettings(await updateSettingsList(`focus.${settingKey}`, (list) => (checked ? [...new Set([...list, key])] : list.filter((k) => k !== key))));
       label.classList.toggle('on', checked);
     });
     host.appendChild(label);
@@ -42,8 +40,7 @@ export function renderFocusDomains(hostSel, settingKey) {
     chip.className = 'cat-chip';
     chip.innerHTML = `<span>${esc(domain)}</span><span class="x">✕</span>`;
     wireRemove(chip, async () => {
-      const next = (settings.focus[settingKey] || []).filter((d) => d !== domain);
-      setSettings(await saveSettings({ focus: { [settingKey]: next } }));
+      setSettings(await updateSettingsList(`focus.${settingKey}`, (list) => list.filter((d) => d !== domain)));
       renderFocusDomains(hostSel, settingKey);
     });
     host.appendChild(chip);
@@ -55,9 +52,7 @@ export async function addFocusDomain(inputSel, settingKey, hostSel) {
   if (!input.value.trim()) return;
   const domain = cleanDomain(input.value);
   if (!domain) { toast(t('toast.badDomain'), 'error'); return; }
-  const set = new Set(settings.focus[settingKey] || []);
-  set.add(domain);
-  setSettings(await saveSettings({ focus: { [settingKey]: [...set] } }));
+  setSettings(await updateSettingsList(`focus.${settingKey}`, (list) => [...new Set([...list, domain])]));
   input.value = '';
   renderFocusDomains(hostSel, settingKey);
 }
@@ -76,8 +71,7 @@ export function renderBlacklist() {
     chip.className = 'cat-chip';
     chip.innerHTML = `<span>🚫 ${esc(domain)}</span><span class="x">✕</span>`;
     wireRemove(chip, async () => {
-      const next = (settings.blacklist || []).filter((d) => d !== domain);
-      setSettings(await saveSettings({ blacklist: next }));
+      setSettings(await updateSettingsList('blacklist', (list) => list.filter((d) => d !== domain)));
       await send('settingsChanged');
       renderBlacklist();
       toast(t('toast.blacklistRemoved', { d: domain }), 'success');
@@ -91,9 +85,7 @@ export async function addBlacklist() {
   if (!input.value.trim()) return;
   const domain = cleanDomain(input.value);
   if (!domain) { toast(t('toast.badDomain'), 'error'); return; }
-  const set = new Set(settings.blacklist || []);
-  set.add(domain);
-  setSettings(await saveSettings({ blacklist: [...set] }));
+  setSettings(await updateSettingsList('blacklist', (list) => [...new Set([...list, domain])]));
   await send('settingsChanged');
   input.value = '';
   renderBlacklist();
@@ -162,14 +154,20 @@ export function renderSchedule() {
     list.innerHTML = `<span style="color:var(--text-faint);font-size:12.5px">${t('schedule.none')}</span>`;
     return;
   }
-  entries.forEach((slot, index) => {
+  entries.forEach((slot) => {
     const chip = document.createElement('div');
     chip.className = 'cat-chip';
     const dayNames = slot.days.map((d) => names[d]).join(' ');
     chip.innerHTML = `<span>${esc(t('schedule.entry', { days: dayNames, time: slot.time, m: slot.minutes }))}</span>
       <span class="x" role="button" tabindex="0" aria-label="${t('btn.remove')}">✕</span>`;
     const remove = async () => {
-      setSettings(await saveSettings({ focus: { schedule: entries.filter((_, i) => i !== index) } }));
+      // The entry is found by what it says, not by where it was when this list was drawn.
+      // Compared field by field: Chrome returns stored objects with their keys re-ordered.
+      const same = (entry) => entry.time === slot.time && entry.minutes === slot.minutes && String(entry.days) === String(slot.days);
+      setSettings(await updateSettingsList('focus.schedule', (list) => {
+        const at = list.findIndex(same);
+        return list.filter((_, i) => i !== at);
+      }));
       renderSchedule();
       send('settingsChanged');
     };
@@ -185,8 +183,7 @@ export async function addScheduleEntry() {
   const time = $('#scheduleTime').value;
   const minutes = Math.max(1, Math.min(240, Math.round(Number($('#scheduleMinutes').value) || settings.focus.defaultMinutes || 25)));
   if (!days.length || !/^\d{2}:\d{2}$/.test(time)) { toast(t('schedule.pickDays'), 'error'); return; }
-  const next = [...(settings.focus.schedule || []), { days, time, minutes }];
-  setSettings(await saveSettings({ focus: { schedule: next } }));
+  setSettings(await updateSettingsList('focus.schedule', (list) => [...list, { days, time, minutes }]));
   renderSchedule();
   send('settingsChanged');
   toast(t('toast.scheduleSaved'), 'success');

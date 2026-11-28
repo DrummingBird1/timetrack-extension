@@ -72,7 +72,7 @@ test('a 1.7.0 profile opens in the current build with all history, settings and 
       assert.equal(after.version, 4);
       assert.equal(after.days, before.days, 'no day lost');
       assert.equal(after.total, before.total, 'not one second lost');
-      assert.equal(after.backupFrom, 3, 'a rollback snapshot of the old data was taken first');
+      assert.equal(after.backupFrom, undefined, 'the rollback snapshot (with the settings secrets) is gone after success');
       assert.match(after.split, /^\d{4}-\d{2}-\d{2}$/);
       assert.equal(after.settings.dailyGoalMinutes, 90, 'settings survive');
       assert.deepEqual(after.settings.blacklist, ['ignored.example']);

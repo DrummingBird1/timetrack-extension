@@ -43,16 +43,13 @@ test('a failing migration is rolled back and the error is rethrown', async () =>
   assert.equal(all.ttt_meta.version, 3, 'version is not advanced');
 });
 
-test('a successful migration keeps the snapshot until it is cleared, and can still be rolled back', async () => {
+test('a successful migration reports the snapshot it took and removes it', async () => {
   await seed(3);
   const migrations = [{ to: 4, run: async () => { await chrome.storage.local.set({ 'ttt_day_2026-01-01': { domains: {}, hours: [] } }); } }];
   const r = await storage.migrate({ migrations, target: 4 });
   assert.equal(r.snapshot, true);
   assert.equal((await chrome.storage.local.get('ttt_meta')).ttt_meta.version, 4);
-  assert.equal(await storage.rollbackMigration(), true);
-  assert.deepEqual((await chrome.storage.local.get('ttt_day_2026-01-01'))['ttt_day_2026-01-01'], day);
-  await storage.clearMigrationBackup();
-  assert.equal(await storage.rollbackMigration(), false, 'nothing left to roll back to');
+  assert.equal((await chrome.storage.local.get('ttt_migration_backup')).ttt_migration_backup, undefined);
 });
 
 test('v3 -> v4 keeps all history as-is, snapshots first and records when the product split began', async () => {

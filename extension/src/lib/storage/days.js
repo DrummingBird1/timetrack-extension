@@ -2,6 +2,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K, SCHEMA_VERSION } from './keys.js';
+import { withDataLock } from './lock.js';
 
 export async function getIndex() {
   const r = await chrome.storage.local.get(K.INDEX);
@@ -13,7 +14,21 @@ export async function getMeta() {
   return r[K.META] || { version: SCHEMA_VERSION, firstDay: null, installedAt: 0 };
 }
 
-export async function saveMeta(patch) {
+export function saveMeta(patch) {
+  return withDataLock(() => saveMetaUnlocked(patch));
+}
+
+/** Change meta based on what it holds now: `change(meta)` returns the patch, or null to write nothing. */
+export function updateMeta(change) {
+  return withDataLock(async () => {
+    const meta = await getMeta();
+    const patch = change(meta);
+    return patch ? saveMetaUnlocked(patch) : meta;
+  });
+}
+
+/** For code that already holds the data lock. */
+export async function saveMetaUnlocked(patch) {
   const meta = await getMeta();
   const next = { ...meta, ...patch };
   await chrome.storage.local.set({ [K.META]: next });
@@ -46,7 +61,11 @@ export async function getDays(keys) {
  * the day-level `hours[24]`, we keep a sparse per-domain hourly map `dh` (schema
  * v2) so the per-site drill-down can show a site's busiest hour, not just day.
  */
-export async function addTime({ dateKey, domain, seconds, hour }) {
+export function addTime({ dateKey, domain, seconds, hour }) {
+  return withDataLock(() => addTimeUnlocked({ dateKey, domain, seconds, hour }));
+}
+
+async function addTimeUnlocked({ dateKey, domain, seconds, hour }) {
   if (!domain || seconds <= 0) return;
   const day = (await getDay(dateKey)) || emptyDay();
   const rec = domainRecord(day, domain);
@@ -60,11 +79,13 @@ export async function addTime({ dateKey, domain, seconds, hour }) {
 }
 
 /** Register a fresh visit (a switch into this domain). */
-export async function addVisit(dateKey, domain) {
-  if (!domain) return;
-  const day = (await getDay(dateKey)) || emptyDay();
-  domainRecord(day, domain).v += 1;
-  await commitDay(dateKey, day);
+export function addVisit(dateKey, domain) {
+  return withDataLock(async () => {
+    if (!domain) return;
+    const day = (await getDay(dateKey)) || emptyDay();
+    domainRecord(day, domain).v += 1;
+    await commitDay(dateKey, day);
+  });
 }
 
 /** The record for `domain`, created when missing. Own properties only: a host called "constructor" must not hit Object.prototype. */
@@ -86,6 +107,6 @@ async function commitDay(dateKey, day) {
   await chrome.storage.local.set(writes);
   if (isNew) {
     const meta = await getMeta();
-    if (!meta.firstDay) await saveMeta({ firstDay: dateKey });
+    if (!meta.firstDay) await saveMetaUnlocked({ firstDay: dateKey });
   }
 }
