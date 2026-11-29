@@ -6,8 +6,8 @@
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
-dashboard (no manifest changes needed). Current version: **2.1.0** (prepared; not tagged or
-uploaded yet).
+dashboard (no manifest changes needed). Current version: **2.1.0** (tagged and released on
+GitHub; submitted to the Store for review on 2026-11-29, not yet approved).
 
 ---
 
@@ -93,7 +93,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 
 > TimeTrack's single purpose is to help users understand and manage the time they
 > spend browsing websites. All features — analytics, goals/limits/budgets, focus
-> mode, and backup/export — serve that one purpose.
+> mode, backup/export and optional sync between the user's own devices — serve that one purpose.
 
 ---
 
@@ -104,10 +104,10 @@ structure (an intro, then the same titled sections and bullets); the test checks
 | `tabs` | Read the **domain** of the active tab to attribute browsing time to a site. We read only the hostname, never page content; no host permission is required and there are no content scripts. |
 | `storage` / `unlimitedStorage` | Store time records and settings locally; `unlimitedStorage` allows long browsing histories without hitting the default quota. |
 | `idle` | Pause time counting when the user is idle, so only *active* time is measured. |
-| `alarms` | Periodically commit elapsed time, start scheduled focus sessions, and run optional automatic backups. |
+| `alarms` | Periodically commit elapsed time, start scheduled focus sessions, and run optional automatic backups and device sync. |
 | `notifications` | Notify the user when a time limit or category budget is reached and deliver the optional weekly summary. |
 | `favicon` *(optional)* | Requested **only at runtime** if the user turns on "Real site icons". Displays site icons from Chrome's **local** favicon cache (`_favicon/`) instead of the generated letter avatars. No network requests and no extra data access; off by default, and removed when the user turns it off. |
-| `optional_host_permissions` `https://*/*` | **Nothing is granted at install and tracking never uses it.** The user can back up to a server they run (a WebDAV folder or their own HTTPS endpoint), whose address is only known once they type it, so no narrower pattern can be declared. Access is requested **at runtime, only from the "Allow access to this server" button in Settings, only for that one host** (`https://<host>/*`), is used only to send and download the user's own backups, and is removed when the address is changed or cleared. Servers that allow CORS work without it. |
+| `optional_host_permissions` `https://*/*` | **Nothing is granted at install and tracking never uses it.** The user can back up to a server they run (a WebDAV folder or their own HTTPS endpoint), and can sync their own devices through that WebDAV folder. The address is only known once they type it, so no narrower pattern can be declared. Access is requested **at runtime, only from the "Allow access to this server" button in Settings, only for that one host** (`https://<host>/*`), is used only to send and download the user's own backups and device-sync files, and is removed when the address is changed or cleared. Servers that allow CORS work without it. |
 | `web_accessible_resources` (block page) | During a focus session, redirect a blocked tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
 
 1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 added **no new permissions**. 2.1.0 adds the **optional** host permission
@@ -200,10 +200,10 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 - [ ] **1.6.0 listing:** in the dashboard's Store listing tab, set the default language to
       English, add Hebrew, Arabic, Russian, Spanish and French from the language dropdown, and
       paste each language's `listing-text/description-<lang>.txt` into its Description box.
-- [ ] **2.1.0:** after merging to `main` and tagging `v2.1.0`, upload that Release's `timetrack-v2.1.0.zip`.
-      One **new optional** host permission: paste its justification (section 3). Re-check the data disclosures
-      (section 4, device sync is new), paste each language's `listing-text/description-<lang>.txt` again and use
-      the new screenshots. A broad optional host pattern can make the Store review take longer.
+- [x] **2.1.0:** merged, tagged `v2.1.0` (GitHub Release) and submitted for review on 2026-11-29
+      (per the owner). It has one **new optional** host permission (section 3), and device sync is new
+      in the data disclosures (section 4). A broad optional host pattern can make the review take longer.
+- [ ] **2.1.0 approved and published** in the Store.
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened
