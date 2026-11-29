@@ -49,6 +49,7 @@ test('dashboard in an RTL language (Arabic) has no accessibility violations', as
   await ext.saveSettings({ theme: 'dark', language: 'ar' });
   const page = await ext.openPage('src/dashboard/dashboard.html');
   await page.waitForSelector('#summaryCards .stat-card');
+  await new Promise((r) => setTimeout(r, 400));                 // the tab fades in; colours are read once it has
   const violations = await scan(page);
   await page.close();
   assert.deepEqual(violations, [], `\n${violations.join('\n')}`);

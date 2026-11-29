@@ -55,7 +55,8 @@ test('with access to the host, backup, version list and restore work without COR
   try {
     dav.reset();
     dav.cors = false;
-    await ext.seed(buildSnapshot({ days: 5, seed: 2 }));
+    const history = buildSnapshot({ days: 5, seed: 2 });       // may hold fewer days: some are left empty, which ones depends on the date
+    await ext.seed(history);
     await ext.saveSettings(settings());
     const result = await ext.message('runBackup');
     assert.equal(result.ok, true, result.status);
@@ -66,7 +67,7 @@ test('with access to the host, backup, version list and restore work without COR
       const [name] = await backup.listDavVersions();
       return Object.keys((await backup.fetchDavVersion(name)).days).length;
     }, `${ext.base}src/lib/backup.js`);
-    assert.equal(restored, 5);
+    assert.equal(restored, Object.keys(history.days).length);
 
     const page = await ext.openPage('src/dashboard/dashboard.html#settings');
     await page.waitForSelector('#davAccess:not(.hidden)');
