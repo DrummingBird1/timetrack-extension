@@ -185,7 +185,7 @@ test('demo days never leave the device in an export or a backup', async () => {
   await storage.saveMeta({ demoDays: ['2026-02-01'] });
   const snapshot = await storage.exportAll();
   assert.deepEqual(Object.keys(snapshot.days), ['2026-03-01']);
-  assert.ok(!JSON.stringify(snapshot).includes('demo.com'));
+  assert.doesNotMatch(JSON.stringify(snapshot), /demo\.com/, 'the demo site appears nowhere in the file');
   assert.equal(snapshot.integrity.days, 1);
   assert.ok(!snapshot.meta.demoDays?.length);
 });

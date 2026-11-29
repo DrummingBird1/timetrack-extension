@@ -119,7 +119,7 @@ test('a change made after seeing another is newer than it, even if this clock is
 
 test('deletions are forgotten after 180 days', () => {
   const removed = change(base(), settings({}, {}), A, NOW);
-  assert.ok(JSON.stringify(shared.expire(removed, NOW + 179 * DAY)).includes('a.com'));
+  assert.ok(Object.hasOwn(shared.expire(removed, NOW + 179 * DAY).cats, 'a.com'), 'the removal is still remembered');
   const old = shared.expire(removed, NOW + 181 * DAY);
   assert.deepEqual([old.cats, old.tags, old.members], [{}, {}, {}]);
 });
