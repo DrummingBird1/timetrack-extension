@@ -1,0 +1,66 @@
+{
+  "set.sync": {
+    "he": "סנכרון דרך Firefox Sync",
+    "en": "Sync through Firefox Sync",
+    "ar": "المزامنة عبر Firefox Sync",
+    "ru": "Синхронизация через Firefox Sync",
+    "es": "Sincronizar mediante Firefox Sync",
+    "fr": "Synchroniser via Firefox Sync"
+  },
+  "bk.tooBig": {
+    "he": "הגיבוי גדול מדי ל-Firefox Sync",
+    "en": "The backup is too large for Firefox Sync",
+    "ar": "النسخة الاحتياطية كبيرة جدًا على Firefox Sync",
+    "ru": "Резервная копия слишком велика для Firefox Sync",
+    "es": "La copia de seguridad es demasiado grande para Firefox Sync",
+    "fr": "La sauvegarde est trop volumineuse pour Firefox Sync"
+  },
+  "bk.syncOk": {
+    "he": "Firefox Sync: {n} מקטעים",
+    "en": "Firefox Sync: {n} chunks",
+    "ar": "Firefox Sync: ‏{n} أجزاء",
+    "ru": "Firefox Sync: фрагментов: {n}",
+    "es": "Firefox Sync: {n} fragmentos",
+    "fr": "Firefox Sync : {n} fragments"
+  },
+  "bk.target.sync": {
+    "he": "Firefox Sync",
+    "en": "Firefox Sync",
+    "ar": "Firefox Sync",
+    "ru": "Firefox Sync",
+    "es": "Firefox Sync",
+    "fr": "Firefox Sync"
+  },
+  "err.syncNoRoom": {
+    "he": "אין מספיק מקום ב-Firefox Sync. אפשר לפנות מקום ב\"גבה עכשיו\" (הגיבוי יתקצר), או לסנכרן דרך WebDAV",
+    "en": "Not enough room in Firefox Sync. \"Back up now\" frees some (the cloud backup gets shorter), or sync over WebDAV",
+    "ar": "لا توجد مساحة كافية في Firefox Sync. يحرّر «انسخ الآن» بعض المساحة (تصبح النسخة السحابية أقصر)، أو زامن عبر WebDAV",
+    "ru": "В Firefox Sync не хватает места. «Создать копию сейчас» освободит часть (облачная копия станет короче) или синхронизируйте через WebDAV",
+    "es": "No hay sitio suficiente en Firefox Sync. «Copiar ahora» libera espacio (la copia en la nube será más corta), o sincroniza por WebDAV",
+    "fr": "Pas assez de place dans Firefox Sync. « Sauvegarder maintenant » en libère (la sauvegarde cloud sera plus courte), ou synchronisez via WebDAV"
+  },
+  "devices.chanSync": {
+    "he": "Firefox Sync",
+    "en": "Firefox Sync",
+    "ar": "Firefox Sync",
+    "ru": "Firefox Sync",
+    "es": "Firefox Sync",
+    "fr": "Firefox Sync"
+  },
+  "devices.chanSyncDesc": {
+    "he": "דרך חשבון Mozilla שמחובר ב-Firefox. יש בו מעט מקום: מסונכרנים הימים האחרונים בלבד, בלי פירוט שעות לכל אתר, וגיבוי הענן מתקצר",
+    "en": "Through the Mozilla account signed in to Firefox. Room is small: only recent days are synced, without hourly detail per site, and the cloud backup gets shorter",
+    "ar": "عبر حساب Mozilla المسجّل في Firefox. المساحة صغيرة: تُزامَن الأيام الأخيرة فقط دون تفصيل بالساعات لكل موقع، وتصبح النسخة السحابية أقصر",
+    "ru": "Через аккаунт Mozilla, выполнивший вход в Firefox. Места мало: синхронизируются только последние дни без почасовой детализации по сайтам, а облачная копия становится короче",
+    "es": "Mediante la cuenta de Mozilla conectada en Firefox. Hay poco sitio: solo se sincronizan los días recientes, sin detalle por horas de cada sitio, y la copia en la nube se acorta",
+    "fr": "Via le compte Mozilla connecté dans Firefox. La place est limitée : seuls les jours récents sont synchronisés, sans détail horaire par site, et la sauvegarde cloud raccourcit"
+  },
+  "devices.syncConfirm": {
+    "he": "ב-Firefox Sync יש לתוסף מעט מקום, וגם גיבוי הענן משתמש בו. אם ממשיכים, הגיבוי ישמור פחות ימים (בערך חצי) וגיבוי חדש ייכתב מיד. להמשיך?",
+    "en": "Firefox Sync gives the extension little room, and the cloud backup uses it too. If you continue, the backup keeps fewer days (about half) and a new backup is written right away. Continue?",
+    "ar": "يمنح Firefox Sync الإضافة مساحة صغيرة تستخدمها النسخة السحابية أيضًا. إذا تابعت، ستحتفظ النسخة بأيام أقل (نحو النصف) وتُكتب نسخة جديدة فورًا. هل تتابع؟",
+    "ru": "В Firefox Sync у расширения мало места, и облачная копия тоже его использует. Если продолжить, копия будет хранить меньше дней (примерно половину), и сразу будет записана новая. Продолжить?",
+    "es": "Firefox Sync da poco sitio a la extensión, y la copia en la nube también lo usa. Si continúas, la copia guardará menos días (más o menos la mitad) y se escribirá una nueva enseguida. ¿Continuar?",
+    "fr": "Firefox Sync offre peu de place à l’extension, et la sauvegarde cloud l’utilise aussi. Si vous continuez, la sauvegarde gardera moins de jours (environ la moitié) et une nouvelle sera écrite aussitôt. Continuer ?"
+  }
+}

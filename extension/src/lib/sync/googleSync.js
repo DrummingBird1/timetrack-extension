@@ -6,6 +6,7 @@
 
 import { SYNC_DEVICE_PREFIX, SYNC_DEVICE_RESERVE, SYNC_ITEM_BYTES, SYNC_SHARE_DEVICES, chunkForSync, storedSize } from '../syncQuota.js';
 import { fileName, parseName } from './format.js';
+import { assertDataConsent } from '../dataConsent.js';
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 const ITEM = new RegExp(`^${SYNC_DEVICE_PREFIX}([A-Za-z0-9-]+)_(manifest|shared|\\d{4}-\\d{2})_(\\d+)$`);
@@ -29,6 +30,7 @@ const keysOf = async (name) => {
 
 /** @returns {Promise<import('./channels.js').Channel>} */
 export async function openGoogleSync() {
+  await assertDataConsent(['browsingActivity']);
   return {
     compact: true,                       // totals, visits and the day's hours; no per-site hours
     minPublishMs: 10 * 60 * 1000,        // far under Chrome's limit of 1,800 writes an hour

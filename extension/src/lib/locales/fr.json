@@ -681,5 +681,14 @@
   "devices.settingsPaired": "La synchronisation est active : restaurer les réglages modifie aussi les étiquettes et catégories de vos autres appareils.",
   "devices.clearFiles": "Supprimer aussi les fichiers de cet ordinateur dans les canaux ?\nOK les supprime, Annuler les laisse.",
   "devices.clearFilesFailed": "Impossible de supprimer les fichiers : {msg}\nSupprimer quand même les données de cet ordinateur ? Les fichiers restent dans le canal.",
-  "devices.folderBlocked": "Dossier de synchronisation : dans le panneau de synchronisation, appuyez sur « Autoriser l'accès au dossier » et choisissez de l'autoriser à chaque visite"
+  "devices.folderBlocked": "Dossier de synchronisation : dans le panneau de synchronisation, appuyez sur « Autoriser l'accès au dossier » et choisissez de l'autoriser à chaque visite",
+  "err.noConsent": "Rien n'a été envoyé : vous ne l'avez pas encore autorisé dans Firefox. Cliquez sur « Autoriser l'envoi » dans les réglages",
+  "consent.needed": "Avant tout envoi, Firefox a besoin de votre autorisation pour envoyer votre activité de navigation (les sites et le temps passé) à l'endroit que vous avez choisi",
+  "consent.neededAuth": "Avant tout envoi, Firefox a besoin de votre autorisation pour envoyer à l'endroit choisi votre activité de navigation (les sites et le temps passé) ainsi que le nom d'utilisateur et le mot de passe ou le jeton saisis pour le serveur",
+  "consent.allowBtn": "Autoriser l'envoi",
+  "consent.granted": "Envoi autorisé",
+  "consent.denied": "L'envoi n'a pas été autorisé : rien n'est envoyé",
+  "set.reportDownload": "Rapport de synthèse",
+  "set.reportDownloadDesc": "Un fichier HTML avec la synthèse, à télécharger quand vous voulez",
+  "welcome.tip3NoFolder": "💾 Sauvegardez de temps en temps : exportez un fichier ou configurez un serveur de sauvegarde dans les réglages"
 }

@@ -10,6 +10,7 @@ import { encryptionOn, buildSyncPayload } from './payload.js';
 import { isShrink } from './state.js';
 import { SYNC_DEVICE_PREFIX, SYNC_DEVICE_RESERVE, SYNC_ITEM_BYTES, chunkForSync, storedSize } from '../syncQuota.js';
 import { checksumState, describeIntegrity } from '../integrity.js';
+import { assertDataConsent } from '../dataConsent.js';
 
 const SYNC_PREFIX = 'ttt_sync_';
 const SYNC_META = 'ttt_sync_meta';
@@ -76,6 +77,7 @@ async function daysThatFit(snapshot, encrypted, room) {
 
 /** @param {{ force?: boolean }} [opts]  force: a manual backup the user asked for skips the shrink guard */
 export async function backupToSync({ force = false } = {}) {
+  await assertDataConsent(['browsingActivity']);
   const settings = await getSettings();
   const full = await exportAll({ sessions: false, remote: false });   // session logs would not fit the 100 KB quota
   const totalDays = Object.keys(full.days).length;

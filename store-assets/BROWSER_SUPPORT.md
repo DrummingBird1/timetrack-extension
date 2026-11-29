@@ -4,7 +4,7 @@
 |---------|--------|--------|
 | **Chrome** (≥ 111) | ✅ Supported and tested (unit, integration and Puppeteer E2E against Chrome for Testing) | — |
 | **Microsoft Edge** | 🟡 Expected to work unchanged — **not tested** | Submit the same zip to Edge Add-ons |
-| **Firefox** | 🔴 Needs a port — **not attempted** | A small manifest variant + two feature fallbacks |
+| **Firefox** (≥ 140, desktop) | 🟠 A package builds — **not run in a real Firefox** | See the checklist below |
 | Safari | ⚪ Out of scope (needs an Xcode wrapper app and an Apple developer account) | — |
 
 Only Chrome is verified. Everything below for other browsers is reasoned from the
@@ -35,34 +35,49 @@ extension loading flags differ between builds; not done.
 
 ## Firefox
 
-Firefox runs MV3 but differs from Chrome in ways that affect this extension:
+`node dist/build-firefox.mjs` (or `pnpm build:firefox` in `dist/`) makes `dist/timetrack-firefox-v<version>.zip`
+from the same `extension/` folder. **It has not been run in a real Firefox yet.** What is known comes from
+Mozilla's documentation (read on 2026-11-29), from unit tests with stand-in APIs (`dist/tests/firefox.test.js`)
+and from the code.
 
-1. **No `background.service_worker`.** Firefox uses event pages:
-   `"background": { "scripts": ["background.js"], "type": "module" }`
-   (supported since Firefox 112). A second manifest, or a build step that rewrites one
-   key, is needed. The repo is deliberately build-free, so the cleanest option is a
-   tiny script that emits `manifest.firefox.json` and zips with it — not written.
-2. **`browser_specific_settings.gecko.id`** is required for the extension to be
-   installable and for `storage.sync` to work (an add-on ID such as `timetrack@…`).
-3. **Notification buttons** (`chrome.notifications` with `buttons`, used for the limit
-   "snooze" action) are not supported — the snooze action would need another entry
-   point, e.g. opening the popup from the notification click.
-4. **`web_accessible_resources` → `use_dynamic_url`** is Chrome-only; Firefox ignores or
-   warns about it. The block page would be reachable at a stable URL (a small
-   fingerprinting trade-off).
-5. **`favicon` permission / `_favicon/`** don't exist; the letter-avatar icons (already
-   the default) still work, and the "Real site icons" toggle must be hidden.
-6. **`minimum_chrome_version`** is ignored (harmless).
-7. The service worker's *ephemeral* assumptions (state kept in `storage.session`, the
-   1-minute `alarms` tick) fit event pages too, but the cold-start timing differs and
-   must be re-tested — in particular the segment-cap invariant in `AGENTS.md`.
+### What the build changes
 
-Estimate: a day or two for the manifest variant, the two fallbacks and a Firefox pass
-over the E2E suite (Puppeteer supports Firefox via WebDriver BiDi, but extension
-installation there goes through `browser.installAddon`, so the harness needs a
-Firefox-specific launch path). Publishing on addons.mozilla.org is free.
+| Change | Why |
+|--------|-----|
+| `background.scripts` (an event page) instead of `service_worker` | Firefox has no extension service worker |
+| `browser_specific_settings.gecko`: id `timetrack@drummingbird1.github.io`, minimum Firefox 140 | required by addons.mozilla.org and by `storage.sync`; 140 has the built-in data consent |
+| `data_collection_permissions`: required `none`; optional `browsingActivity`, `authenticationInfo` | see below |
+| no `favicon` permission, no `use_dynamic_url`, no `minimum_chrome_version` | Chrome only. Without `use_dynamic_url` the block page has a stable address per profile |
+| a few UI strings reworded (`dist/firefox-strings.json`) | "Google Sync" is Firefox Sync there |
+
+Android is not declared and not supported.
+
+### What the extension does differently (feature checks, no browser detection)
+
+- **Data consent** (`src/lib/dataConsent.js`). Nothing goes to browser sync, a WebDAV server or a custom
+  endpoint until the user allows `browsingActivity` (and `authenticationInfo` when a user name or token goes
+  with it). A button in the backup and sync panels opens Firefox's prompt; the background page only checks.
+  It is checked at the three places data leaves: `backup/request.js`, `backupToSync` and `openGoogleSync`.
+  In Chrome the check does nothing.
+- **No folder picker** (`showDirectoryPicker`): folder backup, the scheduled report and folder sync are not
+  shown. The report can still be downloaded by hand.
+- **No notification buttons:** no "snooze 1h"; notifications carry only the four basic fields.
+- **No local site-icon API:** the "Real site icons" switch is hidden; letter avatars are used.
+
+### To check in a real Firefox before submitting
+
+1. It installs (`about:debugging` → This Firefox → Load Temporary Add-on) with no manifest warnings.
+2. The background page starts without errors, and time is counted, also after the event page was stopped
+   and woken (the segment-cap invariant in `AGENTS.md`) and after the computer was idle or locked.
+3. Popup, every dashboard tab, charts, export and import, focus-mode blocking, keyboard shortcuts.
+4. The consent button shows Firefox's prompt; before it nothing is sent, after it backup and sync work;
+   removing the permission in the add-on manager stops sending.
+5. Limit notifications appear.
+6. Firefox Sync: the 8 KB per item and ~100 KB limits hold (the chunking is sized for Chrome's).
+7. `addons-linter` (`web-ext lint`) reports no errors.
+
+The E2E suite runs only in Chrome; running it in Firefox needs its own launch path.
 
 ## Recommendation
 
-Ship Chrome first, then Edge (same zip, different store, little risk). Firefox is worth
-doing only if there is demand — it adds a second manifest to maintain.
+Chrome and Edge share one zip. Submit the Firefox package only after the list above has been checked.

@@ -5,6 +5,7 @@ import { dayKey, rangeKeys, keysBetween, favicon, cleanDomain } from '../lib/uti
 import { CATEGORY_DEFS } from '../lib/categories.js';
 import { t, locale } from '../lib/i18n.js';
 import { sendMessage } from '../lib/messages.js';
+import { hasFaviconApi } from '../lib/platform.js';
 
 /** @type {(selector: string) => any} */
 export const $ = (s) => document.querySelector(s);
@@ -41,7 +42,7 @@ export function toast(message, kind = '') {
 // Site icon: Chrome's local favicon cache when the user opted in (permission
 // granted), otherwise the privacy-safe generated letter avatar.
 export function iconFor(domain) {
-  if (settings.realFavicons) {
+  if (settings.realFavicons && hasFaviconApi()) {
     return `${chrome.runtime.getURL('_favicon/')}?pageUrl=${encodeURIComponent('https://' + domain)}&size=32`;
   }
   return favicon(domain);

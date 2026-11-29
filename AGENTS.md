@@ -387,6 +387,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/shared.js` | **Pure** rules for tags and categories shared between devices (registers, tombstones, renames). Stored by `storage/sharing.js`. |
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
+| `src/lib/{platform,dataConsent}.js`, `src/dashboard/{unsupported,dataConsent}.js` | What differs in browsers without a folder picker or site-icon API, and Firefox's consent before anything is sent. Anything new that sends data must call `assertDataConsent` (HTTP goes through `backup/request.js`, which does). Feature checks only. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |
@@ -399,6 +400,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `dist/tools/` | `brand` (the logo mark and palette, one source), `icons` (toolbar icons + `src/brand-mark.svg`), `brand-apply` (mark into the README banner, hero and site), `add-strings` (add a UI string to all six locales), `build-psl`, `fixture` (deterministic synthetic history), `screenshots` + `promo-tiles` (store graphics), `release-notes` (CHANGELOG → release body), `listing-text` (the English description in STORE_LISTING.md → `store-assets/listing-text/description-en.txt`). |
 | `dist/tsconfig.json`, `dist/types/` | `tsc --checkJs` setup; `chrome-storage.d.ts` fixes `storage.get()` result typing. |
 | `dist/package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
+| `dist/build-firefox.mjs`, `dist/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `store-assets/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
 | `dist/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` (store upload) and moves earlier versions' zips to `archive/old-builds/`. |
 | `dist/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
 | `store-assets/PRIVACY.md` / `PRIVACY.he.md` / `STORE_LISTING.md` / `BROWSER_SUPPORT.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
@@ -783,7 +785,7 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   access against the local no-CORS test server.
 - **A dedicated Webtime Tracker importer** — needs a real sample of their export (the
   generic CSV import, incl. RescueTime-style files, covers migration meanwhile).
-- **Edge Add-ons listing** (same zip) and a possible **Firefox port** — see
+- **Edge Add-ons listing** (same zip) and **Firefox** (a package builds; not yet run in a real Firefox) — see
   `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";

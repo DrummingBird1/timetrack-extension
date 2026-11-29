@@ -6,6 +6,7 @@ import { aggregateDomains, topSites, dailyTotals, limitProgress, limitsFor } fro
 import { barChart } from '../lib/charts.js';
 import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
+import { hasFaviconApi } from '../lib/platform.js';
 import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
 /** @type {(id: string) => any} */
@@ -17,7 +18,7 @@ let settings = null;
 
 
 function iconFor(domain) {
-  if (settings && settings.realFavicons) {
+  if (settings && settings.realFavicons && hasFaviconApi()) {
     return `${chrome.runtime.getURL('_favicon/')}?pageUrl=${encodeURIComponent('https://' + domain)}&size=32`;
   }
   return favicon(domain);

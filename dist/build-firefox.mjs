@@ -2,9 +2,9 @@
 //
 //   node dist/build-firefox.mjs        (or:  cd dist && npm run build:firefox)
 //
-// Same files as the Chrome zip (build.ps1), with manifest.json rewritten for Firefox and
-// manifest.json at the zip root. No dependencies, nothing in extension/ is changed.
-// EXPERIMENTAL: not run in a real Firefox yet. See store-assets/BROWSER_SUPPORT.md.
+// Same files as the Chrome zip (build.ps1), with manifest.json rewritten for Firefox, a few UI strings
+// reworded (firefox-strings.json) and manifest.json at the zip root. No dependencies, nothing in
+// extension/ is changed. See store-assets/BROWSER_SUPPORT.md for what has and hasn't been tested.
 //
 // What differs from the Chrome manifest:
 //   - background.service_worker becomes an event page: background.scripts (type "module" kept).
@@ -12,22 +12,24 @@
 //     (the id is also what makes storage.sync work in Firefox).
 //   - minimum_chrome_version, the favicon permission and use_dynamic_url (all Chrome only) are dropped.
 //     The opt-in "real favicons" setting therefore does nothing in Firefox.
-//   - data_collection_permissions: required ["none"] (needs Firefox 140). The only network use is the
-//     optional backup to a URL the user sets themselves.
+//   - data_collection_permissions (needs Firefox 140): nothing is required; browsing activity and
+//     authentication information are optional. Both are asked for only when the user sets up a backup
+//     or sync that sends them, and the extension sends nothing without that consent (lib/dataConsent.js).
+//   - Strings that name Google Sync say Firefox Sync.
 //
 // An older Firefox zip in dist/ moves to archive/old-builds/ (git-ignored; never overwrites a file).
 
 import { deflateRawSync } from "node:zlib";
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, renameSync, existsSync } from "node:fs";
 import { join, dirname, posix } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DIST = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(DIST, "..");
 const EXT = join(ROOT, "extension");
 const GECKO_ID = "timetrack@drummingbird1.github.io"; // proposed id, not registered on AMO yet
 const GECKO_MIN_VERSION = "140.0"; // data_collection_permissions needs Firefox 140
-const GECKO_DATA_COLLECTION = { required: ["none"] };
+const GECKO_DATA_COLLECTION = { required: ["none"], optional: ["browsingActivity", "authenticationInfo"] };
 const SKIP = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
 /* ---------- zip writer (deflate, no dependencies) ---------- */
@@ -107,7 +109,7 @@ function collect(rel, out) {
 }
 
 /* ---------- the Firefox manifest ---------- */
-function firefoxManifest(m) {
+export function firefoxManifest(m) {
   const f = structuredClone(m);
   delete f.minimum_chrome_version;
   if (f.background && f.background.service_worker) {
@@ -129,50 +131,70 @@ function firefoxManifest(m) {
   return f;
 }
 
-/* ---------- build ---------- */
-const manifest = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
-const version = manifest.version;
-const files = [];
-for (const top of readdirSync(EXT).sort()) collect(top, files);
-files.sort();
-
-const entries = files.map((name) => ({
-  name,
-  data:
-    name === "manifest.json"
-      ? Buffer.from(JSON.stringify(firefoxManifest(manifest), null, 2) + "\n", "utf8")
-      : readFileSync(join(EXT, name)),
-}));
-
-// every file the manifest points at must be in the zip
-const names = new Set(files);
-const fm = firefoxManifest(manifest);
-const need = [
-  ...(fm.background.scripts || []),
-  ...Object.values(fm.icons || {}),
-  fm.action && fm.action.default_popup,
-  fm.options_ui && fm.options_ui.page,
-].filter(Boolean);
-const missing = need.filter((n) => !names.has(n));
-if (missing.length) {
-  console.error("Missing from the package: " + missing.join(", "));
-  process.exit(1);
+/* ---------- the reworded UI strings ---------- */
+/** One locale file with the Firefox wording on top. Only keys that exist may be reworded. */
+export function firefoxLocale(lang, strings, overrides = JSON.parse(readFileSync(join(DIST, "firefox-strings.json"), "utf8"))) {
+  const out = { ...strings };
+  for (const [key, byLang] of Object.entries(overrides)) {
+    if (!(key in strings)) throw new Error(`firefox-strings.json: unknown key "${key}"`);
+    if (!byLang[lang]) throw new Error(`firefox-strings.json: "${key}" has no "${lang}" text`);
+    out[key] = byLang[lang];
+  }
+  return out;
 }
 
-const outName = `timetrack-firefox-v${version}.zip`;
-const archiveDir = join(ROOT, "archive", "old-builds");
-for (const f of readdirSync(DIST)) {
-  if (/^timetrack-firefox-v.*\.zip$/.test(f) && f !== outName) {
-    mkdirSync(archiveDir, { recursive: true });
-    if (existsSync(join(archiveDir, f))) {
-      console.warn(`archive/old-builds/ already has ${f}; left it in dist/`);
-    } else {
-      renameSync(join(DIST, f), join(archiveDir, f));
-      console.log(`Archived ${f} -> archive/old-builds/`);
+/** Everything that goes into the package: [{ name, data }], manifest.json first among its peers. */
+export function firefoxEntries() {
+  const manifest = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
+  const files = [];
+  for (const top of readdirSync(EXT).sort()) collect(top, files);
+  files.sort();
+  const json = (value) => Buffer.from(JSON.stringify(value, null, 2) + "\n", "utf8");
+  return files.map((name) => {
+    if (name === "manifest.json") return { name, data: json(firefoxManifest(manifest)) };
+    const locale = /^src\/lib\/locales\/([a-z]+)\.json$/.exec(name);
+    if (locale) return { name, data: json(firefoxLocale(locale[1], JSON.parse(readFileSync(join(EXT, name), "utf8")))) };
+    return { name, data: readFileSync(join(EXT, name)) };
+  });
+}
+
+/* ---------- build ---------- */
+function build() {
+  const entries = firefoxEntries();
+  const fm = JSON.parse(entries.find((e) => e.name === "manifest.json").data.toString("utf8"));
+  const version = fm.version;
+  const names = new Set(entries.map((e) => e.name));
+
+  // every file the manifest points at must be in the zip
+  const need = [
+    ...(fm.background.scripts || []),
+    ...Object.values(fm.icons || {}),
+    fm.action && fm.action.default_popup,
+    fm.options_ui && fm.options_ui.page,
+  ].filter(Boolean);
+  const missing = need.filter((n) => !names.has(n));
+  if (missing.length) {
+    console.error("Missing from the package: " + missing.join(", "));
+    process.exit(1);
+  }
+
+  const outName = `timetrack-firefox-v${version}.zip`;
+  const archiveDir = join(ROOT, "archive", "old-builds");
+  for (const f of readdirSync(DIST)) {
+    if (/^timetrack-firefox-v.*\.zip$/.test(f) && f !== outName) {
+      mkdirSync(archiveDir, { recursive: true });
+      if (existsSync(join(archiveDir, f))) {
+        console.warn(`archive/old-builds/ already has ${f}; left it in dist/`);
+      } else {
+        renameSync(join(DIST, f), join(archiveDir, f));
+        console.log(`Archived ${f} -> archive/old-builds/`);
+      }
     }
   }
+  const zip = makeZip(entries);
+  writeFileSync(join(DIST, outName), zip);
+  console.log(`Created dist/${outName} (${(zip.length / 1024).toFixed(1)} KB, ${entries.length} files) for version ${version}`);
+  console.log("Firefox build (needs Firefox 140+). Check it in a real Firefox before submitting.");
 }
-const zip = makeZip(entries);
-writeFileSync(join(DIST, outName), zip);
-console.log(`Created dist/${outName} (${(zip.length / 1024).toFixed(1)} KB, ${entries.length} files) for version ${version}`);
-console.log("EXPERIMENTAL Firefox build (needs Firefox 140+). Check it in a real Firefox before submitting.");
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) build();

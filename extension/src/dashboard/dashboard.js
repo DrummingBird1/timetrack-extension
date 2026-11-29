@@ -17,6 +17,8 @@ import { wirePalette } from './palette.js';
 import { wireLiveRefresh } from './liveRefresh.js';
 import { renderDevicesNote } from './devices.js';
 import { wireWelcome, showWelcome } from './welcome.js';
+import { wireDataConsent, renderDataConsent } from './dataConsent.js';
+import { hideUnsupported } from './unsupported.js';
 import { fillSettingsForm, filterSettings, renderStorageInfo, wireSettings } from './settings.js';
 
 function applyTheme() {
@@ -34,6 +36,7 @@ async function applyLanguage() {
   document.title = `TimeTrack — ${t('doc.dashboard')}`;
   $('#pageTitle').textContent = t(`title.${currentTab}`);
   $('#pageSubtitle').textContent = t(`sub.${currentTab}`);
+  renderDataConsent();
 }
 
 // Guard against a broken-icon state: if the user turned on real favicons but later
@@ -111,6 +114,7 @@ async function init() {
   setSettings(await getSettings());
   await ensureFaviconPermission();
   applyTheme();
+  hideUnsupported();                       // before localizing: it may reword an element
   await applyLanguage();
   $('#appVersion').textContent = chrome.runtime.getManifest().version;
 
@@ -166,6 +170,7 @@ async function init() {
   wireWelcome();
   wireCustomCompare();
   wireLiveRefresh();
+  wireDataConsent();
 
   // modal dismissal
   $('#siteModal').addEventListener('click', (e) => { if (e.target.id === 'siteModal') closeModal(); });
@@ -186,6 +191,7 @@ async function init() {
   updateDemoBanner();
   updateProductNote();
   renderDevicesNote();
+  renderDataConsent();
   setInterval(updateTrackState, 30000);
 
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {

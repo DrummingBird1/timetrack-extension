@@ -218,4 +218,4 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 
 ### Other browsers
 
-See [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) (Edge works as-is; Firefox needs a port).
+See [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) (Edge uses the same zip; the Firefox texts are in [`FIREFOX_LISTING.md`](FIREFOX_LISTING.md)).
