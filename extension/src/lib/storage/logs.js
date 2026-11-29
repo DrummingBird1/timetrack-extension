@@ -2,6 +2,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K, SESS_PREFIX } from './keys.js';
+import { withDataLock } from './lock.js';
 
 // ---- focus session history ----
 // One entry per finished or early-ended session: { start, end, cycles, completedCycles,
@@ -12,14 +13,16 @@ export async function getFocusLog() {
   return (await chrome.storage.local.get(K.FOCUS_LOG))[K.FOCUS_LOG] || [];
 }
 
-export async function addFocusLog(entry) {
-  const list = await getFocusLog();
-  list.push(entry);
-  await chrome.storage.local.set({ [K.FOCUS_LOG]: list.slice(-FOCUS_LOG_MAX) });
+export function addFocusLog(entry) {
+  return withDataLock(async () => {
+    const list = await getFocusLog();
+    list.push(entry);
+    await chrome.storage.local.set({ [K.FOCUS_LOG]: list.slice(-FOCUS_LOG_MAX) });
+  });
 }
 
-export async function clearFocusLog() {
-  await chrome.storage.local.remove(K.FOCUS_LOG);
+export function clearFocusLog() {
+  return withDataLock(() => chrome.storage.local.remove(K.FOCUS_LOG));
 }
 
 // ---- session log (opt-in) ----
@@ -32,7 +35,11 @@ const SESSION_GAP_SECONDS = 5;   // segments closer than this belong to the same
  * open segment at least every minute, so a segment that begins where the last
  * session for that domain ended extends it instead of starting a new one.
  */
-export async function recordSession({ dateKey, domain, startSec, seconds }) {
+export function recordSession(entry) {
+  return withDataLock(() => recordSessionUnlocked(entry));
+}
+
+async function recordSessionUnlocked({ dateKey, domain, startSec, seconds }) {
   if (!domain || !(seconds > 0)) return;
   const key = K.sess(dateKey);
   const list = (await chrome.storage.local.get(key))[key] || [];
@@ -55,7 +62,12 @@ export async function getSessions(keys) {
 }
 
 /** Delete every session log (tracked time is untouched). Returns how many days had one. */
-export async function clearSessions() {
+export function clearSessions() {
+  return withDataLock(clearSessionsUnlocked);
+}
+
+/** For code that already holds the data lock. */
+export async function clearSessionsUnlocked() {
   const all = await chrome.storage.local.get(null);
   const keys = Object.keys(all).filter((k) => k.startsWith(SESS_PREFIX));
   if (keys.length) await chrome.storage.local.remove(keys);

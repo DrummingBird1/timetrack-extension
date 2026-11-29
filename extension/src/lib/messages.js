@@ -38,12 +38,17 @@
  *   startFocus:      { req: { minutes?: number }, res: FocusView },
  *   stopFocus:       { req: {}, res: { active: boolean, refused?: boolean } },
  *   snoozeFocus:     { req: { minutes?: number }, res: FocusView },
+ *   syncNow:         { req: { confirmShrink?: boolean }, res: { ran: boolean, ok: boolean, changed: boolean, channels: Record<string, any> } },
+ *   syncStatus:      { req: {}, res: Record<string, any> },
+ *   syncPreview:     { req: { channels: Record<string, boolean> }, res: Record<string, any> },
+ *   syncDisconnect:  { req: { keepOthers?: boolean, force?: boolean }, res: { ok: boolean, disconnected: boolean, channels: Record<string, any> } },
+ *   syncLeave:       { req: { channel: string, force?: boolean }, res: { ok: boolean, left: boolean, channels: Record<string, any> } },
  * }} MessageMap
  */
 
 /** @type {Array<keyof MessageMap>} */
 export const MESSAGE_TYPES = [
-  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus',
+  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus', 'syncNow', 'syncStatus', 'syncPreview', 'syncDisconnect', 'syncLeave',
 ];
 
 /**
@@ -58,6 +63,9 @@ export function sendMessage(type, extra = {}) {
   return chrome.runtime.sendMessage({ type, ...extra }).catch(() => ({}));
 }
 
+/** The ways devices can be synced (see sync/channels.js). */
+const SYNC_CHANNELS = ['dav', 'folder', 'sync'];
+
 /**
  * Validate and normalize an incoming message. Returns null for anything that is not a
  * known request, so the worker never acts on malformed input.
@@ -71,6 +79,14 @@ export function parseMessage(raw) {
   switch (msg.type) {
     case 'setEnabled':
       return { type: 'setEnabled', value: !!msg.value };
+    case 'syncNow':
+      return { type: 'syncNow', confirmShrink: msg.confirmShrink === true };
+    case 'syncPreview':
+      return { type: 'syncPreview', channels: Object.fromEntries(SYNC_CHANNELS.map((id) => [id, msg.channels?.[id] === true])) };
+    case 'syncDisconnect':
+      return { type: 'syncDisconnect', keepOthers: msg.keepOthers !== false, force: msg.force === true };
+    case 'syncLeave':
+      return { type: 'syncLeave', channel: SYNC_CHANNELS.includes(msg.channel) ? msg.channel : '', force: msg.force === true };
     case 'startFocus':
     case 'snoozeFocus': {
       const minutes = Number(msg.minutes);

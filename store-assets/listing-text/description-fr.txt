@@ -1,4 +1,4 @@
-TimeTrack montre où va vraiment votre temps, en privilégiant la confidentialité et le stockage local. Tout reste sur votre appareil ; rien n'est envoyé nulle part sauf si vous activez une sauvegarde que vous contrôlez.
+TimeTrack montre où va vraiment votre temps, en privilégiant la confidentialité et le stockage local. Tout reste sur votre appareil ; rien n'est envoyé nulle part sauf si vous activez une sauvegarde, ou la synchronisation entre vos ordinateurs, vers un endroit que vous contrôlez.
 
 ■ SUIVI ET ANALYSES
 • Temps actif précis : seul compte le temps où la fenêtre est au premier plan et où vous n'êtes pas inactif (en option, aussi pendant la lecture audio)
@@ -8,22 +8,31 @@ TimeTrack montre où va vraiment votre temps, en privilégiant la confidentialit
 • Un onglet Sites conçu pour les gros historiques : recherche partout, épinglage, fusion d'un site renommé, et catégorisation, limite ou exclusion de plusieurs sites à la fois
 
 ■ OBJECTIFS ET CONCENTRATION
-• Objectifs quotidiens et hebdomadaires, limites par site et budgets hebdomadaires pour les catégories et pour vos propres tags, avec alertes à 80 % et 100 %
+• Objectifs quotidiens et hebdomadaires, limites par site, limites quotidiennes pour vos tags et budgets hebdomadaires pour les catégories et les tags, avec alertes à 80 % et 100 %
+• La fenêtre de la barre d'outils montre la part utilisée de chaque limite et budget, ouvre le détail d'un site et peut arrêter de le suivre, avec annulation possible
 • Mode concentration (Pomodoro) : bloquez les sites distrayants ou n'autorisez que l'essentiel ; sessions planifiées, mode strict ou pause de 10 minutes
 • Des réussites pour les séries, les sessions de concentration et plus, conservées uniquement sur votre appareil
 
 ■ À VOTRE FAÇON
-• Tags : regroupez les sites à votre manière (Travail, Études…) avec une vue du temps par tag et des budgets hebdomadaires
+• Tags : regroupez les sites à votre manière (Travail, Études…) avec une vue du temps par tag, des limites quotidiennes et des budgets hebdomadaires ; renommez-les et modifiez-les à tout moment
 • Palette de commandes (Ctrl/Cmd+K) : accédez à n'importe quel écran ou site, ou lancez une action au clavier
 • Rapports HTML hebdomadaires ou mensuels, enregistrés dans le dossier de votre choix ou téléchargés à la demande
 
+■ VOS ORDINATEURS RÉUNIS
+• Synchronisation facultative entre vos ordinateurs, désactivée par défaut : via votre dossier WebDAV, un dossier que Dropbox, Drive ou un service similaire garde identique, ou la synchronisation Google
+• Temps, tags et catégories apparaissent ensemble, et les limites, budgets et objectifs portent sur le total
+• Avant de vous connecter, vous voyez ce que chaque ordinateur apporterait ; arrêtez ou retirez-en un à tout moment, ou déconnectez celui-ci et supprimez ses fichiers de l'espace partagé
+• L'historique commun à deux ordinateurs, comme une même sauvegarde restaurée sur les deux, n'est compté qu'une fois ; la synchronisation suit le chiffrement des sauvegardes
+• La synchronisation Google offre peu de place : seuls les jours récents y passent, et la sauvegarde cloud en garde alors environ moitié moins
+
 ■ SAUVEGARDE ET VOS DONNÉES
 • Sauvegardes vers votre compte Google, votre propre serveur HTTPS, un serveur WebDAV avec historique des versions ou un dossier de votre ordinateur, planifiées et avec chiffrement AES-256 facultatif
-• Vérifiez une sauvegarde sans la restaurer, prévisualisez avant de restaurer, restaurez seulement une plage de dates ou les réglages, et soyez averti quand les sauvegardes cessent de fonctionner
+• Vérifiez une sauvegarde sans la restaurer, prévisualisez une restauration cloud ou serveur, annulez un remplacement, restaurez une plage de dates ou les réglages seuls, et soyez averti si les sauvegardes échouent
 • Import depuis CSV (y compris les fichiers de type RescueTime) et export JSON ou CSV à tout moment
 
 ■ CONFIDENTIEL PAR CONCEPTION
 • Pas de compte, pas d'analytique, pas de code distant, pas de traceurs tiers ; les icônes de sites sont générées localement, donc aucun domaine visité ne quitte votre appareil
+• Aucun accès obligatoire à un site ; l'accès à votre serveur de sauvegarde est facultatif et n'est demandé que lorsque vous appuyez sur son bouton
 • Les anciennes données sont supprimées automatiquement après la durée que vous choisissez
 
 ■ POUR TOUS

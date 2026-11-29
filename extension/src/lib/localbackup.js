@@ -7,7 +7,9 @@
 const DB_NAME = 'ttt_local_backup';
 const STORE = 'handles';
 const KEY = 'folder';
-export const BACKUP_FILE = /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/;
+export const SYNC_FOLDER = 'sync-folder';      // the folder devices sync through (may be the same directory)
+// Both name forms: the current one (seconds + install id) and the one written before 2.1.
+export const BACKUP_FILE = /^timetrack-backup-\d{4}-\d{2}-\d{2}-(?:\d{4}|\d{6}-[0-9a-f]{8})\.json$/;
 export const REPORT_FILE = /^timetrack-report-\d{4}-\d{2}-\d{2}\.html$/;
 
 function openDb() {
@@ -33,9 +35,9 @@ async function idb(mode, run) {
   }
 }
 
-export const saveFolderHandle = (handle) => idb('readwrite', (s) => s.put(handle, KEY));
-export const loadFolderHandle = () => idb('readonly', (s) => s.get(KEY));
-export const clearFolderHandle = () => idb('readwrite', (s) => s.delete(KEY));
+export const saveFolderHandle = (handle, key = KEY) => idb('readwrite', (s) => s.put(handle, key));
+export const loadFolderHandle = (key = KEY) => idb('readonly', (s) => s.get(key));
+export const clearFolderHandle = (key = KEY) => idb('readwrite', (s) => s.delete(key));
 
 /** 'granted' | 'prompt' | 'denied' | 'none' (no folder chosen). */
 export async function folderPermission(handle) {
@@ -58,19 +60,27 @@ export async function requestFolderPermission(handle) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-/** timetrack-backup-2026-11-20-1405.json (local time). */
-export function backupFileName(date = new Date()) {
-  return `timetrack-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}.json`;
+/** Eight characters of this install's random id: enough to tell two installs' files apart. */
+export const shortDeviceId = (deviceId) => `${String(deviceId || '').toLowerCase().replace(/[^0-9a-f]/g, '')}00000000`.slice(0, 8);
+
+/** timetrack-backup-2026-11-20-140509-1a2b3c4d.json (local time, then the install id). */
+export function backupFileName(date = new Date(), deviceId = '') {
+  return `timetrack-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}-${shortDeviceId(deviceId)}.json`;
 }
 
+/** Only these may be rotated away: files this install wrote. */
+export const ownBackupPattern = (deviceId) => new RegExp(`^timetrack-backup-\\d{4}-\\d{2}-\\d{2}-\\d{6}-${shortDeviceId(deviceId)}\\.json$`);
+
 /**
- * Write one backup file into the folder and delete the oldest backups beyond `keep`.
- * Only files named like our own backups are ever listed for deletion.
+ * Write one backup file into the folder and delete this install's oldest backups beyond `keep`.
+ * Other installs' files, and older names without an id, are never deleted.
  * @param {any} dir  a FileSystemDirectoryHandle (or anything with the same methods)
+ * @param {string} json
+ * @param {{ keep?: number, now?: Date, deviceId?: string, rotate?: boolean }} [opts]
  * @returns {Promise<{ name: string, removed: number }>}
  */
-export async function writeBackupToFolder(dir, json, { keep = 7, now = new Date() } = {}) {
-  return writeAndRotate(dir, backupFileName(now), json, BACKUP_FILE, keep);
+export async function writeBackupToFolder(dir, json, { keep = 7, now = new Date(), deviceId = '', rotate = true } = {}) {
+  return writeAndRotate(dir, backupFileName(now, deviceId), json, rotate ? ownBackupPattern(deviceId) : null, keep);
 }
 
 /** Write a report into the folder and keep only the newest `keep` reports (our own file pattern only). */
@@ -79,14 +89,25 @@ export async function writeReportToFolder(dir, name, html, { keep = 12 } = {}) {
   return writeAndRotate(dir, name, html, REPORT_FILE, keep);
 }
 
-async function writeAndRotate(dir, name, content, pattern, keep) {
+/** Create or overwrite a file. On failure nothing is committed, and a file created here is removed. */
+export async function writeFile(dir, name, content) {
+  const existed = await dir.getFileHandle(name).then(() => true, () => false);
   const file = await dir.getFileHandle(name, { create: true });
-  const writable = await file.createWritable();
+  let writable;
   try {
+    writable = await file.createWritable();
     await writable.write(content);
-  } finally {
     await writable.close();
+  } catch (e) {
+    await writable?.abort?.().catch(() => {});
+    if (!existed) await dir.removeEntry(name).catch(() => {});
+    throw e;
   }
+}
+
+async function writeAndRotate(dir, name, content, pattern, keep) {
+  await writeFile(dir, name, content);
+  if (!pattern) return { name, removed: 0 };
   const names = [];
   for await (const [entryName, entry] of dir.entries()) {
     if (entry.kind === 'file' && pattern.test(entryName)) names.push(entryName);

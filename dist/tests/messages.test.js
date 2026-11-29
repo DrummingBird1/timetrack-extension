@@ -29,6 +29,9 @@ test('parseMessage normalizes payloads', () => {
   assert.equal(parseMessage({ type: 'startFocus', minutes: -5 }).minutes, undefined);
   assert.equal(parseMessage({ type: 'startFocus', minutes: 'abc' }).minutes, undefined);
   assert.equal(parseMessage({ type: 'startFocus' }).minutes, undefined);
+  assert.deepEqual(parseMessage({ type: 'syncPreview', channels: { dav: true, folder: 'yes', evil: true } }).channels, { dav: true, folder: false, sync: false });
+  assert.equal(parseMessage({ type: 'syncLeave', channel: '__proto__' }).channel, '');
+  assert.deepEqual(parseMessage({ type: 'syncDisconnect', force: 1 }), { type: 'syncDisconnect', keepOthers: true, force: false });
 });
 
 test('the worker handles exactly the declared message types (no drift)', () => {
@@ -40,7 +43,7 @@ test('the worker handles exactly the declared message types (no drift)', () => {
 
 test('every message the UI sends is a declared type', () => {
   const sources = ['src/popup/popup.js', 'src/blocked/blocked.js', 'src/dashboard/core.js', 'src/dashboard/settings.js',
-    'src/dashboard/siteDetail.js', 'src/dashboard/sites.js', 'src/dashboard/settingsEditors.js', 'src/dashboard/dashboard.js', 'src/dashboard/dataio.js'];
+    'src/dashboard/siteDetail.js', 'src/dashboard/sites.js', 'src/dashboard/settingsEditors.js', 'src/dashboard/dashboard.js', 'src/dashboard/dataio.js'].concat(fs.existsSync(path.join(here, '../../extension/src/dashboard/devices.js')) ? ['src/dashboard/devices.js'] : []);
   const used = new Set();
   for (const file of sources) {
     for (const m of read(file).matchAll(/\b(?:send|msg)\('(\w+)'/g)) used.add(m[1]);

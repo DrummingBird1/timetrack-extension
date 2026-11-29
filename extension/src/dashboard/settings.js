@@ -1,6 +1,8 @@
 // Settings tab: form binding, change handlers, search filter, passphrase meter, backup status.
 import { saveSettings, getSettings, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
-import { backupStaleDays } from '../lib/backup.js';
+import { getBackupState, staleTargets } from '../lib/backup.js';
+import { releaseUnusedHostAccess } from '../lib/hostAccess.js';
+import { renderServerAccess, wireServerAccess } from './serverAccess.js';
 import { clamp, passphraseStrength, esc } from '../lib/utils.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, $$, settings, setSettings, setAllCache, toast, send, actions } from './core.js';
@@ -12,6 +14,7 @@ import { renderBudgetEditor, wireBudgets } from './budgets.js';
 import { renderTagEditor, wireTags } from './tags.js';
 import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
 import { renderDav, wireDav } from './davVersions.js';
+import { renderDevices, wireDevices } from './devices.js';
 import { startRestoreFlow, exportData, exportCsv, handleImport, handleVerify, handleCsvImport, undoReplace } from './dataio.js';
 
 // ---------------- SETTINGS ----------------
@@ -60,6 +63,8 @@ export function fillSettingsForm() {
   renderTagEditor();
   renderLocalFolder();
   renderDav();
+  renderDevices();
+  $('#importSettingsPaired').classList.toggle('hidden', !settings.merge.enabled);
   renderBlacklist();
   filterSettings();
 }
@@ -97,9 +102,10 @@ async function renderBackupStatus() {
   const installedAt = (await getMeta()).installedAt;
   const b = settings.backup;
   const last = b.lastBackup ? new Date(b.lastBackup).toLocaleString(locale()) : t('backup.never');
-  const stale = backupStaleDays(settings, installedAt);
+  const stale = staleTargets(settings, installedAt, Date.now(), await getBackupState())
+    .map((x) => esc(t('backup.staleTarget', { target: t(`bk.target.${x.id}`), n: x.days })));
   $('#backupStatus').innerHTML = `${t('backup.last')} <strong>${last}</strong><br>${esc(b.lastBackupStatus || '')}`
-    + (stale ? `<br><strong role="alert" style="color:var(--danger-text)">${esc(t('backup.stale', { n: stale }))}</strong>` : '');
+    + (stale.length ? `<br><strong role="alert" style="color:var(--danger-text)">${stale.join('<br>')}</strong>` : '');
 }
 
 /** The "undo the last replace" row: shown only while a pre-replace copy exists. */
@@ -120,7 +126,20 @@ async function persist(patch) {
   await send('settingsChanged');
 }
 
+/**
+ * Before deleting everything on a synced computer: offer to delete what it published as well.
+ * False when the user then decides not to delete after all.
+ */
+async function withdrawBeforeClearing() {
+  if (!confirm(t('devices.clearFiles'))) return true;
+  const result = await send('syncDisconnect', { keepOthers: false });
+  if (result?.disconnected) return true;
+  const msg = Object.values(result?.channels || {}).filter((c) => !c.ok).map((c) => c.message || c.error).join(' · ');
+  return confirm(t('devices.clearFilesFailed', { msg }));
+}
+
 export function wireSettings() {
+  wireServerAccess();
   const bindSwitch = (id, key, after) => $(id).addEventListener('change', async (e) => {
     await persist({ [key]: e.target.checked }); after?.();
   });
@@ -194,7 +213,9 @@ export function wireSettings() {
   $('#setEndpoint').addEventListener('change', (e) => {
     const url = e.target.value.trim();
     if (url && !/^https:\/\//i.test(url)) toast(t('toast.needHttps'), 'error');
-    persist({ backup: { endpointUrl: url } });
+    persist({ backup: { endpointUrl: url } })
+      .then(() => releaseUnusedHostAccess(settings.backup))
+      .then(renderServerAccess);
   });
   $('#setEndpointToken').addEventListener('change', (e) => persist({ backup: { endpointToken: e.target.value.trim() } }));
   $('#setEncrypt').addEventListener('change', (e) => {
@@ -210,7 +231,9 @@ export function wireSettings() {
     setSettings(await getSettings());
     renderBackupStatus();
   renderUndoReplace();
-    toast(r?.ran ? t('toast.backupDone') : (r?.status || t('toast.noTarget')), r?.ok === false ? 'error' : 'success');
+    if (r?.ran && r.ok) toast(t('toast.backupDone'), 'success');
+    else if (r?.ran === false) toast(r.status || t('toast.noTarget'), 'error');
+    else toast(t('toast.backupFailed'), 'error');          // a failed target, or no answer from the worker
   });
 
   $('#restoreSync').addEventListener('click', startRestoreFlow);
@@ -221,7 +244,10 @@ export function wireSettings() {
   $('#exportView').addEventListener('click', () => exportCsv(true));
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', handleImport);
+  // Settings come along with "replace" and stay put with "merge", unless the box says otherwise.
+  $('#importMode').addEventListener('change', () => { $('#importSettingsToo').checked = $('#importMode').value === 'replace'; });
   $('#importScope').addEventListener('change', () => {
+    $('#importSettingsRow').classList.toggle('hidden', $('#importScope').value !== 'all');
     const range = $('#importScope').value === 'range';
     $('#importFrom').classList.toggle('hidden', !range);
     $('#importTo').classList.toggle('hidden', !range);
@@ -234,9 +260,12 @@ export function wireSettings() {
 
   $('#clearData').addEventListener('click', async () => {
     if (!confirm(t('confirm.clear'))) return;
+    if (settings.merge.enabled && !(await withdrawBeforeClearing())) return;
     await clearAllData();
+    setSettings(await getSettings());          // device sync went off with the data
     setAllCache(null);
     await actions.refresh();
+    fillSettingsForm();
     renderStorageInfo();
     toast(t('toast.cleared'), 'success');
   });
@@ -245,6 +274,7 @@ export function wireSettings() {
   wireTags();
   wireLocalFolder();
   wireDav();
+  wireDevices();
   $('#setFocusStrict').addEventListener('change', (e) => persist({ focus: { strict: e.target.checked } }));
   $('#scheduleAdd').addEventListener('click', addScheduleEntry);
   $('#catAdd').addEventListener('click', addCategoryMapping);

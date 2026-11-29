@@ -58,8 +58,8 @@ test('focus mode (block list): a blocked domain is redirected to the block page,
   await tab.goto(hostUrl(), { waitUntil: 'load' }).catch(() => {});
   await waitFor(() => tab.url().startsWith(`${ext.base}src/blocked/blocked.html`), { message: 'redirect to block page' });
   assert.equal(tab.url(), `${ext.base}src/blocked/blocked.html`, 'the block page address carries no query string');
-  await tab.waitForSelector('#domain');
-  assert.equal(await tab.$eval('#domain', (e) => e.textContent), 'localhost');
+  // the element is in the page from the start; its text arrives once the script has read storage
+  await waitFor(async () => (await tab.$eval('#domain', (e) => e.textContent).catch(() => '')) === 'localhost', { message: 'the blocked domain on the block page' });
   await waitFor(async () => /^0[45]:\d\d$/.test(await tab.$eval('#timer', (e) => e.textContent.trim())), { message: 'block-page countdown' });
 
   await tab.click('#endBtn');

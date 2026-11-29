@@ -7,11 +7,12 @@
 // trackable. State survives SW restarts via chrome.storage.session.
 
 import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
-import { domainFromUrl, dayKey } from './src/lib/utils.js';
-import { runAutoBackup } from './src/lib/backup.js';
+import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
+import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
+import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
-import { checkLimits, notify, setSnoozeKey } from './src/worker/notifications.js';
+import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
 import { runHourlyJobs } from './src/worker/jobs.js';
 import { blockingLive, focusView, isBlocked, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
 
@@ -24,6 +25,8 @@ const BACKUP_ALARM = 'ttt_backup';
 const MAX_SEGMENT_SECONDS = 120;
 
 // ---- tiny mutex so overlapping events never double-commit a segment ----
+// Focus-session changes go through it too, so two callers can't end the same phase twice.
+// It is not re-entrant: refresh() already holds it, so nothing it calls may take it again.
 // The chain always advances (errors are caught + logged) so one failure can't
 // wedge tracking, but the caller still sees rejections from their own call.
 let chain = Promise.resolve();
@@ -160,7 +163,7 @@ async function queryActive(settings) {
 function shouldCount(settings, st, info) {
   if (!settings.enabled) return false;
   if (!info.domain) return false;
-  if (settings.blacklist.includes(info.domain)) return false;
+  if (coveredBy(settings.blacklist, info.domain)) return false;
   const active = st.focused && !st.idle;
   if (active) return true;
   // Background audio keeps counting only if the user opted in.
@@ -224,7 +227,7 @@ function updateBadge(settings, counting) {
 chrome.notifications.onButtonClicked.addListener(async (notificationId, buttonIndex) => {
   if (buttonIndex !== 0) return;
   const baseKey = notificationId.endsWith(':80') ? notificationId.slice(0, -3) : notificationId;
-  if (baseKey.startsWith('daily:') || baseKey.startsWith('site:') || baseKey.startsWith('cat:')) {
+  if (isSnoozable(baseKey)) {
     await setSnoozeKey(baseKey);
     try { chrome.notifications.clear(notificationId); } catch { /* already gone */ }
   }
@@ -274,10 +277,25 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === TICK_ALARM) {
     await refresh(); // periodic commit so long sessions aren't lost
     await runHourlyJobs();   // the worker cold-starts on most ticks, so the 60-minute alarm alone can't be relied on
+    await syncDevices();
   } else if (alarm.name === BACKUP_ALARM) {
     await runHourlyJobs({ force: true });
   }
 });
+
+// Sync with this person's other devices when it is due. It does its own locking and runs outside the
+// tracking mutex: a slow server must never delay a commit. New data from elsewhere can cross a limit,
+// so the limits are checked again after it arrives.
+async function syncDevices(run = maybeSync) {
+  try {
+    const result = await run();
+    if (result.changed) await refresh();
+    return result;
+  } catch (e) {
+    console.warn('[TimeTrack] sync failed:', e);
+    return { ran: false, ok: false, changed: false, channels: {} };
+  }
+}
 
 // An alarm that already exists is left alone: chrome.alarms.create() with the same name restarts
 // its countdown, and init() runs on every worker start (most ticks).
@@ -298,6 +316,7 @@ function init() {
 
 async function runInit() {
   await migrate();
+  await syncBackupTargets((await getSettings()).backup);
   await applyIdleInterval();
   const st = await loadState();
   // Re-sync focus/idle on startup.
@@ -376,7 +395,9 @@ async function handleMessage(raw) {
     }
     case 'settingsChanged': {
       await applyIdleInterval();
+      await syncBackupTargets((await getSettings()).backup);   // a new target's grace period starts now
       await refresh();
+      syncDevices();                                            // not awaited: the page is waiting
       return { ok: true };
     }
     case 'flush': {
@@ -392,27 +413,42 @@ async function handleMessage(raw) {
       const removed = await pruneOld(settings.retentionDays);
       return { removed };
     }
-    case 'getFocus': {
-      return focusView(await checkFocusExpiry());
+    case 'getFocus':
+      return locked(async () => focusView(await checkFocusExpiry()));
+    case 'startFocus':
+      return locked(() => startFocusSession(msg.minutes));
+    case 'stopFocus':
+      return locked(async () => {
+        const focus = await loadFocus();
+        if (sessionLive(focus) && focus.strict && focus.phase === 'work') return { active: true, refused: true };
+        if (sessionLive(focus)) await logFocusSession(focus, true);
+        focus.active = false;
+        await saveFocus(focus);
+        return { active: false };
+      });
+    case 'snoozeFocus':
+      return locked(async () => {
+        const focus = await loadFocus();
+        if (!sessionLive(focus) || focus.phase !== 'work' || focus.strict) return { ...focusView(focus), refused: true };
+        const minutes = Math.max(1, Math.min(30, msg.minutes || 10));
+        focus.pausedUntil = Date.now() + minutes * 60000;
+        await saveFocus(focus);
+        return focusView(focus);
+      });
+    case 'syncNow':
+      return syncDevices(() => syncNow({ force: true, confirmShrink: msg.confirmShrink }));
+    case 'syncStatus':
+      return syncStatus();
+    case 'syncPreview':
+      return previewSync(msg.channels);
+    case 'syncDisconnect': {
+      const result = await disconnect({ keepOthers: msg.keepOthers, force: msg.force });
+      await refresh();                                          // limits may count less now
+      return result;
     }
-    case 'startFocus': {
-      return startFocusSession(msg.minutes);
-    }
-    case 'stopFocus': {
-      const focus = await loadFocus();
-      if (sessionLive(focus) && focus.strict && focus.phase === 'work') return { active: true, refused: true };
-      if (sessionLive(focus)) await logFocusSession(focus, true);
-      focus.active = false;
-      await saveFocus(focus);
-      return { active: false };
-    }
-    case 'snoozeFocus': {
-      const focus = await loadFocus();
-      if (!sessionLive(focus) || focus.phase !== 'work' || focus.strict) return { ...focusView(focus), refused: true };
-      const minutes = Math.max(1, Math.min(30, msg.minutes || 10));
-      focus.pausedUntil = Date.now() + minutes * 60000;
-      await saveFocus(focus);
-      return focusView(focus);
+    case 'syncLeave': {
+      if (!msg.channel) return { ok: false, left: false, channels: {} };
+      return leaveChannel(msg.channel, { force: msg.force });
     }
     default:
       return { ok: false, unknown: true };
@@ -478,6 +514,20 @@ async function startFocusSession(minutesArg) {
 }
 
 // ---- keyboard shortcuts (chrome.commands) ----
+async function toggleFocusByCommand() {
+  const focus = await loadFocus();
+  if (!sessionLive(focus)) { await startFocusSession(); return; }
+  await setLang((await getSettings()).language || 'he');
+  if (focus.strict && focus.phase === 'work') {
+    notify('TimeTrack', t('blocked.strict'));
+    return;
+  }
+  await logFocusSession(focus, true);
+  focus.active = false;
+  await saveFocus(focus);
+  notify('TimeTrack', t('notif.focusEndedCmd'));
+}
+
 chrome.commands.onCommand.addListener(async (command) => {
   if (command === 'toggle-tracking') {
     const settings = await getSettings();
@@ -487,18 +537,7 @@ chrome.commands.onCommand.addListener(async (command) => {
     await setLang(next.language || 'he');
     notify('TimeTrack', next.enabled ? t('notif.trackOn') : t('notif.trackOff'));
   } else if (command === 'start-focus') {
-    const focus = await loadFocus();
-    if (sessionLive(focus)) {
-      await setLang((await getSettings()).language || 'he');
-      if (focus.strict && focus.phase === 'work') {
-        notify('TimeTrack', t('blocked.strict'));
-        return;
-      }
-      await logFocusSession(focus, true);
-      focus.active = false;
-      await saveFocus(focus);
-      notify('TimeTrack', t('notif.focusEndedCmd'));
-    } else await startFocusSession();
+    await locked(toggleFocusByCommand);
   } else if (command === 'open-dashboard') {
     chrome.runtime.openOptionsPage();
   }

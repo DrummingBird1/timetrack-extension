@@ -2,6 +2,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
+import { expire, stamp } from '../shared.js';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   categoryBudgets: {},           // category -> minutes/week (notifies at 80% and 100%)
   tags: {},                      // tag name -> domains (a tag matches a domain and its subdomains)
   tagBudgets: {},                // tag name -> minutes/week (notifies at 80% and 100%)
+  tagDailyLimits: {},            // tag name -> minutes/day (notifies at 80% and 100%)
   notifyLimits: true,            // fire notifications when limits are hit
   weeklySummary: true,           // weekly digest notification
   reportFrequency: 'off',        // off | weekly | monthly: an HTML report written into the backup folder
@@ -28,6 +30,12 @@ export const DEFAULT_SETTINGS = {
   pinnedSites: [],                // domains pinned to the top of the Sites table
   realFavicons: false,           // use Chrome's local _favicon icons (opt-in perm)
   sessionLog: false,             // also record each visit's start + length (opt-in; powers session-length stats)
+  merge: {                       // combining data with this person's other devices; stays on this device
+    enabled: false,
+    channels: { dav: false, folder: false, sync: false },
+    intervalMinutes: 15,
+    deviceName: '',              // shown to the other devices
+  },
   focus: {
     defaultMinutes: 25,                          // suggested work length
     breakMinutes: 5,                             // Pomodoro break length
@@ -95,9 +103,42 @@ export function withSettingsLock(fn) {
   return run;
 }
 
-export async function writeSettingsUnlocked(next) {
-  await chrome.storage.local.set({ [K.SETTINGS]: next });
+/**
+ * The one place settings are written. Once tag and category sharing has started, what this write
+ * changes in them is recorded here too, in the same set(), so no edit path can miss it.
+ * @param {any} next
+ * @param {{ renamed?: { from: string, to: string } }} [hint]  a tag rename looks like delete + add without it
+ */
+export async function writeSettingsUnlocked(next, { renamed } = {}) {
+  const writes = { [K.SETTINGS]: next };
+  const stored = await chrome.storage.local.get([K.SHARED, K.META]);
+  if (stored[K.SHARED]) {
+    const doc = stamp(stored[K.SHARED], await getSettings(), next, { by: stored[K.META]?.deviceId || '', renamed });
+    if (doc !== stored[K.SHARED]) writes[K.SHARED] = expire(doc);
+  }
+  await chrome.storage.local.set(writes);
   return next;
+}
+
+/** The settings whose value is a list; edit them with updateSettingsList so no edit overwrites another. */
+export const LIST_SETTINGS = [
+  'blacklist', 'pinnedSites', 'focus.blockCategories', 'focus.blockDomains',
+  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule',
+];
+
+/**
+ * Change a list setting based on what is stored now, not on a copy a page loaded earlier.
+ * @param {string} path  one of LIST_SETTINGS
+ * @param {(list: any[]) => any[]} change
+ */
+export function updateSettingsList(path, change) {
+  if (!LIST_SETTINGS.includes(path)) return Promise.reject(new Error(`"${path}" is not a list setting (${LIST_SETTINGS.join(', ')})`));
+  const [key, sub] = path.split('.');
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const next = change([...((sub ? current[key][sub] : current[key]) || [])]);
+    return writeSettingsUnlocked(deepMerge(current, sub ? { [key]: { [sub]: next } } : { [key]: next }));
+  });
 }
 
 /**
@@ -108,7 +149,7 @@ export async function writeSettingsUnlocked(next) {
  * site-limit clearing before it was caught, so these two can no longer go through
  * saveSettings() at all: use setSettingsMapEntry / removeSettingsMapEntry.
  */
-export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets'];
+export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits'];
 
 export async function saveSettings(patch) {
   const mapKey = MAP_SETTINGS.find((k) => patch && k in patch);
@@ -156,3 +197,44 @@ export function removeSettingsMapEntries(key, entryKeys) {
 export function removeSettingsMapEntry(key, entryKey) {
   return editMapSetting(key, (map) => { delete map[entryKey]; });
 }
+
+// ---- tags: a tag, its weekly budget and its daily limit change together, in one write ----
+const TAG_NUMBERS = ['tagBudgets', 'tagDailyLimits'];
+
+/**
+ * Create, edit or rename a tag. `weekly` / `daily` (minutes): undefined keeps what the tag has,
+ * 0 removes it. A rename onto another tag's name throws { code: 'TAG_EXISTS' } and changes nothing.
+ * @param {{ previousName?: string, name: string, domains: string[], weekly?: number, daily?: number }} tag
+ */
+export function saveTag({ previousName, name, domains, weekly, daily }) {
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const renamed = !!previousName && previousName !== name;
+    if (renamed && Object.hasOwn(current.tags, name)) throw Object.assign(new Error('a tag with that name exists'), { code: 'TAG_EXISTS' });
+    const next = { ...current, tags: { ...current.tags } };
+    if (renamed) delete next.tags[previousName];
+    next.tags[name] = domains;
+    const wanted = { tagBudgets: weekly, tagDailyLimits: daily };
+    for (const key of TAG_NUMBERS) {
+      const map = { ...current[key] };
+      const value = wanted[key] ?? map[previousName || name];
+      if (renamed) delete map[previousName];
+      if (value > 0) map[name] = value; else delete map[name];
+      next[key] = map;
+    }
+    return writeSettingsUnlocked(next, renamed ? { renamed: { from: previousName, to: name } } : {});
+  });
+}
+
+export function removeTag(name) {
+  return withSettingsLock(async () => {
+    const next = { ...(await getSettings()) };
+    for (const key of ['tags', ...TAG_NUMBERS]) {
+      const map = { ...next[key] };
+      delete map[name];
+      next[key] = map;
+    }
+    return writeSettingsUnlocked(next);
+  });
+}
+

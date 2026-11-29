@@ -2,7 +2,8 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K, SCHEMA_VERSION } from './keys.js';
-import { getMeta, saveMeta } from './days.js';
+import { getMeta, saveMetaUnlocked } from './days.js';
+import { withDataLock } from './lock.js';
 import { dayKey } from '../utils.js';
 
 // ---- schema migrations ----
@@ -19,14 +20,21 @@ const MIGRATIONS = [
   // product subdomain instead of the bare registrable domain. Old history is NOT rewritten
   // — time already stored under "google.com" can't be honestly split, so it stays as it is
   // and the day the split began is recorded for the UI to explain the change.
-  { to: 4, run: async () => { await saveMeta({ productSplitFrom: dayKey() }); } },
+  // A step runs while the data lock is held, so it must use the *Unlocked writers.
+  { to: 4, run: async () => { await saveMetaUnlocked({ productSplitFrom: dayKey() }); } },
+  // v5 adds the cache of other devices' days beside the local records. Nothing to transform.
+  { to: 5, run: async () => {} },
 ];
 
 // Keys a migration may rewrite: day records, session logs, focus log, index, settings, meta.
-const MIGRATION_BACKUP_KEY = 'ttt_migration_backup';
 const isMigratable = (k) =>
   k.startsWith('ttt_day_') || k.startsWith('ttt_sess_') ||
   [K.INDEX, K.SETTINGS, K.META, K.FOCUS_LOG].includes(k);
+
+// The snapshot exists only while a migration runs. It holds the settings, secrets included, so it is
+// deleted as soon as the migration ends, either way. `pending` marks one that a run still depends on.
+const readSnapshot = async () => (await chrome.storage.local.get(K.MIGRATION_BACKUP))[K.MIGRATION_BACKUP];
+const dropSnapshot = () => chrome.storage.local.remove(K.MIGRATION_BACKUP);
 
 /** Copy every migratable key into one backup entry (skipped when there is nothing stored yet). */
 async function snapshotForMigration(fromVersion) {
@@ -34,27 +42,29 @@ async function snapshotForMigration(fromVersion) {
   const data = {};
   for (const [k, v] of Object.entries(all)) if (isMigratable(k)) data[k] = v;
   if (!Object.keys(data).length) return false;
-  await chrome.storage.local.set({ [MIGRATION_BACKUP_KEY]: { fromVersion, at: Date.now(), data } });
+  await chrome.storage.local.set({ [K.MIGRATION_BACKUP]: { fromVersion, at: Date.now(), pending: true, data } });
   return true;
+}
+
+/** Keys written after the snapshot are removed, snapshotted keys are restored. */
+async function restoreSnapshot(snapshot) {
+  const all = await chrome.storage.local.get(null);
+  const extra = Object.keys(all).filter((k) => isMigratable(k) && !(k in snapshot.data));
+  if (extra.length) await chrome.storage.local.remove(extra);
+  await chrome.storage.local.set(snapshot.data);
 }
 
 /**
- * Put the data back exactly as the last snapshot had it: keys written after the snapshot
- * are removed, snapshotted keys are restored. Returns false if there is no snapshot.
+ * A snapshot found at startup. It is restored only when it belongs to a migration that was cut off:
+ * marked pending and the version never advanced. Anything else is a leftover (2.0 kept its snapshot
+ * after succeeding) and restoring it would throw away everything tracked since, so it is only deleted.
  */
-export async function rollbackMigration() {
-  const stored = (await chrome.storage.local.get(MIGRATION_BACKUP_KEY))[MIGRATION_BACKUP_KEY];
-  if (!stored || !stored.data) return false;
-  const all = await chrome.storage.local.get(null);
-  const extra = Object.keys(all).filter((k) => isMigratable(k) && !(k in stored.data));
-  if (extra.length) await chrome.storage.local.remove(extra);
-  await chrome.storage.local.set(stored.data);
-  return true;
-}
-
-/** Drop the snapshot once the migrated data has been used successfully. */
-export async function clearMigrationBackup() {
-  await chrome.storage.local.remove(MIGRATION_BACKUP_KEY);
+async function settleLeftoverSnapshot(target) {
+  const snapshot = await readSnapshot();
+  if (!snapshot) return;
+  const version = (await getMeta()).version || 0;
+  if (snapshot.pending && snapshot.data && version === snapshot.fromVersion && version < target) await restoreSnapshot(snapshot);
+  await dropSnapshot();
 }
 
 /**
@@ -62,25 +72,29 @@ export async function clearMigrationBackup() {
  * first; if any step throws, the snapshot is restored and the error is rethrown, so a
  * failed upgrade never leaves half-migrated history behind.
  */
-export async function migrate({ migrations = MIGRATIONS, target = SCHEMA_VERSION } = {}) {
-  const meta = await getMeta();
-  const from = meta.version || 0;
-  if (from >= target) {
-    if (meta.version !== target) await saveMeta({ version: target });
-    return { from, to: target, applied: 0, snapshot: false };
-  }
-  const pending = [...migrations].sort((a, b) => a.to - b.to).filter((m) => m.to > from && m.to <= target);
-  const snapshot = from > 0 && pending.length ? await snapshotForMigration(from) : false;
-  let applied = 0;
-  try {
-    for (const m of pending) {
-      await m.run();
-      applied++;
+export function migrate({ migrations = MIGRATIONS, target = SCHEMA_VERSION } = {}) {
+  return withDataLock(async () => {
+    await settleLeftoverSnapshot(target);
+    const meta = await getMeta();
+    const from = meta.version || 0;
+    if (from >= target) {
+      if (meta.version !== target) await saveMetaUnlocked({ version: target });
+      return { from, to: target, applied: 0, snapshot: false };
     }
-    await saveMeta({ version: target });
-  } catch (err) {
-    if (snapshot) await rollbackMigration();
-    throw err;
-  }
-  return { from, to: target, applied, snapshot };
+    const pending = [...migrations].sort((a, b) => a.to - b.to).filter((m) => m.to > from && m.to <= target);
+    const snapshot = from > 0 && pending.length ? await snapshotForMigration(from) : false;
+    let applied = 0;
+    try {
+      for (const m of pending) {
+        await m.run();
+        applied++;
+      }
+      await saveMetaUnlocked({ version: target });
+    } catch (err) {
+      if (snapshot) { await restoreSnapshot(await readSnapshot()); await dropSnapshot(); }
+      throw err;
+    }
+    if (snapshot) await dropSnapshot();
+    return { from, to: target, applied, snapshot };
+  });
 }

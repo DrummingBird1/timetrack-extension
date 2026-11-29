@@ -2,6 +2,7 @@
 // Part of the service worker; background.js owns the event wiring.
 
 import { categorize } from '../lib/categories.js';
+import { coveredBy } from '../lib/utils.js';
 
 const FOCUS_STATE = 'ttt_focus';
 // ---- focus mode (Pomodoro + site blocking) ----
@@ -25,11 +26,11 @@ export function blockingLive(focus) {
 export function isBlocked(domain, settings, focus) {
   if (!domain || !blockingLive(focus)) return false;
   if (focus.mode === 'allow') {
-    if ((focus.allowDomains || []).includes(domain)) return false;
+    if (coveredBy(focus.allowDomains, domain)) return false;
     if ((focus.allowCategories || []).includes(categorize(domain, settings.categoryMap))) return false;
     return true; // allow-list: block everything not explicitly allowed
   }
-  if ((focus.blockDomains || []).includes(domain)) return true;
+  if (coveredBy(focus.blockDomains, domain)) return true;
   return (focus.blockCategories || []).includes(categorize(domain, settings.categoryMap));
 }
 export function focusView(focus) {

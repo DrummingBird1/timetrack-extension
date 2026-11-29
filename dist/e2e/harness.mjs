@@ -66,7 +66,10 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir 
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(`[${rel}] console.error: ${m.text()}`);
     });
-    page.on('dialog', async (d) => { ext.dialogs.push({ type: d.type(), message: d.message() }); await d.accept(ext.promptAnswer); });
+    page.on('dialog', async (d) => {
+      ext.dialogs.push({ type: d.type(), message: d.message() });
+      if (ext.dismiss?.(d.message())) await d.dismiss(); else await d.accept(ext.promptAnswer);
+    });
     await page.goto(base + rel, { waitUntil: 'load' });
     return page;
   }
@@ -78,6 +81,7 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir 
     browser, id, base, errors, openPage, ops,
     dialogs: [],        // every alert/confirm/prompt the extension raised
     promptAnswer: '',   // text returned to prompt() dialogs
+    dismiss: /** @type {null | ((message: string) => boolean)} */ (null),   // dialogs to answer with Cancel
 
     /** Run `fn(...args)` inside an extension page (has the chrome.* APIs). */
     run: (fn, ...args) => ops.evaluate(fn, ...args),
@@ -126,6 +130,7 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir 
       errors.length = 0;
       ext.dialogs.length = 0;
       ext.promptAnswer = '';
+      ext.dismiss = null;
     },
 
     /** Ask the service worker something (same path popup/dashboard use). */

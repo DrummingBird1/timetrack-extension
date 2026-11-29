@@ -180,6 +180,20 @@ export const PRODUCT_HOSTS = {
 };
 
 /**
+ * Does a rule written for `rule` (never track, a focus list, a daily limit) apply to the site `domain`?
+ * Itself, and on a multi-product domain also its products: a rule on google.com covers mail.google.com,
+ * a rule on mail.google.com covers only that. Other subdomains behave as before: exact match.
+ */
+export function ruleCovers(rule, domain) {
+  if (!rule || !domain) return false;
+  if (rule === domain) return true;
+  return Object.hasOwn(PRODUCT_HOSTS, rule) && PRODUCT_HOSTS[rule].some((product) => domain === `${product}.${rule}`);
+}
+
+/** Is `domain` covered by any rule in the list? */
+export const coveredBy = (rules, domain) => (rules || []).some((rule) => ruleCovers(rule, domain));
+
+/**
  * The bucket a host is stored under when subdomains are grouped: its registrable domain,
  * except for a known multi-product host, where the product subdomain is kept.
  */
@@ -227,6 +241,15 @@ export function formatDuration(totalSeconds, { compact = false } = {}) {
   const u = DURATION_UNITS[durLang];
   if (h) return m ? `${h} ${u.h} ${m} ${u.m}` : `${h} ${u.h}`;
   if (m) return s ? `${m} ${u.m} ${s} ${u.s}` : `${m} ${u.m}`;
+  return `${s} ${u.s}`;
+}
+
+/** One unit only, for tight places such as chart tooltips: "1.5 h", "42 m", "7 s". */
+export function durationShort(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const u = DURATION_UNITS[durLang];
+  if (s >= 3600) return `${(s / 3600).toFixed(1)} ${u.h}`;
+  if (s >= 60) return `${Math.round(s / 60)} ${u.m}`;
   return `${s} ${u.s}`;
 }
 

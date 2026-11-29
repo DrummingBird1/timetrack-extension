@@ -1,4 +1,4 @@
-TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el almacenamiento local por delante. Todo se queda en tu dispositivo; nada se envía a ningún sitio salvo que actives una copia de seguridad que tú controlas.
+TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el almacenamiento local por delante. Todo se queda en tu dispositivo; nada se envía a ningún sitio salvo que actives una copia de seguridad, o la sincronización entre tus ordenadores, hacia un lugar que tú controlas.
 
 ■ SEGUIMIENTO Y ANÁLISIS
 • Tiempo activo preciso: solo cuenta el tiempo con la ventana en primer plano y sin inactividad (opcionalmente también mientras suena audio)
@@ -8,22 +8,31 @@ TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el alma
 • Una pestaña de sitios pensada para historiales grandes: busca en todo, fija sitios, fusiona un sitio que cambió de nombre y categoriza, limita o deja de seguir varios a la vez
 
 ■ OBJETIVOS Y ENFOQUE
-• Objetivos diarios y semanales, límites por sitio y presupuestos semanales para categorías y para tus propias etiquetas, con avisos al 80 % y al 100 %
+• Objetivos diarios y semanales, límites por sitio, límites diarios para tus etiquetas y presupuestos semanales para categorías y etiquetas, con avisos al 80 % y al 100 %
+• La ventana emergente muestra cuánto llevas de cada límite y presupuesto, abre el detalle de un sitio y puede dejar de seguirlo, con opción de deshacer
 • Modo concentración (Pomodoro): bloquea sitios que distraen o permite solo lo que necesitas; sesiones programadas, modo estricto o una pausa de 10 minutos
 • Logros por rachas, sesiones de enfoque y más, guardados solo en tu dispositivo
 
 ■ A TU MANERA
-• Etiquetas: agrupa sitios a tu modo (Trabajo, Estudios…) con vista de tiempo por etiqueta y presupuestos semanales
+• Etiquetas: agrupa sitios a tu modo (Trabajo, Estudios…) con vista de tiempo por etiqueta, límites diarios y presupuestos semanales; puedes renombrarlas y editarlas cuando quieras
 • Paleta de comandos (Ctrl/Cmd+K): salta a cualquier pantalla o sitio, o ejecuta una acción desde el teclado
 • Informes HTML semanales o mensuales, guardados en la carpeta que elijas o descargados cuando quieras
 
+■ TUS ORDENADORES JUNTOS
+• Sincronización opcional entre tus ordenadores, desactivada por defecto: con tu carpeta WebDAV, una carpeta que Dropbox, Drive o un servicio similar mantiene igual, o la sincronización de Google
+• El tiempo, las etiquetas y las categorías se ven juntos, y los límites, presupuestos y objetivos cuentan el total
+• Antes de conectar ves qué aportaría cada ordenador; puedes parar o quitar cualquiera, o desconectar este y borrar sus archivos del lugar compartido
+• El historial que comparten dos ordenadores, como una misma copia restaurada en ambos, se cuenta una vez; la sincronización sigue el cifrado de las copias
+• La sincronización de Google tiene poco sitio: allí solo van los días recientes, y la copia en la nube guarda entonces más o menos la mitad
+
 ■ COPIAS DE SEGURIDAD Y TUS DATOS
 • Copias a tu cuenta de Google, a tu propio servidor HTTPS, a un servidor WebDAV con historial de versiones o a una carpeta de tu equipo, programadas y con cifrado AES-256 opcional
-• Verifica una copia sin restaurarla, previsualiza antes de restaurar, restaura solo un rango de fechas o solo los ajustes y recibe un aviso si las copias dejan de funcionar
+• Verifica una copia sin restaurarla, previsualiza una restauración desde la nube o el servidor, deshaz un reemplazo, restaura solo un rango de fechas o los ajustes y recibe un aviso si las copias fallan
 • Importa desde CSV (incluidos archivos al estilo RescueTime) y exporta JSON o CSV cuando quieras
 
 ■ PRIVADO POR DISEÑO
 • Sin cuenta, sin analíticas, sin código remoto y sin rastreadores de terceros; los iconos de los sitios se generan en local, así que ningún dominio que visitas sale de tu dispositivo
+• No se exige acceso a ningún sitio web; el acceso a tu propio servidor de copias es opcional y solo se pide al pulsar su botón
 • Los datos antiguos se borran automáticamente tras el plazo que elijas
 
 ■ PARA TODOS

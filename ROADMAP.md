@@ -4,6 +4,8 @@ A status list for **TimeTrack**, the privacy-first, local-first time tracker for
 
 ## Shipped
 
+- **v2.1.0 — Your computers together.** Optional sync between your own computers through WebDAV, a shared folder or Google sync, with limits and goals that count the total, a preview before connecting and shared history counted once. Daily limits for tags, tag editing, limit progress in the popup, and fixes for privacy rules on multi-product sites, encrypted backups, backup retention and restore safety.
+- **v2.0.1 — Store text.** Refreshed short and detailed descriptions in all six languages.
 - **v2.0.0 — Tags, achievements and a broader backup story.** Tags with weekly budgets, a Ctrl/Cmd+K command palette, achievements, smarter insights and scheduled HTML reports; backup to a folder on your computer or a WebDAV server with version history, verify-without-restoring, partial restore and a warning when backups stop; Google, Microsoft and similar products counted separately (schema v4); a three-step welcome.
 - **v1.7.0 — Reliability and data safety.** Automatic backups that actually run, replace imports that cannot lose history (with a one-step undo), validated imports, and fixes for reversed switches, an ignored theme setting and wrong comparison colours.
 - **v1.6.0 — Categories for six markets.** 472 more built-in site categories (565 in total) for Israel, Spanish- and French-speaking countries, Russia and the Arab world; subdomain defaults now match correctly; the extension name and shortcut labels are localized; store listing in six languages.
@@ -15,21 +17,24 @@ A status list for **TimeTrack**, the privacy-first, local-first time tracker for
 
 None of these is a small change; each starts with a choice.
 
-- **Multi-device merge** — which device wins, how two day records combine, and whether `storage.sync` is the transport.
 - **Webtime Tracker importer** — needs a real sample of their export. Generic CSV and RescueTime-style files already import.
 - **Edge listing and a Firefox port** — nothing is tested on either yet.
+- **Backup or sync through Google Drive** — needs a per-user OAuth client, which conflicts with the install-and-go promise. A folder that Drive keeps in step already works with both.
 
 ## Backlog
 
-- Backup to Google Drive (needs a per-user OAuth client, which conflicts with the install-and-go promise).
+- Delete the history of a single site.
+- More for device sync: carry site merges and the visit log across computers, and upload only what changed in a backup.
+- S3-style backup targets.
+- A weekly summary by email (today: a notification and the HTML report).
+- A chime on focus phase changes, and a shareable weekly recap image.
 - Keep growing the default categories as new sites turn up.
 - Refresh the Public Suffix List every few months.
-- Tags and projects above categories, only if there is demand.
-- Achievements panel, command palette, weekly summary notification, chime on focus phase changes, shareable weekly recap image, scheduled local file export.
 
 ## Deliberately not planned
 
 - **Toggl CSV importer** — Toggl tracks manual project time, not website domains.
-- **True multi-version backup history** — conflicts with the `chrome.storage.sync` quota; your own exported JSON files already serve as history.
+- **A server of our own for sync** — sync goes only through places you already control.
+- **Versioned history inside Google sync** — its quota is too small; WebDAV and folder backups keep earlier versions.
 
 Ideas and bug reports are welcome as [issues](https://github.com/DrummingBird1/timetrack-extension/issues).

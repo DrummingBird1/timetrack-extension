@@ -2,7 +2,8 @@
 // all from the keyboard. Results are built when it opens, from what is already on screen.
 import { topSites } from '../lib/stats.js';
 import { t } from '../lib/i18n.js';
-import { $, $$, cache, closeModal } from './core.js';
+import { getSettings } from '../lib/storage.js';
+import { $, $$, cache, closeModal, currentTab, setSettings, send, toast, actions } from './core.js';
 import { openSiteDetail } from './siteDetail.js';
 import { exportData } from './dataio.js';
 
@@ -11,12 +12,21 @@ let items = [];        // everything searchable right now: { id, label, kind, ru
 let shown = [];        // the filtered, rendered subset
 let active = 0;
 
+// Flips what is stored, through the worker: the checkbox in Settings may not have been filled yet.
+async function toggleTracking() {
+  const result = await send('setEnabled', { value: !(await getSettings()).enabled });
+  setSettings(await getSettings());
+  if (currentTab === 'settings') actions.fillSettingsForm();
+  actions.updateTrackState();
+  if (typeof result.enabled === 'boolean') toast(t(result.enabled ? 'notif.trackOn' : 'notif.trackOff'), 'success');
+}
+
 function buildItems() {
   const out = [];
   for (const btn of $$('.nav-item[data-tab]')) {
     out.push({ kind: 'page', label: btn.textContent.trim().replace(/\s+/g, ' '), run: () => btn.click() });
   }
-  out.push({ kind: 'action', label: t('palette.cmd.toggleTracking'), run: () => { const c = $('#setEnabled'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); } });
+  out.push({ kind: 'action', label: t('palette.cmd.toggleTracking'), run: toggleTracking });
   out.push({ kind: 'action', label: t('palette.cmd.backupNow'), run: () => $('#backupNow').click() });
   out.push({ kind: 'action', label: t('palette.cmd.exportJson'), run: () => exportData() });
   for (const s of topSites(cache.agg || {}, 150)) {

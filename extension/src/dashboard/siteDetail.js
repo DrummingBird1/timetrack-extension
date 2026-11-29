@@ -1,6 +1,6 @@
 // Site detail modal: per-site stats and charts, alias merge, never-track toggle.
-import { getSettings, saveSettings, mergeDomainAlias, getSessions } from '../lib/storage.js';
-import { parseDayKey, formatDuration, sum, esc } from '../lib/utils.js';
+import { getSettings, mergeDomainAlias, getSessions, updateSettingsList } from '../lib/storage.js';
+import { parseDayKey, formatDuration, sum, esc, ruleCovers } from '../lib/utils.js';
 import { domainPeakHour, domainHourly, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
 import { categorize, categoryDef } from '../lib/categories.js';
 import { barChart } from '../lib/charts.js';
@@ -23,6 +23,8 @@ export function openSiteDetail(domain, source = cache) {
   const catKey = categorize(domain, settings.categoryMap);
   const def = categoryDef(catKey);
   const blocked = settings.blacklist.includes(domain);
+  // A rule on the multi-product domain also covers this site; resuming it here would change nothing.
+  const coveringRule = settings.blacklist.find((rule) => rule !== domain && ruleCovers(rule, domain));
   const { first, last } = firstLastVisit(days, keys, domain);
   const fmtDay = (k) => k ? parseDayKey(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '—';
 
@@ -54,14 +56,16 @@ export function openSiteDetail(domain, source = cache) {
         <button class="btn" id="mergeDomainBtn">${t('detail.mergeBtn')}</button>
       </div>
       <div class="detail-track-row">
-        <button class="btn ${blocked ? 'ghost' : 'danger'}" id="detailTrackToggle">${blocked ? t('detail.resumeTracking') : t('detail.stopTracking')}</button>
+        ${coveringRule
+    ? `<div class="set-desc" id="detailCovered">${esc(t('detail.coveredBy', { d: coveringRule }))}</div>`
+    : `<button class="btn ${blocked ? 'ghost' : 'danger'}" id="detailTrackToggle">${blocked ? t('detail.resumeTracking') : t('detail.stopTracking')}</button>`}
       </div>
     </div>`;
 
   $('#siteModal').setAttribute('aria-label', domain);
   $('#siteModal').classList.remove('hidden');
   $('#modalClose').addEventListener('click', closeModal);
-  $('#detailTrackToggle').addEventListener('click', () => toggleBlacklist(domain, source));
+  $('#detailTrackToggle')?.addEventListener('click', () => toggleBlacklist(domain, source));
   $('#mergeDomainBtn').addEventListener('click', () => mergeDomainInto(domain));
   $('#mergeDomainInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') mergeDomainInto(domain); });
 
@@ -125,10 +129,8 @@ async function mergeDomainInto(oldDomain) {
 
 // Toggle a domain in the never-track blacklist from its detail modal.
 async function toggleBlacklist(domain, source) {
-  const set = new Set(settings.blacklist);
-  const wasBlocked = set.has(domain);
-  if (wasBlocked) set.delete(domain); else set.add(domain);
-  setSettings(await saveSettings({ blacklist: [...set] }));
+  const wasBlocked = settings.blacklist.includes(domain);
+  setSettings(await updateSettingsList('blacklist', (list) => (wasBlocked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])])));
   await send('settingsChanged');
   toast(wasBlocked ? t('toast.blacklistRemoved', { d: domain }) : t('toast.blacklistAdded', { d: domain }), 'success');
   openSiteDetail(domain, source);

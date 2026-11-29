@@ -1,11 +1,12 @@
-import { getDays, getSettings } from '../lib/storage.js';
+import { getDays, getSettings, updateSettingsList } from '../lib/storage.js';
 import {
-  rangeKeys, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc,
+  rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy,
 } from '../lib/utils.js';
-import { aggregateDomains, topSites, dailyTotals } from '../lib/stats.js';
+import { aggregateDomains, topSites, dailyTotals, limitProgress, limitsFor } from '../lib/stats.js';
 import { barChart } from '../lib/charts.js';
+import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
-import { setLang, getLang, t, dir, locale, localize } from '../lib/i18n.js';
+import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
 /** @type {(id: string) => any} */
 const $ = (id) => document.getElementById(id);
@@ -89,18 +90,81 @@ async function render() {
     $('emptyState').classList.add('hidden');
     const max = top[0].t || 1;
     for (const s of top) {
-      const li = document.createElement('li');
-      li.className = 'top-row';
-      li.innerHTML = `
-        <img src="${iconFor(s.domain)}" alt="" loading="lazy" />
-        <span class="name" title="${esc(s.domain)}">${esc(s.domain)}</span>
-        <span class="bar-wrap"><span class="bar-fill" style="width:${Math.max(4, (s.t / max) * 100)}%"></span></span>
-        <span class="time">${formatDuration(s.t)}</span>`;
-      list.appendChild(li);
+      list.appendChild(topRow(s, max));
     }
   }
 
+  await renderLimits();
+  // Not awaited: the numbers above don't wait for it.
+  msg('syncStatus').then((status) => {
+    const text = mergeNoteText(mergeNote(status), t, locale());
+    $('devicesNote').textContent = text;
+    $('devicesNote').classList.toggle('hidden', !text);
+  });
   startLiveCounter();
+}
+
+/** One top site: the row opens its details in the dashboard; the small button stops tracking it. */
+function topRow(site, max) {
+  const li = document.createElement('li');
+  li.className = 'top-row';
+  const name = esc(site.domain);
+  li.innerHTML = `
+    <button class="top-open" aria-label="${name} ${esc(formatDuration(site.t))} — ${esc(t('popup.openSite', { d: site.domain }))}">
+      <img src="${iconFor(site.domain)}" alt="" loading="lazy" />
+      <span class="name" title="${name}">${name}</span>
+      <span class="bar-wrap"><span class="bar-fill" style="width:${Math.max(4, (site.t / max) * 100)}%"></span></span>
+      <span class="time">${formatDuration(site.t)}</span>
+    </button>
+    <button class="top-block" aria-label="${esc(t('popup.stopSite', { d: site.domain }))}" title="${esc(t('popup.stopSite', { d: site.domain }))}">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+    </button>`;
+  li.querySelector('.top-open').addEventListener('click', async () => {
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`src/dashboard/dashboard.html#site=${encodeURIComponent(site.domain)}`) });
+    window.close();
+  });
+  const block = /** @type {HTMLButtonElement} */ (li.querySelector('.top-block'));
+  block.disabled = coveredBy(settings.blacklist, site.domain);      // already not tracked
+  block.addEventListener('click', () => setTracked(site.domain, false));
+  return li;
+}
+
+/** Stop or resume tracking a site, with the way back offered right after stopping. */
+async function setTracked(domain, tracked) {
+  settings = await updateSettingsList('blacklist', (list) => (tracked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])]));
+  await msg('settingsChanged');
+  const bar = $('undoBar');
+  bar.classList.toggle('hidden', tracked);
+  if (!tracked) {
+    $('undoText').textContent = t('popup.stopped', { d: domain });
+    bar.dataset.domain = domain;
+  }
+  await render();
+  if (!tracked) $('undoBtn').focus();
+}
+
+/** How much of each limit and budget that applies right now is used (the daily total and the current site's). */
+async function renderLimits() {
+  const domain = live.currentDomain || null;
+  const needsWeek = limitsFor(settings, domain).some((l) => l.period === 'week');
+  const weekDays = needsWeek ? await getDays(keysBetween(startOfWeek(new Date(), settings.weekStart), new Date())) : {};
+  const rows = limitProgress(settings, domain, { day: live.today, weekDays });
+  $('limitsSection').classList.toggle('hidden', !rows.length);
+  const list = $('limitList');
+  list.textContent = '';
+  for (const row of rows) {
+    const label = row.kind === 'daily' ? t('popup.limit.daily') : row.kind === 'cat' ? categoryLabel(row.name) : row.kind === 'site' ? row.name : `# ${row.name}`;
+    const full = `${label} · ${t(`popup.period.${row.period}`)}`;
+    const used = t('budget.used', { used: formatDuration(row.usedSeconds), limit: formatDuration(row.limitSeconds) });
+    const state = row.pct >= 100 ? ' over' : row.pct >= 80 ? ' near' : '';
+    const li = document.createElement('li');
+    li.className = 'limit-row';
+    li.innerHTML = `
+      <div class="limit-top"><span class="limit-name">${esc(full)}</span><span class="limit-used">${esc(used)}</span></div>
+      <div class="limit-track" role="progressbar" aria-label="${esc(full)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round(row.pct))}" aria-valuetext="${esc(used)}">
+        <span class="limit-fill${state}" style="width:${Math.min(100, Math.max(2, row.pct))}%"></span></div>`;
+    list.appendChild(li);
+  }
 }
 
 function startLiveCounter() {
@@ -161,6 +225,8 @@ $('endFocus').addEventListener('click', async () => {
   await msg('stopFocus');
   renderFocus();
 });
+
+$('undoBtn').addEventListener('click', () => setTracked($('undoBar').dataset.domain, true));
 
 $('openDashboard').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();

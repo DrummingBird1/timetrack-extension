@@ -2,36 +2,40 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { DAY_PREFIX, K, SCHEMA_VERSION, SESS_PREFIX } from './keys.js';
-import { DEFAULT_SETTINGS, deepMerge, getSettings, saveSettings, withSettingsLock, writeSettingsUnlocked } from './settings.js';
-import { emptyDay, getDays, getIndex, getMeta, saveMeta } from './days.js';
+import { DEFAULT_SETTINGS, getSettings, saveSettings, withSettingsLock, writeSettingsUnlocked } from './settings.js';
+import { emptyDay, getLocalDays, getLocalIndex, getMeta, saveMetaUnlocked } from './days.js';
+import { ensureDeviceIdUnlocked } from './identity.js';
+import { applyRemoteUnlocked, exportRemoteUnlocked } from './remote.js';
 import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
-import { prunableDays, removeDays } from './maintenance.js';
-import { describeIntegrity } from '../integrity.js';
-import { sanitizeSnapshot } from '../snapshot.js';
+import { prunableDays, removeDaysUnlocked } from './maintenance.js';
+import { withDataLock } from './lock.js';
+import { assertIntact, describeIntegrity } from '../integrity.js';
+import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
 
 /**
- * A random id for this install, created on first need and stored in meta. It travels in backups
- * so a future multi-device merge can tell whose days are whose; it identifies an install, not a person.
+ * A backup's settings laid over this device's: only what the backup holds changes, so restoring an
+ * older backup keeps the settings it never knew about. A list or map the backup holds replaces the
+ * local one. `backup` (where this device sends data, and its credentials) never comes from a file.
  */
-async function ensureDeviceId() {
-  const meta = await getMeta();
-  if (meta.deviceId) return meta;
-  return saveMeta({ deviceId: crypto.randomUUID() });
+async function restoreSettings(fromBackup) {
+  await withSettingsLock(async () => {
+    const local = await getSettings();
+    const next = { ...local, ...fromBackup, backup: local.backup, merge: local.merge };
+    if (fromBackup.focus) next.focus = { ...local.focus, ...fromBackup.focus };
+    await writeSettingsUnlocked(next);
+  });
 }
 
 /**
- * Restore only the settings from a backup (history untouched). Credentials and the backup
- * target never come from a file, exactly as in importAll.
+ * Restore only the settings from a backup (history untouched).
+ * @param {any} snapshot
+ * @param {{ allowDamaged?: boolean }} [opts]  allowDamaged: go on although the checksum doesn't match
  */
-export async function importSettingsOnly(snapshot) {
+export async function importSettingsOnly(snapshot, { allowDamaged = false } = {}) {
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
-  if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT' });
-  await withSettingsLock(async () => {
-    const local = await getSettings();
-    const merged = deepMerge(DEFAULT_SETTINGS, clean.settings);
-    merged.backup = local.backup;
-    await writeSettingsUnlocked(merged);
-  });
+  if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT', reason: 'no-settings' });
+  if (!allowDamaged) await assertIntact(snapshot);
+  await restoreSettings(clean.settings);
   return { days: 0, dropped: clean.dropped };
 }
 
@@ -50,11 +54,18 @@ function stripSecrets(settings) {
  * Session logs ride along only when there are any; the 100 KB chrome.storage.sync
  * backup passes { sessions: false } because they would not fit.
  */
-export async function exportAll({ sessions = true } = {}) {
+export function exportAll({ sessions = true, remote = true } = {}) {
+  return withDataLock(() => exportUnlocked({ sessions, remote }));
+}
+
+async function exportUnlocked({ sessions, remote }) {
   const settings = stripSecrets(await getSettings());
-  const idx = await getIndex();
-  const days = await getDays(idx);
-  const meta = await ensureDeviceId();
+  const stored = await ensureDeviceIdUnlocked();
+  const demo = new Set(stored.demoDays || []);                  // fake history never leaves the device
+  const idx = (await getLocalIndex()).filter((key) => !demo.has(key));
+  const days = await getLocalDays(idx);
+  const meta = { ...stored, demoDays: [] };
+  /** @type {Record<string, any>} */
   const snapshot = {
     app: 'TimeTrack',
     version: SCHEMA_VERSION,
@@ -63,7 +74,6 @@ export async function exportAll({ sessions = true } = {}) {
     meta,
     settings,
     days,
-    integrity: await describeIntegrity(days),
   };
   if (sessions) {
     const logs = await getSessions(idx);
@@ -71,6 +81,10 @@ export async function exportAll({ sessions = true } = {}) {
   }
   const focusLog = await getFocusLog();
   if (focusLog.length) snapshot.focusLog = focusLog;
+  // `days` is this device's own. What it holds of other devices travels apart, and goes back apart.
+  const others = remote ? await exportRemoteUnlocked() : null;
+  if (others) snapshot.remote = others;
+  snapshot.integrity = await describeIntegrity(days, snapshot);
   return snapshot;
 }
 
@@ -83,25 +97,32 @@ export async function exportAll({ sessions = true } = {}) {
  * malformed and left out; retentionRelaxed says the imported history reached back past the
  * retention setting, so retention was switched to "keep everything" rather than deleting it.
  *
- * Safe by construction: the snapshot is validated before anything is touched, "replace" first
+ * Safe by construction: the snapshot is validated, and checked against its checksum (CHECKSUM unless
+ * `allowDamaged`), before anything is touched, "replace" first
  * saves the current data as a one-step undo (see undoLastReplace), the new data is written in one
  * all-or-nothing set(), and only after that is anything the snapshot doesn't contain removed.
  */
-export async function importAll(snapshot, { mode = 'merge', includeSettings = true } = {}) {
+export function importAll(snapshot, options = {}) {
+  return withDataLock(() => importUnlocked(snapshot, options));
+}
+
+async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true, allowDamaged = false } = {}) {
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
   const keys = Object.keys(clean.days);
-  if (mode === 'replace' && !keys.length) throw Object.assign(new Error('the backup has no usable days'), { code: 'BAD_SNAPSHOT' });
+  if (mode === 'replace' && !keys.length) throw Object.assign(new Error('the backup has no usable days'), { code: 'BAD_SNAPSHOT', reason: 'no-days' });
+  if (!allowDamaged) await assertIntact(snapshot);
 
   // Real data never mixes with demo data: drop the demo first (it is only ever fake days).
   const demo = (await getMeta()).demoDays || [];
   if (demo.length) {
-    await removeDays(demo);
-    await saveMeta({ demoDays: [] });
+    await removeDaysUnlocked(demo);
+    await saveMetaUnlocked({ demoDays: [] });
   }
-  if (mode === 'replace') await savePreReplaceSnapshot();
+  const withSettings = includeSettings && !!clean.settings;
+  const undoSaved = mode === 'replace' && await savePreReplaceSnapshot(withSettings);
 
-  const oldIndex = await getIndex();
-  const existing = mode === 'merge' ? await getDays(keys) : {};
+  const oldIndex = await getLocalIndex();
+  const existing = mode === 'merge' ? await getLocalDays(keys) : {};
   const writes = {};
   let domainsChanged = 0;
   for (const key of keys) {
@@ -146,20 +167,24 @@ export async function importAll(snapshot, { mode = 'merge', includeSettings = tr
     if (stale.length) await chrome.storage.local.remove(stale);
   }
 
-  if (includeSettings && clean.settings) {
-    await withSettingsLock(async () => {
-      const local = await getSettings();
-      const merged = deepMerge(DEFAULT_SETTINGS, clean.settings);
-      merged.backup = local.backup;                               // where this device backs up to (and its credentials) never come from a file
-      await writeSettingsUnlocked(merged);
-    });
-  }
+  if (withSettings) await restoreSettings(clean.settings);
 
   // History older than the retention setting would be deleted at the next worker start. Importing it
   // was deliberate, so keep it and say so instead.
   const retention = (await getSettings()).retentionDays;
-  const retentionRelaxed = prunableDays(keys, retention).length > 0;
-  if (retentionRelaxed) await saveSettings({ retentionDays: 0 });
+  const imported = [...keys, ...Object.values(clean.remote).flatMap((peer) => Object.keys(peer.days))];
+  const retentionRelaxed = prunableDays(imported, retention).length > 0;
+  if (retentionRelaxed) {
+    await saveSettings({ retentionDays: 0 });
+    if (undoSaved) await noteForUndo({ relaxedFrom: retention });
+  }
+
+  // Other devices' days go back to the cache, never into this device's records. Last, so that the
+  // retention applied to them is the one decided above.
+  for (const [id, peer] of Object.entries(clean.remote)) {
+    await applyRemoteUnlocked(id, { name: peer.name, days: peer.days, newState: 'archived' })
+      .catch((e) => { if (e.code !== 'TOO_MANY_PEERS') throw e; });
+  }
 
   return { days: keys.length, domainsChanged: mode === 'merge' ? domainsChanged : null, dropped: clean.dropped, retentionRelaxed };
 }
@@ -167,10 +192,24 @@ export async function importAll(snapshot, { mode = 'merge', includeSettings = tr
 // ---- one-step undo for "replace" ----
 // A replace import or cloud restore first stores the data it is about to overwrite here, so a wrong
 // file or a wrong backup is a click away from being undone. One generation: the next replace overwrites it.
-async function savePreReplaceSnapshot() {
-  if (!(await getIndex()).length) return;
-  const snapshot = await exportAll({ sessions: true });
-  await chrome.storage.local.set({ [K.PREV]: { savedAt: Date.now(), snapshot } });
+// The record also notes what else the replace changed, so undo puts back exactly that and nothing more.
+async function savePreReplaceSnapshot(restoreSettingsOnUndo) {
+  if (!(await getLocalIndex()).length) return false;
+  const snapshot = await exportUnlocked({ sessions: true, remote: false });   // a replace never touches the cache
+  await chrome.storage.local.set({ [K.PREV]: { savedAt: Date.now(), snapshot, restoreSettings: restoreSettingsOnUndo } });
+  return true;
+}
+
+async function noteForUndo(patch) {
+  const rec = (await chrome.storage.local.get(K.PREV))[K.PREV];
+  if (rec) await chrome.storage.local.set({ [K.PREV]: { ...rec, ...patch } });
+}
+
+/** How many days of this device a "replace" with these days would delete (demo days don't count). */
+export async function countDaysLostByReplace(incomingKeys) {
+  const incoming = new Set(incomingKeys);
+  const demo = new Set((await getMeta()).demoDays || []);
+  return (await getLocalIndex()).filter((key) => !incoming.has(key) && !demo.has(key)).length;
 }
 
 /** { savedAt, days } for the saved pre-replace copy, or null. */
@@ -179,11 +218,16 @@ export async function getPreReplaceInfo() {
   return rec && rec.snapshot ? { savedAt: rec.savedAt, days: Object.keys(rec.snapshot.days || {}).length } : null;
 }
 
-/** Put back the data that the last replace overwrote (the current data becomes the new undo copy). */
+/** Put back what the last replace overwrote (the current data becomes the new undo copy). */
 export async function undoLastReplace() {
   const rec = (await chrome.storage.local.get(K.PREV))[K.PREV];
   if (!rec || !rec.snapshot) throw Object.assign(new Error('nothing to undo'), { code: 'NO_UNDO' });
-  return importAll(rec.snapshot, { mode: 'replace', includeSettings: false });
+  // This device wrote the copy itself, so a checksum never stands between the user and their own data.
+  const result = await importAll(rec.snapshot, { mode: 'replace', includeSettings: !!rec.restoreSettings, allowDamaged: true });
+  if (rec.relaxedFrom && !prunableDays(Object.keys(rec.snapshot.days), rec.relaxedFrom).length) {
+    await saveSettings({ retentionDays: rec.relaxedFrom });
+  }
+  return result;
 }
 
 /** Pure summary of a snapshot's shape — for confirming a restore before committing it. */
@@ -193,7 +237,7 @@ export function summarizeSnapshot(snapshot) {
   let totalSeconds = 0;
   const sites = new Set();
   for (const day of Object.values(days)) {
-    for (const [domain, rec] of Object.entries(day.domains || {})) {
+    for (const [domain, rec] of Object.entries(day?.domains || {})) {
       totalSeconds += rec.t || 0;
       sites.add(domain);
     }
@@ -204,6 +248,9 @@ export function summarizeSnapshot(snapshot) {
     lastDay: keys[keys.length - 1] || null,
     totalSeconds,
     siteCount: sites.size,
+    // Which install wrote it, and whether that one was syncing with others (then its files may still be out there).
+    device: isDeviceId(snapshot?.device) ? snapshot.device : '',
+    synced: !!(snapshot?.settings?.merge?.enabled || snapshot?.remote),
   };
 }
 

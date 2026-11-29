@@ -1,6 +1,6 @@
 // Documentation that exists in six languages drifts silently unless something checks it.
 // These tests fail the build when the READMEs, the marketing site or the release metadata
-// fall out of step — the discipline CLAUDE.md asks for, enforced.
+// fall out of step — the discipline AGENTS.md asks for, enforced.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -181,4 +181,12 @@ test('store-assets/icon has the Store icon, identical to the extension icon, plu
   assert.equal(png.readUInt32BE(16), 512, 'store-icon-512.png is not 512 px wide');
   assert.ok(read('store-assets/icon/logo.svg').startsWith('<svg'), 'logo.svg is missing');
   assert.ok(read('store-assets/STORE_LISTING.md').includes('icon/store-icon-128.png'), 'STORE_LISTING.md does not point at the Store icon');
+});
+
+test('the website shows the same effective date as the privacy policy', () => {
+  const date = (text, label) => text.match(new RegExp(`${label}[^0-9]{0,20}(\\d{4}-\\d{2}-\\d{2})`))?.[1];
+  const policy = date(read('store-assets/PRIVACY.md'), 'Effective date');
+  assert.ok(policy);
+  assert.equal(date(site, 'Effective date'), policy, 'update the date on the website card too');
+  assert.equal(date(read('store-assets/PRIVACY.he.md'), 'תאריך תחילה'), policy);
 });

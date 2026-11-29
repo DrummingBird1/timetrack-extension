@@ -4,6 +4,84 @@ All notable changes to TimeTrack are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] — 2026-11-28
+
+Your computers, together: optional sync between your own devices, through a place you choose, with
+limits and goals that count the total. Alongside it, fixes for privacy, backup and restore problems
+found in a review of 2.0, and a few small additions. Your tracked history is kept as it is.
+**Upgrade soon if you use "never track", focus lists or site limits on google.com or another
+multi-product site, or "Encrypt backup":** see the first fixes below. No new required permission; one
+optional host permission, asked for only when you press its button.
+
+### Added
+- **Sync between your devices** (optional, off by default). Time, tags and categories from your computers are
+  shown together, and limits, budgets and goals count the total. Sync goes through your own WebDAV folder, a
+  folder that a service such as Dropbox or Drive keeps in step, or Google Sync (recent days only; the cloud
+  backup then keeps about half as much). It follows backup encryption. Before connecting you see what each
+  device brings and can leave one out; you can stop or remove a device, or disconnect, which deletes this
+  computer's files from the channel. The popup and dashboard say when totals include other devices. Importing
+  or restoring on a synced computer warns before anything would be counted twice.
+- A daily time limit for a tag, with the same 80% warning, notification and snooze as the other limits.
+- Tags can be edited and renamed; a rename keeps the tag's budget and limit, and an empty number field
+  keeps its value (0 removes it).
+- The popup shows how much of each limit and budget that applies right now is used, opens a site's details
+  from its row, and can stop tracking a site, with Undo.
+- "Show the welcome tour again" in Settings.
+- "Allow access to this server" for a WebDAV folder or custom endpoint whose server does not allow CORS. The
+  new host permission is optional: nothing is granted at install, Chrome asks only when you press the button,
+  only for that one server, and the access is removed when you change or clear the address.
+
+### Changed
+- Data schema 5 keeps other devices' days apart from this device's own and adds them only when shown;
+  file, folder and server backups carry them in a separate section. Days you tracked are not changed.
+- The privacy policy describes sync between devices.
+- Every restore is checked against the backup's checksum first (it now also covers sessions, focus history
+  and settings). A damaged backup is restored only if you confirm.
+- The cloud and server restore preview starts on "Merge" without settings; choosing "Replace" shows how many
+  days of this device it would delete. "Replace" from a file or CSV asks for confirmation.
+- Backup file names include seconds and a short install ID. Each install deletes only its own old files;
+  files of other installs, and files named the old way, are never deleted automatically.
+- WebDAV and folder backups have the same safeguard as Google sync: an automatic backup that lost most of
+  its days is refused, and "Back up now" uploads it without deleting any older file.
+- Internal: `backup.js` is split into one module per backup target under `src/lib/backup/`. No behaviour change.
+
+### Fixed
+- The messages that ask for folder access again now say to choose "Allow on every visit". With "this time"
+  only, Chrome withdraws the access when the browser restarts and automatic folder backup stops until it is
+  allowed again.
+- Backup, decryption and file errors, heatmap tooltips and page titles that showed Hebrew or English in
+  every language now follow the chosen language.
+- A "never track", focus-list or daily-limit rule on a multi-product domain covers its products again:
+  since 2.0 a rule on google.com no longer applied to Gmail or Docs, so they were recorded. A daily limit
+  counts everything it covers. A rule on mail.google.com still covers only Gmail. Time already recorded
+  is not removed.
+- The snooze button on tag-budget notifications works.
+- "Turn tracking on / off" in the command palette could not turn tracking off until Settings had been opened.
+- An open dashboard now follows changes made in the popup, by shortcut or in another tab.
+- Achievements are checked every hour, not only when Insights is opened, and all new ones are announced.
+- One failing backup target no longer makes every target run again each hour, which pushed good versions
+  out of the WebDAV and folder history. Each target now has its own schedule, retry delay (1, 2, 4… hours,
+  never longer than the interval) and "no successful backup" warning.
+- "Encrypt backup" without a passphrase now stops the backup instead of sending it unencrypted.
+- "Back up now" no longer reports success when a target failed.
+- Uploads treat a redirect as an error (a redirected upload could be reported as successful), never send
+  browser cookies, and report a timeout during a download as a timeout.
+- A failed write to the local folder leaves no partial file; a failed scheduled report is shown in Settings.
+- Time tracked while a site merge, an import or "Delete all data" is running is no longer lost, and
+  deleted data can't be written back by a commit that was already under way.
+- A focus phase that ends while the popup is open is no longer handled twice.
+- Two edits of the same list (never-track, pinned sites, focus lists, schedule) no longer overwrite each other.
+- Merging two sites also renames them inside tags.
+- The copy taken before a data upgrade is deleted when the upgrade ends. The one left over from the 2.0
+  upgrade, which still held the backup passphrase and passwords, is deleted at the next start.
+- "Delete all data" also removes notification history, achievements and old result messages.
+- Demo data is no longer included in exports and backups.
+- A Google sync copy that had to leave days out now carries the checksum of what it holds.
+- A backup made with an older passphrase can be restored: you are asked for it when the stored one fails.
+- Restoring settings changes only what the backup holds, so an older backup no longer resets newer settings.
+- "Undo replace" also puts back the settings and the retention period that the replace changed.
+- The dashboard tells the tracker to reload its settings after a restore.
+
 ## [2.0.1] — 2026-11-15
 
 A small release so the Store shows accurate text: the one-line description that ships inside the

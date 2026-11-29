@@ -8,6 +8,7 @@ import { t } from '../lib/i18n.js';
 import { getMeta } from '../lib/storage.js';
 import { generateReport } from '../lib/reportjob.js';
 import { $, settings, setSettings, toast, send } from './core.js';
+import { errorText } from '../lib/errors.js';
 
 async function persist(patch) {
   setSettings(await saveSettings(patch));
@@ -19,7 +20,8 @@ async function renderReportStatus() {
   $('#setReportFreq').value = settings.reportFrequency || 'off';
   const code = (await getMeta()).lastReportStatus || '';
   const key = { 'no-folder': 'report.status.noFolder', 'needs-permission': 'report.status.needsPermission', empty: 'report.status.empty' }[code];
-  $('#reportStatus').textContent = settings.reportFrequency === 'off' ? '' : key ? t(key) : code.startsWith('ok:') ? t('report.status.ok', { name: code.slice(3) }) : '';
+  $('#reportStatus').textContent = settings.reportFrequency === 'off' ? '' : key ? t(key) : code.startsWith('ok:') ? t('report.status.ok', { name: code.slice(3) })
+    : code.startsWith('error:') ? t('report.status.error', { msg: code.slice(6) }) : '';
 }
 
 export async function renderLocalFolder() {
@@ -41,7 +43,13 @@ export async function renderLocalFolder() {
 
 async function downloadReportNow() {
   const frequency = settings.reportFrequency === 'monthly' ? 'monthly' : 'weekly';
-  const report = await generateReport(frequency);
+  let report;
+  try {
+    report = await generateReport(frequency);
+  } catch (e) {
+    toast(errorText(e), 'error');
+    return;
+  }
   const url = URL.createObjectURL(new Blob([report.html], { type: 'text/html;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
@@ -67,7 +75,7 @@ export function wireLocalFolder() {
       await persist({ backup: { localEnabled: true } });
       toast(t('local.chosen', { n: handle.name }), 'success');
     } catch (err) {
-      if (err && err.name !== 'AbortError') toast(err.message, 'error');   // closing the picker is not an error
+      if (err && err.name !== 'AbortError') toast(errorText(err), 'error');   // closing the picker is not an error
     }
     renderLocalFolder();
   });

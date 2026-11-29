@@ -5,6 +5,7 @@
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { storedBytes } from './helpers/sync-area-mock.js';
 
 // chrome.storage quota constants (from the Chrome docs).
 const QUOTA_BYTES_PER_ITEM = 8192;
@@ -12,7 +13,7 @@ const QUOTA_BYTES_SYNC = 102400;
 
 function makeArea({ perItem = Infinity, total = Infinity } = {}) {
   const store = new Map();
-  const measure = (k, v) => k.length + JSON.stringify(v).length;
+  const measure = storedBytes;                       // UTF-8 bytes, as Chrome counts them
   return {
     _store: store,
     async get(keys) {
@@ -160,8 +161,12 @@ test('summarizeSnapshot reports day range, total time, and site count', () => {
     '2025-05-03': { domains: { 'a.com': { t: 200, v: 1 } }, hours: new Array(24).fill(0) },
   } };
   const s = storage.summarizeSnapshot(snap);
-  assert.deepEqual(s, { dayCount: 2, firstDay: '2025-05-01', lastDay: '2025-05-03', totalSeconds: 350, siteCount: 2 });
-  assert.deepEqual(storage.summarizeSnapshot({ days: {} }), { dayCount: 0, firstDay: null, lastDay: null, totalSeconds: 0, siteCount: 0 });
+  assert.deepEqual(s, { dayCount: 2, firstDay: '2025-05-01', lastDay: '2025-05-03', totalSeconds: 350, siteCount: 2, device: '', synced: false });
+  assert.deepEqual(storage.summarizeSnapshot({ days: {} }), { dayCount: 0, firstDay: null, lastDay: null, totalSeconds: 0, siteCount: 0, device: '', synced: false });
+  const writer = (extra) => { const x = storage.summarizeSnapshot({ ...snap, ...extra }); return [x.device, x.synced]; };
+  assert.deepEqual(writer({ device: 'abc-123-device', settings: { merge: { enabled: true } } }), ['abc-123-device', true]);
+  assert.deepEqual(writer({ device: 'abc-123-device', remote: {} }), ['abc-123-device', true]);
+  assert.deepEqual(writer({ device: '../evil', settings: { merge: { enabled: false } } }), ['', false]);
 });
 
 // ---------- map settings (deepMerge can add/overwrite keys but never delete them) ----------
@@ -437,7 +442,7 @@ test('decryptJSON still restores a legacy envelope encrypted at the old (150k) i
 test('a malformed encrypted envelope (bad salt) fails gracefully, not with a raw throw', async () => {
   const env = await crypto.encryptJSON({ x: 1 }, 'pw');
   const malformed = { ...env, salt: 'not-valid-base64!!!' };
-  await assert.rejects(() => crypto.decryptJSON(malformed, 'pw'), /סיסמת הפענוח שגויה או שהקובץ פגום/);
+  await assert.rejects(() => crypto.decryptJSON(malformed, 'pw'), (e) => e.code === 'BAD_PASSPHRASE');
 });
 
 // ---------- secrets never leave the device inside a snapshot ----------

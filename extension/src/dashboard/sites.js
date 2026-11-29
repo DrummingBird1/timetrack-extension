@@ -5,11 +5,8 @@
 // domains renders instantly and re-renders cheaply on every keystroke. Selection is
 // kept as a set of domains, so "select all" covers the whole filtered list — not only
 // the rows that happen to be in the DOM.
-import {
-  saveSettings, setSettingsMapEntries, removeSettingsMapEntries,
-  setSettingsMapEntry, removeSettingsMapEntry,
-} from '../lib/storage.js';
-import { formatDuration, esc } from '../lib/utils.js';
+import { setSettingsMapEntries, removeSettingsMapEntries, setSettingsMapEntry, removeSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
+import { formatDuration, esc, ruleCovers } from '../lib/utils.js';
 import { categorize, categoryDef, CATEGORY_ORDER } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, sitesSource, iconFor, toast, send } from './core.js';
@@ -28,6 +25,8 @@ function buildRow(s) {
   const def = categoryDef(catKey);
   const pct = ((s.t / view.total) * 100).toFixed(1);
   const limit = settings.siteLimits[s.domain] || '';
+  // A limit on the multi-product domain applies here too; show it as the empty field's hint.
+  const inherited = Object.keys(settings.siteLimits).find((rule) => rule !== s.domain && ruleCovers(rule, s.domain));
   const isPinned = view.pinned.has(s.domain);
   const tr = document.createElement('tr');
   tr.dataset.domain = s.domain;
@@ -40,7 +39,7 @@ function buildRow(s) {
     <td>${formatDuration(s.t)}</td>
     <td>${s.v}</td>
     <td><div class="share-mini"><div class="bar"><div class="fill" style="width:${pct}%"></div></div><span>${pct}%</span></div></td>
-    <td><input type="number" class="limit-input" min="0" placeholder="—" value="${esc(limit)}" data-domain="${esc(s.domain)}" aria-label="${esc(t('th.limit'))}: ${esc(s.domain)}"></td>`;
+    <td><input type="number" class="limit-input" min="0" placeholder="${inherited ? settings.siteLimits[inherited] : '—'}"${inherited ? ` title="${esc(t('sites.limitFrom', { d: inherited, n: settings.siteLimits[inherited] }))}"` : ''} value="${esc(limit)}" data-domain="${esc(s.domain)}" aria-label="${esc(t('th.limit'))}: ${esc(s.domain)}"></td>`;
   return tr;
 }
 
@@ -122,9 +121,8 @@ async function changeLimit(input) {
 }
 
 async function togglePin(domain) {
-  const set = new Set(settings.pinnedSites || []);
-  if (set.has(domain)) set.delete(domain); else set.add(domain);
-  setSettings(await saveSettings({ pinnedSites: [...set] }));
+  const pinned = (settings.pinnedSites || []).includes(domain);
+  setSettings(await updateSettingsList('pinnedSites', (list) => (pinned ? list.filter((d) => d !== domain) : [...new Set([...list, domain])])));
   renderSites();
 }
 
@@ -140,12 +138,12 @@ async function applyBulk(kind, value) {
       ? await setSettingsMapEntries('siteLimits', Object.fromEntries(domains.map((d) => [d, minutes])))
       : await removeSettingsMapEntries('siteLimits', domains));
   } else if (kind === 'untrack') {
-    setSettings(await saveSettings({ blacklist: [...new Set([...settings.blacklist, ...domains])] }));
+    setSettings(await updateSettingsList('blacklist', (list) => [...new Set([...list, ...domains])]));
   } else if (kind === 'pin') {
-    setSettings(await saveSettings({ pinnedSites: [...new Set([...(settings.pinnedSites || []), ...domains])] }));
+    setSettings(await updateSettingsList('pinnedSites', (list) => [...new Set([...list, ...domains])]));
   } else if (kind === 'unpin') {
     const drop = new Set(domains);
-    setSettings(await saveSettings({ pinnedSites: (settings.pinnedSites || []).filter((d) => !drop.has(d)) }));
+    setSettings(await updateSettingsList('pinnedSites', (list) => list.filter((d) => !drop.has(d))));
   } else {
     return;
   }

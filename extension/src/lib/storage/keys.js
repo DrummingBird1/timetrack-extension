@@ -3,7 +3,9 @@
 
 // v2: per-domain hourly map `dh`.  v3: optional per-day session logs (ttt_sess_<day>).
 // Both are additive — old records need no rewrite.
-export const SCHEMA_VERSION = 4;
+// v5: other devices' days may be cached beside this device's (ttt_remote_*), and backups carry them
+// in a `remote` section. This device's own records are unchanged.
+export const SCHEMA_VERSION = 5;
 
 export const K = {
   SETTINGS: 'ttt_settings',
@@ -14,6 +16,15 @@ export const K = {
   day: (key) => `ttt_day_${key}`,
   sess: (key) => `ttt_sess_${key}`,
   FOCUS_LOG: 'ttt_focuslog',
+  MIGRATION_BACKUP: 'ttt_migration_backup',   // the copy a running migration can fall back to
+  NOTIFIED: 'ttt_notified',       // limit notifications already sent
+  SNOOZED: 'ttt_snoozed',         // storage.session: snoozed limit notifications
+  BACKUP_STATE: 'ttt_backup_state',   // per-target backup records (see ../backup/state.js)
+  MERGE: 'ttt_merge',             // other devices: who they are and which days are cached (see remote.js)
+  remote: (device, key) => `ttt_remote_${device}_${key}`,
+  MERGE_OUT: 'ttt_merge_out',     // what this device has published, and each channel's state (see ../sync/engine.js)
+  SHARED: 'ttt_shared',           // history of tag and category changes (see sharing.js)
 };
 export const SESS_PREFIX = 'ttt_sess_';
+export const REMOTE_PREFIX = 'ttt_remote_';
 export const DAY_PREFIX = 'ttt_day_';

@@ -1,6 +1,7 @@
 // Dashboard entry point: theme/language, tab routing, range picker and startup.
 import { getSettings, saveSettings } from '../lib/storage.js';
-import { dayKey, parseDayKey, addDays } from '../lib/utils.js';
+import { dayKey, parseDayKey, addDays, cleanDomain } from '../lib/utils.js';
+import { openSiteDetail } from './siteDetail.js';
 import { setLang, getLang, t, dir, localize } from '../lib/i18n.js';
 import {
   $, $$, settings, setSettings, setCurrentRange, currentTab, setCurrentTab, siteAllHistory, setSiteAllHistory, setAllCache,
@@ -13,6 +14,8 @@ import { wireCustomCompare } from './compare.js';
 import { wireDemo, updateDemoBanner } from './demo.js';
 import { wireProductNote, updateProductNote } from './productNote.js';
 import { wirePalette } from './palette.js';
+import { wireLiveRefresh } from './liveRefresh.js';
+import { renderDevicesNote } from './devices.js';
 import { wireWelcome, showWelcome } from './welcome.js';
 import { fillSettingsForm, filterSettings, renderStorageInfo, wireSettings } from './settings.js';
 
@@ -28,6 +31,7 @@ async function applyLanguage() {
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   localize(document);
+  document.title = `TimeTrack — ${t('doc.dashboard')}`;
   $('#pageTitle').textContent = t(`title.${currentTab}`);
   $('#pageSubtitle').textContent = t(`sub.${currentTab}`);
 }
@@ -73,6 +77,7 @@ async function refresh() {
   renderCurrentTab();
   updateDemoBanner();
   updateProductNote();
+  renderDevicesNote();
 }
 
 async function updateTrackState() {
@@ -88,6 +93,17 @@ async function updateTrackState() {
     el.classList.remove('live');
     el.textContent = t('track.paused');
   }
+}
+
+/** "#site=example.com" (a row clicked in the popup) opens that site's details. The text is untrusted. */
+function openLinkedSite() {
+  const match = /^#site=(.+)$/.exec(location.hash);
+  if (!match) return;
+  let domain = '';
+  try { domain = cleanDomain(decodeURIComponent(match[1])); } catch { /* not a valid escape sequence */ }
+  if (!domain) return;
+  switchTab('sites');
+  openSiteDetail(domain);
 }
 
 // ---------------- init ----------------
@@ -149,6 +165,7 @@ async function init() {
   wirePalette();
   wireWelcome();
   wireCustomCompare();
+  wireLiveRefresh();
 
   // modal dismissal
   $('#siteModal').addEventListener('click', (e) => { if (e.target.id === 'siteModal') closeModal(); });
@@ -163,10 +180,12 @@ async function init() {
   if (location.hash === '#settings') switchTab('settings');
   else switchTab('overview');
   if (location.hash === '#welcome') showWelcome();
+  openLinkedSite();
 
   updateTrackState();
   updateDemoBanner();
   updateProductNote();
+  renderDevicesNote();
   setInterval(updateTrackState, 30000);
 
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {

@@ -49,6 +49,7 @@ test('dashboard in an RTL language (Arabic) has no accessibility violations', as
   await ext.saveSettings({ theme: 'dark', language: 'ar' });
   const page = await ext.openPage('src/dashboard/dashboard.html');
   await page.waitForSelector('#summaryCards .stat-card');
+  await new Promise((r) => setTimeout(r, 400));                 // the tab fades in; colours are read once it has
   const violations = await scan(page);
   await page.close();
   assert.deepEqual(violations, [], `\n${violations.join('\n')}`);
@@ -88,7 +89,12 @@ for (const [theme, language] of [['dark', 'en'], ['light', 'ar']]) {
 }
 
 test('popup has no accessibility violations', async () => {
-  await ext.saveSettings({ language: 'en' });
+  await ext.saveSettings({ language: 'en', dailyLimitMinutes: 600 });   // with a limit row, and site rows with their buttons
+  await ext.run(async (url) => {
+    const s = await import(url);
+    const { dayKey } = await import(url.replace('storage.js', 'utils.js'));
+    await s.addTime({ dateKey: dayKey(), domain: 'github.com', seconds: 900, hour: 9 });
+  }, `${ext.base}src/lib/storage.js`);
   const page = await ext.openPage('src/popup/popup.html', { viewport: { width: 380, height: 640 } });
   await page.waitForSelector('#todayTotal');
   const violations = await scan(page);

@@ -298,6 +298,66 @@ test('backup → restore: an encrypted backup asks for the passphrase when this 
   assert.equal(await text('#restoreModalCard .detail-stat:nth-child(4) .v'), yes, 'preview reports the backup as encrypted');
 });
 
+test('restore preview: "merge" is the default and keeps the settings; "replace" says what it would delete', async () => {
+  await ext.saveSettings({ backup: { syncEnabled: true } });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#backupNow');
+  await waitFor(async () => ext.run(async () => !!(await chrome.storage.sync.get('ttt_sync_meta')).ttt_sync_meta), { message: 'sync backup' });
+  await ext.run(async (url) => (await import(url)).addTime({ dateKey: '2099-01-01', domain: 'only-here.example.com', seconds: 60, hour: 9 }), `${ext.base}src/lib/storage.js`);
+
+  await page.click('#restoreSync');
+  await page.waitForSelector('#restoreModal:not(.hidden) #restoreModeSelect');
+  assert.equal(await page.$eval('#restoreModeSelect', (e) => e.value), 'merge');
+  assert.equal(await page.$eval('#restoreSettingsToo', (e) => e.checked), false);
+  assert.ok(await page.$('#restoreLost.hidden'), 'a merge deletes nothing');
+
+  await page.select('#restoreModeSelect', 'replace');
+  await page.waitForSelector('#restoreLost:not(.hidden)');
+  assert.match(await text('#restoreLost'), /1/, 'the one day the backup does not hold');
+  assert.equal(await page.$eval('#restoreSettingsToo', (e) => e.checked), true);
+  await page.click('#restoreModalCancel');
+});
+
+test('restore: when the stored passphrase no longer opens the backup, the old one can be typed in', async () => {
+  await ext.saveSettings({ backup: { syncEnabled: true, encrypt: true, passphrase: 'the-old-passphrase' } });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#backupNow');
+  await waitFor(async () => ext.run(async () => (await chrome.storage.sync.get('ttt_sync_meta')).ttt_sync_meta?.encrypted === true), { message: 'encrypted backup' });
+
+  await ext.saveSettings({ backup: { passphrase: 'a-newer-passphrase' } });
+  ext.promptAnswer = 'the-old-passphrase';
+  ext.dialogs.length = 0;
+  await page.reload();
+  await openTab('settings');
+  await page.click('#restoreSync');
+  await page.waitForSelector('#restoreModal:not(.hidden) .detail-stat');
+  assert.equal(ext.dialogs.filter((d) => d.type === 'prompt').length, 1);
+  await page.click('#restoreModalCancel');
+});
+
+test('import: "replace" from a file asks for confirmation, and the settings box follows the mode', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
+  try {
+    await openTab('settings');
+    const small = buildSnapshot({ days: 3, seed: 4 });
+    delete small.integrity;
+    const file = path.join(dir, 'replace.json');
+    fs.writeFileSync(file, JSON.stringify(small));
+    ext.dialogs.length = 0;
+    await page.select('#importMode', 'replace');
+    assert.equal(await page.$eval('#importSettingsToo', (e) => e.checked), true, 'settings follow "replace"');
+    await (await page.$('#importFile')).uploadFile(file);
+    await waitFor(async () => (await dayData()).idx.length === Object.keys(small.days).length, { message: 'replaced' });
+    assert.ok(ext.dialogs.some((d) => d.type === 'confirm'), 'asked before deleting');
+    await page.select('#importMode', 'merge');
+    assert.equal(await page.$eval('#importSettingsToo', (e) => e.checked), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('export: a JSON snapshot never contains the passphrase or the endpoint token', async () => {
   await ext.saveSettings({ backup: { encrypt: true, passphrase: 'top-secret-passphrase', endpointToken: 'bearer-secret-token' } });
   const json = await ext.run(async (url) => JSON.stringify(await (await import(url)).exportAll()), `${ext.base}src/lib/storage.js`);
@@ -670,14 +730,12 @@ test('onboarding: three steps, quick setup saves through Settings, back and skip
   }
 });
 
-test('onboarding: demo data refuses to mix with existing history', async () => {
+test('onboarding: with existing history the welcome screen offers no demo data', async () => {
   await page.goto(`${ext.base}src/dashboard/dashboard.html#welcome`);
   await page.reload();
   await page.waitForSelector('#welcomeModal:not(.hidden)');
-  const before = (await dayData()).idx.length;
-  await page.click('#welcomeDemo');
-  await page.waitForSelector('#toast.show.error');
-  assert.equal((await dayData()).idx.length, before);
+  assert.ok((await dayData()).idx.length > 0);
+  await page.waitForSelector('#welcomeDemo.hidden');
   assert.ok(await page.$('#demoBanner.hidden'));
 });
 
@@ -771,7 +829,7 @@ test('local backup: the worker writes backup files into the chosen folder, rotat
   });
   const names = await listing();
   assert.equal(names.length, 1);
-  assert.match(names[0], /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+  assert.match(names[0], /^timetrack-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-f]{8}\.json$/);
 
   // The file is a real, verifiable backup.
   const verdict = await page.evaluate(async (libUrl, integrityUrl, settingsDefaults) => {
@@ -789,6 +847,164 @@ test('local backup: the worker writes backup files into the chosen folder, rotat
   const failed = await ext.message('runBackup');
   assert.equal(failed.ok, false);
   await ext.run(async (url) => (await import(url)).saveSettings({ backup: { localEnabled: false } }), `${ext.base}src/lib/storage.js`);
+});
+
+test('"Back up now" does not report success when the backup failed', async () => {
+  await ext.saveSettings({ backup: { endpointUrl: 'https://127.0.0.1:1/hook' } });   // nothing listens there
+  await openTab('settings');
+  await page.evaluate(() => document.querySelector('#toast').classList.remove('show', 'success', 'error'));
+  await page.click('#backupNow');
+  await page.waitForFunction(() => /failed|נכשל/i.test(document.querySelector('#toast').textContent), { timeout: 15000 });
+  assert.match(await page.$eval('#toast', (el) => el.className), /error/);
+  await ext.saveSettings({ backup: { endpointUrl: '' } });
+});
+
+async function runPaletteCommand(query) {
+  await page.keyboard.down('Control');
+  await page.keyboard.press('k');
+  await page.keyboard.up('Control');
+  await page.waitForSelector('#paletteModal:not(.hidden)');
+  await page.type('#paletteInput', query);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#paletteModal.hidden');
+}
+
+test('command palette: "turn tracking off" works before Settings was ever opened, and turns it back on', async () => {
+  await ext.saveSettings({ language: 'en', enabled: true });
+  await page.reload();
+  await page.waitForSelector('#summaryCards .stat-card');
+  await runPaletteCommand('tracking on / off');
+  await waitFor(async () => (await ext.getSettings()).enabled === false, { message: 'tracking turned off' });
+  await runPaletteCommand('tracking on / off');
+  await waitFor(async () => (await ext.getSettings()).enabled === true, { message: 'tracking turned on' });
+});
+
+test('an open dashboard follows changes made elsewhere, without overwriting a field being typed in', async () => {
+  await openTab('settings');
+  await ext.saveSettings({ theme: 'light', dailyGoalMinutes: 123 });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', { timeout: 8000 });
+  await page.waitForFunction(() => document.querySelector('#setDailyGoal').value === '123', { timeout: 8000 });
+
+  await page.focus('#setDailyGoal');
+  await page.$eval('#setDailyGoal', (e) => { e.value = '45'; });          // half-way through typing
+  await ext.saveSettings({ dailyGoalMinutes: 200 });
+  await sleep(2000);
+  assert.equal(await page.$eval('#setDailyGoal', (e) => e.value), '45');
+  await page.$eval('#setDailyGoal', (e) => e.blur());
+  await page.waitForFunction(() => document.querySelector('#setDailyGoal').value !== '45', { timeout: 8000 });
+});
+
+test('site details: a site covered by a "never track" rule on its main domain says so instead of offering a switch', async () => {
+  await ext.run(async (url) => {
+    const st = await import(url);
+    const { dayKey } = await import(url.replace('storage.js', 'utils.js'));
+    await st.addTime({ dateKey: dayKey(), domain: 'mail.google.com', seconds: 900, hour: 9 });
+    await st.updateSettingsList('blacklist', () => ['google.com']);
+    await st.setSettingsMapEntry('siteLimits', 'google.com', 30);
+  }, `${ext.base}src/lib/storage.js`);
+  await page.reload();
+  await openTab('sites');
+  await page.waitForSelector('#sitesBody tr input.limit-input[data-domain="mail.google.com"]');
+  assert.equal(await page.$eval('input.limit-input[data-domain="mail.google.com"]', (e) => e.placeholder), '30');
+  await page.evaluate(() => [...document.querySelectorAll('#sitesBody tr')].find((tr) => tr.querySelector('[data-domain="mail.google.com"]')).querySelector('.site-cell').click());
+  await page.waitForSelector('#siteModal:not(.hidden) #detailCovered');
+  assert.match(await text('#detailCovered'), /google\.com/);
+  assert.equal(await page.$('#detailTrackToggle'), null);
+});
+
+test('page titles and file errors follow the chosen language', async () => {
+  await ext.saveSettings({ language: 'fr' });
+  await page.reload();
+  await page.waitForFunction(() => document.title === 'TimeTrack — Tableau de bord', { timeout: 8000 });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
+  try {
+    await openTab('settings');
+    await page.select('#importScope', 'settings');
+    const file = path.join(dir, 'no-settings.json');
+    fs.writeFileSync(file, JSON.stringify({ app: 'TimeTrack', days: {} }));
+    await (await page.$('#importFile')).uploadFile(file);
+    await page.waitForFunction(() => /aucun réglage/.test(document.querySelector('#toast').textContent), { timeout: 8000 });
+    await page.select('#importScope', 'all');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('tags: a tag can be edited and renamed; empty numbers keep what it had', async () => {
+  await ext.saveSettings({ language: 'en' });
+  await page.reload();
+  await openTab('settings');
+  await page.type('#tagName', 'Work');
+  await page.type('#tagDomains', 'github.com');
+  await page.type('#tagBudget', '300');
+  await page.type('#tagDaily', '60');
+  await page.click('#tagAdd');
+  await waitFor(async () => (await ext.getSettings()).tagDailyLimits.Work === 60, { message: 'tag with both numbers saved' });
+
+  await page.waitForSelector('#tagList .cat-chip .edit');
+  await page.click('#tagList .cat-chip .edit');
+  assert.equal(await page.$eval('#tagName', (e) => e.value), 'Work');
+  assert.match(await page.$eval('#tagBudget', (e) => e.placeholder), /^300 \S/);   // the number with its unit
+  await page.$eval('#tagName', (e) => { e.value = 'Job'; });
+  await page.type('#tagDaily', '0');
+  await page.click('#tagAdd');
+  await waitFor(async () => !!(await ext.getSettings()).tags.Job, { message: 'renamed' });
+  const s = await ext.getSettings();
+  assert.deepEqual([Object.keys(s.tags), s.tagBudgets, s.tagDailyLimits], [['Job'], { Job: 300 }, {}]);
+  await page.waitForFunction(() => document.querySelector('#tagCancel').classList.contains('hidden'));
+});
+
+test('the welcome tour can be shown again; with history it offers no demo data and keeps a custom goal', async () => {
+  await ext.saveSettings({ language: 'en', dailyGoalMinutes: 45 });
+  await page.reload();
+  await openTab('settings');
+  await page.click('#replayWelcome');
+  await page.waitForSelector('#welcomeModal:not(.hidden)');
+  await page.waitForSelector('#welcomeDemo.hidden');
+  await page.click('#welcomeNext1');
+  assert.equal(await page.$eval('#wGoal', (e) => e.value), '45');
+  await page.click('#welcomeSkip');
+  await page.waitForSelector('#welcomeModal.hidden');
+  assert.equal((await ext.getSettings()).dailyGoalMinutes, 45);
+});
+
+test('popup: limits show their progress, a site can be stopped and brought back, and its row opens the details', async () => {
+  await ext.saveSettings({ language: 'en', dailyLimitMinutes: 20, blacklist: [] });
+  await ext.run(async (url) => {
+    const s = await import(url);
+    const { dayKey } = await import(url.replace('storage.js', 'utils.js'));
+    await s.addTime({ dateKey: dayKey(), domain: 'popup-site.example', seconds: 100000 / 2, hour: 9 });
+  }, `${ext.base}src/lib/storage.js`);
+  const popup = await ext.openPage('src/popup/popup.html', { viewport: { width: 380, height: 700 } });
+  await popup.waitForSelector('#limitList .limit-row [role="progressbar"]');
+  assert.equal(await popup.$eval('#limitList [role="progressbar"]', (e) => e.getAttribute('aria-valuenow')), '100');
+  assert.ok(await popup.$('#limitList .limit-fill.over'));
+
+  const row = '#topList .top-row:first-child';
+  await popup.waitForSelector(`${row} .top-block:not([disabled])`);
+  await popup.click(`${row} .top-block`);
+  await waitFor(async () => (await ext.getSettings()).blacklist.includes('popup-site.example'), { message: 'site stopped' });
+  await popup.waitForSelector('#undoBar:not(.hidden)');
+  await popup.waitForSelector(`${row} .top-block[disabled]`);
+  await popup.click('#undoBtn');
+  await waitFor(async () => !(await ext.getSettings()).blacklist.includes('popup-site.example'), { message: 'undone' });
+
+  const opened = ext.browser.waitForTarget((target) => target.url().includes('dashboard.html#site=popup-site.example'), { timeout: 10000 });
+  await popup.waitForSelector(`${row} .top-block:not([disabled])`);      // the list has been redrawn
+  await popup.click(`${row} .top-open`);
+  const dashboard = await (await opened).page();
+  await dashboard.waitForSelector('#siteModal:not(.hidden)', { timeout: 10000 });
+  assert.match(await dashboard.$eval('#siteModalCard h3', (e) => e.textContent), /popup-site\.example/);
+  await dashboard.close();
+  if (!popup.isClosed()) await popup.close();
+});
+
+test('a site address from the link is treated as untrusted text', async () => {
+  await ext.saveSettings({ language: 'en' });
+  const other = await ext.openPage(`src/dashboard/dashboard.html#site=${encodeURIComponent('<img src=x onerror=alert(1)>')}`);
+  await other.waitForSelector('#summaryCards .stat-card');
+  assert.ok(await other.$('#siteModal.hidden'));
+  await other.close();
 });
 
 // ------------------------------------------------------ command palette

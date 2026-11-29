@@ -320,6 +320,101 @@ test('a weekly tag budget fires its 80% warning and reached notification once ea
   await Promise.all([chrome.storage.local.remove('ttt_notified'), chrome.storage.session.remove('ttt_snoozed')]);
 });
 
+// ---------------------------------------------------------------- 2.1: rules on multi-product domains, tag snooze
+const secondsOf = async (domain) => (await storage.getDay(dayKey()))?.domains[domain]?.t || 0;
+
+test('"never track google.com" also stops Gmail', async () => {
+  await storage.saveSettings({ blacklist: ['google.com'] });
+  activeTab.url = 'https://mail.google.com/mail/u/0';
+  await send({ type: 'flush' });
+  const before = await secondsOf('mail.google.com');
+  clock += 60_000;
+  await send({ type: 'flush' });
+  assert.equal(await secondsOf('mail.google.com'), before);
+  await storage.saveSettings({ blacklist: [] });
+  activeTab.url = 'https://youtube.com/watch?v=1';
+  await send({ type: 'flush' });
+});
+
+test('a daily limit on google.com counts all its products together, and a product keeps its own limit too', async () => {
+  const today = dayKey();
+  await chrome.storage.local.remove([`ttt_day_${today}`, 'ttt_index', 'ttt_notified']);
+  await storage.saveSettings({ notifyLimits: true, dailyLimitMinutes: 0 });
+  await storage.setSettingsMapEntry('siteLimits', 'google.com', 10);
+  await storage.setSettingsMapEntry('siteLimits', 'mail.google.com', 5);
+  await storage.addTime({ dateKey: today, domain: 'docs.google.com', seconds: 400, hour: 12 });
+  await storage.addTime({ dateKey: today, domain: 'mail.google.com', seconds: 250, hour: 12 });   // 650 of 600; mail 250 of 300
+  activeTab.url = 'https://mail.google.com/';
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  const ids = createdNotifications.map((n) => n.id);
+  assert.ok(ids.includes(`site:${today}:google.com`), ids.join());
+  assert.ok(ids.includes(`site:${today}:mail.google.com:80`), ids.join());
+  await storage.removeSettingsMapEntry('siteLimits', 'google.com');
+  await storage.removeSettingsMapEntry('siteLimits', 'mail.google.com');
+  activeTab.url = 'https://youtube.com/watch?v=1';
+  await send({ type: 'flush' });
+});
+
+test('the snooze button on a tag-budget notification works', async () => {
+  const { startOfWeek } = await import('../../extension/src/lib/utils.js');
+  const today = dayKey();
+  const weekKey = dayKey(startOfWeek(new Date(), 0));
+  await chrome.storage.local.remove([`ttt_day_${today}`, 'ttt_index', 'ttt_notified']);
+  await chrome.storage.session.remove('ttt_snoozed');
+  await storage.saveSettings({ weekStart: 0, notifyLimits: true });
+  await storage.setSettingsMapEntry('tags', 'Fun', ['youtube.com']);
+  await storage.setSettingsMapEntry('tagBudgets', 'Fun', 10);
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 500, hour: 12 });
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  const warn = `tag:${weekKey}:Fun:80`;
+  assert.ok(createdNotifications.some((n) => n.id === warn));
+  await chrome.notifications.onButtonClicked._fire(warn, 0);
+  await settle();
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 200, hour: 12 });   // over the budget
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  assert.deepEqual(createdNotifications.filter((n) => n.id.startsWith('tag:')), []);
+  await storage.removeSettingsMapEntry('tagBudgets', 'Fun');
+  await storage.removeSettingsMapEntry('tags', 'Fun');
+  await Promise.all([chrome.storage.local.remove('ttt_notified'), chrome.storage.session.remove('ttt_snoozed')]);
+});
+
+test('a daily limit on a tag warns at 80%, notifies at 100%, once each, and can be snoozed', async () => {
+  const today = dayKey();
+  await chrome.storage.local.remove([`ttt_day_${today}`, 'ttt_index', 'ttt_notified']);
+  await chrome.storage.session.remove('ttt_snoozed');
+  await storage.saveSettings({ notifyLimits: true, dailyLimitMinutes: 0 });
+  await storage.setSettingsMapEntry('tags', 'Video', ['youtube.com']);
+  await storage.setSettingsMapEntry('tagDailyLimits', 'Video', 10);
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 500, hour: 12 });
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  const warn = `tagday:${today}:Video:80`;
+  const own = () => createdNotifications.filter((n) => n.id.startsWith('tagday:'));
+  assert.deepEqual(own().map((n) => n.id), [warn]);
+  assert.match(own()[0].opts.message, /Video/);
+  await chrome.notifications.onButtonClicked._fire(warn, 0);
+  await settle();
+  await storage.addTime({ dateKey: today, domain: 'youtube.com', seconds: 200, hour: 12 });
+  createdNotifications = [];
+  await send({ type: 'flush' });
+  await settle();
+  assert.deepEqual(own(), [], 'snoozed');
+  await chrome.storage.session.remove('ttt_snoozed');
+  await send({ type: 'flush' });
+  await settle();
+  assert.deepEqual(own().map((n) => n.id), [`tagday:${today}:Video`]);
+  await storage.removeSettingsMapEntry('tagDailyLimits', 'Video');
+  await storage.removeSettingsMapEntry('tags', 'Video');
+  await Promise.all([chrome.storage.local.remove('ttt_notified'), chrome.storage.session.remove('ttt_snoozed')]);
+});
+
 // ---------------------------------------------------------------- 1.7: alarms, hourly jobs, incognito
 test('the tick and backup alarms are each created exactly once on the first start', () => {
   assert.deepEqual([...alarmCreates].sort(), ['ttt_backup', 'ttt_tick']);
@@ -394,6 +489,7 @@ test('a backup that keeps failing raises one stale-backup notification a day, an
   Date.now = () => clock;
   try {
     await storage.saveSettings({ backupWarnDays: 3, backup: { endpointUrl: 'https://backup.example/in', lastBackup: clock - 5 * 86_400_000 } });
+    await chrome.storage.local.remove('ttt_backup_state');   // as on an upgrade: the target inherits the old date
     await chrome.storage.local.remove('ttt_notified');
     const stale = (list) => list.filter((n) => /הגיבוי לא מצליח|aren't succeeding/.test(n.opts?.title || ''));
     createdNotifications = [];

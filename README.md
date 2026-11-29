@@ -27,8 +27,8 @@ analytics, goals, cloud backup, and data export.
 **[📋 Changelog](CHANGELOG.md)** ·
 **[🔒 Privacy Policy](store-assets/PRIVACY.md)**
 
-> All data stays **local** on your device. Nothing is sent anywhere unless you
-> explicitly enable cloud backup.
+> All data is stored **locally** on your device. Nothing is sent anywhere unless you
+> turn on a backup, or sync between your own computers, to a place you control.
 
 🗺 **Planned work: see [ROADMAP.md](ROADMAP.md).**
 
@@ -76,13 +76,14 @@ analytics, goals, cloud backup, and data export.
   optional AES-256 passphrase encryption (zero-knowledge, with a **passphrase
   strength meter**), and a **preview before restoring** (day range, total time,
   site count) so you never restore blind.
-- **Tags, achievements & command palette** — group sites into your own tags with weekly budgets, earn local achievements, jump anywhere with Ctrl/Cmd+K, and get smarter insights (late-night use, new sites, your most productive hour).
+- **Tags, achievements & command palette** — group sites into your own tags with daily limits and weekly budgets, earn local achievements, jump anywhere with Ctrl/Cmd+K, and get smarter insights (late-night use, new sites, your most productive hour).
 - **More ways to protect your data** — scheduled backups to a folder on your computer or a WebDAV server with version history, verify a backup file without restoring it, restore just a date range or just the settings, weekly or monthly HTML reports, and a warning when backups stop working.
+- **Sync between your computers** — optional and off by default: through your WebDAV folder, a folder that Dropbox or Drive keeps in step, or Google sync (recent days only). Time, tags and categories appear together, limits and goals count the total, you see what each computer brings before connecting, and it follows your backup encryption.
 - **Export/import** — JSON (full backup) and CSV (everything, or just the
   current view).
 - **Six languages** — Hebrew, English, Arabic, Russian, Spanish, and French,
   with live switching.
-- **Privacy** — no host permissions, no external tracking, no involuntary
+- **Privacy** — no required host permissions, no external tracking, no involuntary
   network calls (icons are generated locally), automatic deletion of old data.
 - **Weekly category budgets** — cap the time per category each week, with progress bars on the Overview and 80% / 100% notifications.
 - **More analytics** — a weekly focus-score trend with your best week, a goal-met streak, and a comparison of any two date ranges with the biggest per-site changes.
@@ -94,8 +95,8 @@ analytics, goals, cloud backup, and data export.
 
 ## 🚀 Installation
 
-Since the extension isn't in the Chrome Web Store yet, install it in developer
-mode:
+To run the code in this repository (the Chrome Web Store may carry an earlier
+version), load it in developer mode:
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode** (top-right corner)
@@ -114,6 +115,8 @@ the dashboard.
   days are trimmed if needed, but your local data stays complete).
 - **Custom server** — enter a URL (and optional token) for an endpoint you
   control; the extension `POST`s the full backup to it.
+- **WebDAV or a folder** — every backup to your WebDAV server, or to a folder on your computer, is a new file, so earlier versions are kept.
+- **Sync between computers** — under "Sync between your devices" in Settings, choose a channel and press "Connect"; a preview comes first. Do the same on each computer.
 - **File** — you can always export JSON/CSV manually and save it wherever you
   like.
 
@@ -131,7 +134,7 @@ pnpm test:e2e                                # real-browser tests
 pwsh build.ps1                               # builds the upload zip from extension/
 ```
 
-For architecture, the data model, and a full file map, see **[CLAUDE.md](CLAUDE.md)**; to contribute (or add a language), see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+For architecture, the data model, and a full file map, see **[AGENTS.md](AGENTS.md)**; to contribute (or add a language), see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## 📁 Structure
 
@@ -163,4 +166,4 @@ archive/                 ← superseded assets (old images/build versions)
 | `notifications` | Alerts for time limits |
 | `favicon` (optional) | Real site icons from Chrome's local cache — only if manually enabled |
 
-No `host` permission, and no access to page content — only the domain name.
+No required `host` permission, and no access to page content, only the domain name. Access to your own WebDAV or backup server is optional: Chrome asks only when you press the button for it. It is used for your backups and device sync only.

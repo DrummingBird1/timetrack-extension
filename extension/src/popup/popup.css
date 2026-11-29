@@ -145,7 +145,23 @@ body {
 
 /* Top sites */
 .top-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.top-row { display: flex; align-items: center; gap: 10px; }
+.top-row { display: flex; align-items: center; gap: 6px; }
+.top-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; border: none; border-radius: 6px; padding: 2px 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.top-open:hover .name { text-decoration: underline; }
+.top-block { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; background: none; border: none; border-radius: 6px; color: var(--text-dim); cursor: pointer; }
+.top-block:hover { background: var(--surface-3); color: var(--text); }
+.top-block:disabled { opacity: 0.35; cursor: default; }
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 12px; }
+.undo-bar button { background: none; border: none; font: inherit; font-weight: 700; color: var(--text); text-decoration: underline; cursor: pointer; }
+.limits { margin-bottom: 14px; }
+.limit-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.limit-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; margin-bottom: 4px; }
+.limit-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.limit-used { color: var(--text-dim); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.limit-track { height: 7px; background: var(--surface-3); border-radius: 6px; overflow: hidden; }
+.limit-fill { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.limit-fill.near { background: var(--warn); }
+.limit-fill.over { background: #ef4444; }
 .top-row img { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; background: var(--surface-3); }
 .top-row .name { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 36%; }
 .top-row .bar-wrap { flex: 1; height: 8px; background: var(--surface-3); border-radius: 6px; overflow: hidden; }
@@ -174,3 +190,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Totals that include other devices say so */
+.devices-note { margin: 6px 14px 8px; font-size: 11px; line-height: 1.45; color: var(--text-dim); }

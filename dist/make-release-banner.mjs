@@ -9,7 +9,7 @@
 // rather than just a re-labeled template. Add a new icon to THEMES below for
 // releases that don't fit the existing ones; run this for every future release
 // and commit the output to store-assets/promo/releases/v<version>.svg (see the
-// "Release banners" note in CLAUDE.md).
+// "Release banners" note in AGENTS.md).
 
 import { markSvg } from './tools/brand.mjs';
 import fs from 'node:fs';
@@ -25,6 +25,7 @@ if (!version || !themeKey || !tagline) {
 
 // 24x24-viewBox icon paths, same hand-rolled style as the dashboard's own nav icons.
 const THEMES = {
+  devices: '<path d="M4 5a2 2 0 012-2h11a2 2 0 012 2v2h-2V5H6v9h6v2H4a1 1 0 01-1-1v-1h1V5zm-3 12h11v2H3a2 2 0 01-2-2z"/><path d="M15 9h6a2 2 0 012 2v8a2 2 0 01-2 2h-6a2 2 0 01-2-2v-8a2 2 0 012-2zm0 2v7h6v-7h-6z"/>', // sync between devices
   timer: '<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 11h-2V6h2v5l4 2-1 1.7L13 13z"/>', // focus mode
   search: '<path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 119.5 5a4.5 4.5 0 010 9z"/>', // reachability / discoverability
   shield: '<path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4zm0 2.2L6 7v5c0 3.7 2.4 6.7 6 7.8 3.6-1.1 6-4.1 6-7.8V7l-6-2.8z"/><path d="M11 12.5l-1.8-1.8-1.4 1.4L11 15.3l5.2-5.2-1.4-1.4z"/>', // security / trust fixes

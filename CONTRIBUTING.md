@@ -4,7 +4,7 @@ Thanks for helping! TimeTrack is a privacy-first Chrome extension: **all data st
 user's device**, there is **no build step and no runtime dependency**, and the UI ships in
 six languages. Those three facts shape most review comments.
 
-Architecture, the data model and a file map are in [CLAUDE.md](CLAUDE.md). This page is the
+Architecture, the data model and a file map are in [AGENTS.md](AGENTS.md). This page is the
 practical "how do I change something" guide.
 
 ## Set up

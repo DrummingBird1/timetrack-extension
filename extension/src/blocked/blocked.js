@@ -9,6 +9,7 @@ let timer = null;
 
 
 function localizeStatic() {
+  document.title = `TimeTrack — ${t('doc.focus')}`;
   $('title').textContent = t('blocked.title');
   $('msg').textContent = t('blocked.msg');
   $('timerLabel').textContent = t('blocked.remaining');

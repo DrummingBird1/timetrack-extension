@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TimeTrack — לוח בקרה</title>
+  <title>TimeTrack</title>
   <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
@@ -49,6 +49,7 @@
         <span data-i18n="demo.banner">אלה נתוני הדגמה, לא נתוני הגלישה שלך</span>
         <button class="btn" id="demoRemove" data-i18n="demo.remove">הסר נתוני הדגמה</button>
       </div>
+      <div class="devices-note hidden" id="devicesNote" role="status"></div>
       <div class="demo-banner hidden" id="productNote" role="status">
         <span id="productNoteText"></span>
         <button class="btn" id="productNoteDismiss" data-i18n="productNote.dismiss">הבנתי</button>
@@ -286,6 +287,9 @@
             <div class="setting-row">
               <div><div class="set-label" data-i18n="set.shortcuts">קיצורי מקלדת</div><div class="set-desc" data-i18n="set.shortcutsDesc">Alt+Shift+T מעקב · Alt+Shift+F פוקוס · Alt+Shift+D לוח בקרה</div></div>
             </div>
+            <div class="setting-row">
+              <button class="btn ghost" id="replayWelcome" data-i18n="set.replayTour">הצג שוב את סיור ההיכרות</button>
+            </div>
           </div>
 
           <div class="panel">
@@ -327,8 +331,11 @@
                 <input type="text" id="tagName" maxlength="30" data-i18n-ph="tags.namePh" placeholder="שם התגית" />
                 <input type="text" id="tagDomains" data-i18n-ph="tags.domainsPh" placeholder="אתרים, מופרדים בפסיק" />
                 <input type="number" id="tagBudget" min="0" max="10080" data-i18n-ph="tags.budgetPh" data-i18n-aria="tags.budgetPh" placeholder="תקציב דקות בשבוע (אופציונלי)" />
+                <input type="number" id="tagDaily" min="0" max="1440" data-i18n-ph="tags.dailyPh" data-i18n-aria="tags.dailyPh" placeholder="מגבלת דקות ביום (אופציונלי)" />
                 <button class="btn" id="tagAdd" data-i18n="btn.add">הוסף</button>
+                <button class="btn ghost hidden" id="tagCancel" data-i18n="tags.cancelEdit">בטל עריכה</button>
               </div>
+              <div class="set-desc" id="tagEditing" role="status"></div>
               <div id="tagList" class="cat-list"></div>
             </div>
             <div class="hint-block" data-i18n="set.goalsHint">💡 ניתן להגדיר מגבלה לכל אתר בנפרד מלשונית "אתרים".</div>
@@ -417,7 +424,7 @@
               <input type="number" id="setBackupWarn" aria-labelledby="lbl-setBackupWarn" aria-describedby="desc-setBackupWarn" min="0" max="365" />
             </div>
             <div class="setting-row">
-              <div><div id="lbl-setLocalEnabled" class="set-label" data-i18n="set.local">גיבוי אוטומטי לתיקייה במחשב</div><div id="desc-setLocalEnabled" class="set-desc" data-i18n="set.localDesc">קובץ גיבוי נכתב לתיקייה שתבחר, ככל שהתדירות למעלה. הדפדפן עשוי לבקש לאשר גישה לתיקייה מחדש.</div></div>
+              <div><div id="lbl-setLocalEnabled" class="set-label" data-i18n="set.local">גיבוי אוטומטי לתיקייה במחשב</div><div id="desc-setLocalEnabled" class="set-desc" data-i18n="set.localDesc">קובץ גיבוי נכתב לתיקייה שתבחר, ככל שהתדירות למעלה. אחרי הפעלה מחדש של הדפדפן ייתכן שיידרש לאשר גישה שוב: כדאי לבחור &quot;לאפשר בכל ביקור&quot; כדי שהגיבוי ימשיך לפעול.</div></div>
               <label class="switch"><input type="checkbox" id="setLocalEnabled" aria-labelledby="lbl-setLocalEnabled" aria-describedby="desc-setLocalEnabled" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
             </div>
             <div class="setting-row">
@@ -448,11 +455,19 @@
                 <input type="number" id="setDavKeep" min="1" max="100" />
                 <button class="btn" id="davVersions" data-i18n="btn.davVersions">גרסאות בשרת</button>
               </div>
+              <div class="server-access hidden" id="davAccess">
+                <span class="set-desc" id="davAccessText" role="status"></span>
+                <button class="btn ghost" id="davAccessAllow" data-i18n="host.allowBtn">אפשר גישה לשרת הזה</button>
+              </div>
             </div>
             <div class="field-block">
               <label class="set-label" for="setEndpoint" data-i18n="set.endpoint">שרת גיבוי מותאם (אופציונלי)</label>
               <input type="url" id="setEndpoint" data-i18n-ph="set.endpointPh" placeholder="https://example.com/timetrack-backup" />
               <input type="password" id="setEndpointToken" data-i18n-ph="set.tokenPh" placeholder="Bearer token (אופציונלי)" />
+              <div class="server-access hidden" id="endpointAccess">
+                <span class="set-desc" id="endpointAccessText" role="status"></span>
+                <button class="btn ghost" id="endpointAccessAllow" data-i18n="host.allowBtn">אפשר גישה לשרת הזה</button>
+              </div>
             </div>
             <div class="setting-row">
               <div><div id="lbl-setEncrypt" class="set-label" data-i18n="set.encrypt">הצפנת גיבוי</div><div id="desc-setEncrypt" class="set-desc" data-i18n="set.encryptDesc">הצפן את הגיבוי בעזרת סיסמה (AES-256)</div></div>
@@ -468,6 +483,66 @@
               <button class="btn ghost" id="restoreSync" data-i18n="btn.restoreSync">שחזר מהענן</button>
             </div>
             <div class="backup-status" id="backupStatus"></div>
+          </div>
+
+          <div class="panel" id="devicesPanel">
+            <div class="panel-head"><h3 data-i18n="devices.title">סנכרון בין המכשירים שלך</h3></div>
+            <div class="field-block">
+              <div class="set-desc" data-i18n="devices.intro">לראות את הזמן מכל המחשבים שלך יחד. כל מחשב שולח את הנתונים שלו למקום שבחרת, ומגבלות ויעדים חלים על הסכום.</div>
+              <div class="set-desc" data-i18n="devices.privacy">מה נשלח: הזמן והביקורים בכל אתר לפי ימים, תגיות, קטגוריות ושם המכשיר.</div>
+              <div class="set-desc" id="devEncryption"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-devName" class="set-label" data-i18n="devices.name">שם המכשיר הזה</div><div id="desc-devName" class="set-desc" data-i18n="devices.nameDesc">כך המחשב יופיע במכשירים האחרים</div></div>
+              <input type="text" id="devName" maxlength="40" aria-labelledby="lbl-devName" aria-describedby="desc-devName" data-i18n-title="devices.namePh" />
+            </div>
+            <div class="field-block" role="group" aria-labelledby="lbl-devChannels">
+              <div class="set-label" id="lbl-devChannels" data-i18n="devices.channels">דרך מה לסנכרן</div>
+              <label class="check-row"><input type="checkbox" id="devChanDav" aria-describedby="devChanDavDesc devChanDavStatus"> <span data-i18n="devices.chanDav">שרת WebDAV</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanDavDesc" data-i18n="devices.chanDavDesc">בתיקיית ה-WebDAV שמוגדרת בחלונית הגיבוי</div>
+                <div class="set-desc"><bdi id="devDavState"></bdi></div>
+                <div class="set-desc" id="devChanDavStatus" role="status"></div>
+              </div>
+              <label class="check-row"><input type="checkbox" id="devChanFolder" aria-describedby="devChanFolderDesc devChanFolderStatus"> <span data-i18n="devices.chanFolder">תיקייה במחשב</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanFolderDesc" data-i18n="devices.chanFolderDesc">תיקייה ששירות כמו Dropbox או Drive שומר זהה בין המחשבים</div>
+                <div class="set-desc" id="devFolderState" role="status"></div>
+                <div class="btn-group">
+                  <button class="btn" id="devPick" data-i18n="btn.pickFolder">בחר תיקייה</button>
+                  <button class="btn" id="devGrant" data-i18n="btn.grantFolder">אשר גישה לתיקייה</button>
+                </div>
+                <div class="set-desc" id="devChanFolderStatus" role="status"></div>
+              </div>
+              <label class="check-row"><input type="checkbox" id="devChanSync" aria-describedby="devChanSyncDesc devChanSyncStatus"> <span data-i18n="devices.chanSync">Google Sync</span></label>
+              <div class="device-channel">
+                <div class="set-desc" id="devChanSyncDesc" data-i18n="devices.chanSyncDesc">דרך חשבון Google שמחובר בדפדפן. יש בו מעט מקום: מסונכרנים הימים האחרונים בלבד, בלי פירוט שעות לכל אתר, וגיבוי הענן מתקצר</div>
+                <div class="set-desc" id="devChanSyncStatus" role="status"></div>
+              </div>
+            </div>
+            <div class="field-block">
+              <div class="btn-group">
+                <button class="btn-primary" id="devConnect" data-i18n="devices.connect">התחברות…</button>
+                <button class="btn-primary hidden" id="devSyncNow" data-i18n="devices.syncNow">סנכרן עכשיו</button>
+                <button class="btn ghost hidden" id="devDisconnect" data-i18n="devices.disconnect">ניתוק המכשיר הזה…</button>
+              </div>
+              <div class="set-desc" id="devBusy" role="status"></div>
+              <div class="warn-block hidden" id="devShrink">
+                <span data-i18n="err.syncShrink"></span>
+                <div class="btn-group"><button class="btn" id="devShrinkSend" data-i18n="devices.sendAnyway">שלח בכל זאת</button></div>
+              </div>
+            </div>
+            <div class="field-block hidden" id="devPeersBlock">
+              <div class="set-label" data-i18n="devices.peers">מכשירים אחרים</div>
+              <div class="set-desc" id="devNoPeers" data-i18n="devices.noPeers">עדיין לא נמצא מכשיר אחר</div>
+              <ul class="device-list" id="devPeers"></ul>
+            </div>
+            <ul class="device-notes">
+              <li data-i18n="devices.noteLimits">מגבלות ויעדים מחשבים את מה שהגיע בסנכרון האחרון.</li>
+              <li data-i18n="devices.noteExcluded">אתר שהוחרג מהמעקב: רק הרישום החדש נעצר. היסטוריה קיימת ממשיכה להופיע ולהסתנכרן.</li>
+              <li data-i18n="devices.noteGroup">כדאי להגדיר את "קיבוץ תת-דומיינים" זהה בכל המכשירים, אחרת אותו אתר יופיע בשני שמות.</li>
+              <li data-i18n="devices.noteLocal">יומן הביקורים, היסטוריית הפוקוס, המגבלות והתקציבים נשארים נפרדים בכל מכשיר.</li>
+            </ul>
           </div>
 
           <div class="panel">
@@ -493,6 +568,8 @@
                 <button class="btn" id="importCsvBtn" data-i18n="btn.importCsv">ייבוא CSV</button>
                 <select id="importMode" data-i18n-aria="set.import"><option value="merge" data-i18n="import.merge">מיזוג</option><option value="replace" data-i18n="import.replace">החלפה</option></select>
               </div>
+              <label class="check-row" id="importSettingsRow"><input type="checkbox" id="importSettingsToo"> <span data-i18n="restore.settingsToo">לשחזר גם את ההגדרות מהגיבוי</span></label>
+              <div class="set-desc hidden" id="importSettingsPaired" data-i18n="devices.settingsPaired">הסנכרון פעיל: שחזור הגדרות ישנה תגיות וקטגוריות גם במכשירים האחרים.</div>
             </div>
             <div class="field-block">
               <label class="set-label" for="importScope" data-i18n="import.scope">מה לשחזר מהקובץ</label>
@@ -573,11 +650,11 @@
     <div class="modal-card welcome">
       <div class="welcome-mark"></div>
       <h2 id="welcomeTitle" data-i18n="welcome.title">ברוך הבא ל-TimeTrack 👋</h2>
-      <p data-i18n="welcome.body">התוסף יתחיל למדוד את זמן הגלישה הפעיל שלך באופן אוטומטי. כל הנתונים נשמרים מקומית במחשב שלך בלבד.</p>
+      <p data-i18n="welcome.body">התוסף יתחיל למדוד את זמן הגלישה הפעיל שלך באופן אוטומטי. הנתונים נשמרים במחשב שלך, ושום דבר לא נשלח אלא אם תפעיל גיבוי או סנכרון בין המחשבים שלך.</p>
       <ul class="welcome-feats">
         <li data-i18n="welcome.f1">📊 פילוח חכם לפי קטגוריות וציון פוקוס</li>
         <li data-i18n="welcome.f2">🎯 יעדים, מגבלות ומצב פוקוס</li>
-        <li data-i18n="welcome.f3">☁️ גיבוי בענן מוצפן וייצוא נתונים</li>
+        <li data-i18n="welcome.f3">☁️ גיבוי בשליטתך, סנכרון בין המחשבים וייצוא נתונים</li>
       </ul>
       <div class="welcome-step" data-step="1">
         <button class="btn-primary" id="welcomeNext1" data-i18n="welcome.next">הבא</button>

@@ -23,7 +23,7 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 **[🌐 Site web](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 Journal des modifications](CHANGELOG.md)** · **[🔒 Politique de confidentialité](store-assets/PRIVACY.md)**
 
-> Toutes les données restent **locales**, sur votre appareil. Rien n'est envoyé nulle part, sauf si vous activez explicitement la sauvegarde cloud.
+> Toutes les données sont stockées **localement** sur votre appareil. Rien n'est envoyé nulle part, sauf si vous activez une sauvegarde, ou la synchronisation entre vos ordinateurs, vers un endroit que vous contrôlez.
 
 ## ✨ Fonctionnalités
 
@@ -43,11 +43,12 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 - **Comparaison de périodes et détail par site** — cette semaine par rapport à la semaine dernière, et cliquer sur un site ouvre une chronologie quotidienne **ainsi qu'une répartition horaire** (les heures de pointe de ce site).
 - **Périodes personnalisées** — en plus des périodes rapides (aujourd'hui / 7 / 30 / 90 jours / tout).
 - **Sauvegarde cloud chiffrée** — synchronisation avec Google ou un serveur personnalisé (HTTPS), avec un chiffrement optionnel par phrase secrète AES-256 (zero-knowledge, avec un **indicateur de robustesse de la phrase secrète**), et un **aperçu avant restauration** (période, temps total, nombre de sites) pour ne jamais restaurer à l'aveugle.
-- **Tags, réussites et palette de commandes** — regroupez des sites dans vos propres tags avec des budgets hebdomadaires, obtenez des réussites locales, allez partout avec Ctrl/Cmd+K et profitez d'analyses plus fines (usage nocturne, nouveaux sites, votre heure la plus productive).
+- **Tags, réussites et palette de commandes** — regroupez des sites dans vos propres tags avec des limites quotidiennes et des budgets hebdomadaires, obtenez des réussites locales, allez partout avec Ctrl/Cmd+K et profitez d'analyses plus fines (usage nocturne, nouveaux sites, votre heure la plus productive).
 - **Plus de moyens de protéger vos données** — sauvegardes planifiées vers un dossier de votre ordinateur ou un serveur WebDAV avec historique des versions, vérification d'un fichier de sauvegarde sans le restaurer, restauration d'une plage de dates ou des réglages seulement, rapports HTML hebdomadaires ou mensuels, et alerte quand les sauvegardes cessent de fonctionner.
+- **Synchronisation entre vos ordinateurs** — facultative et désactivée par défaut : via votre dossier WebDAV, un dossier que Dropbox ou Drive garde identique, ou la synchronisation Google (jours récents seulement). Temps, tags et catégories apparaissent ensemble, les limites et objectifs portent sur le total, vous voyez ce qu'apporte chaque ordinateur avant de vous connecter, et elle suit le chiffrement des sauvegardes.
 - **Export/import** — JSON (sauvegarde complète) et CSV (tout, ou seulement la vue actuelle).
 - **Six langues** — hébreu, anglais, arabe, russe, espagnol et français, avec changement en direct.
-- **Confidentialité** — aucune permission `host`, aucun suivi externe, aucun appel réseau involontaire (les icônes sont générées localement), suppression automatique des anciennes données.
+- **Confidentialité** — aucune permission `host` obligatoire, aucun suivi externe, aucun appel réseau involontaire (les icônes sont générées localement), suppression automatique des anciennes données.
 - **Budgets hebdomadaires par catégorie** — plafonnez le temps par catégorie chaque semaine, avec des barres de progression dans la Vue d'ensemble et des alertes à 80 % et 100 %.
 - **Plus d'analyses** — tendance hebdomadaire du score de concentration avec votre meilleure semaine, série d'objectifs atteints, et comparaison de deux périodes au choix avec les plus grands changements par site.
 - **Sessions de concentration plus malignes** — démarrage automatique planifié, mode strict sans sortie anticipée, option « pause de 10 minutes » sur la page de blocage et historique des sessions.
@@ -58,7 +59,7 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 ## 🚀 Installation
 
-L'extension n'étant pas encore disponible sur le Chrome Web Store, installez-la en mode développeur :
+Pour exécuter le code de ce dépôt (le Chrome Web Store peut proposer une version antérieure), chargez-le en mode développeur :
 
 1. Ouvrez `chrome://extensions`
 2. Activez le **mode développeur** (en haut à droite)
@@ -72,6 +73,8 @@ Cliquer sur l'icône ouvre une popup rapide ; le bouton « Ouvrir le tableau de 
 
 - **Synchronisation Google** — activez « Synchroniser avec le compte Google » dans les Paramètres. Les données sont sauvegardées automatiquement via le mécanisme de synchronisation propre à Chrome (plafonné à ~100 Ko ; les jours les plus anciens sont supprimés si nécessaire, mais vos données locales restent complètes).
 - **Serveur personnalisé** — indiquez une URL (et un jeton optionnel) pour un point de terminaison que vous contrôlez ; l'extension y envoie la sauvegarde complète en `POST`.
+- **WebDAV ou un dossier** — chaque sauvegarde vers votre serveur WebDAV ou un dossier de votre ordinateur est un nouveau fichier : les versions précédentes sont conservées.
+- **Synchronisation entre ordinateurs** — dans les Paramètres, sous « Synchronisation entre vos appareils », choisissez un canal et appuyez sur « Connecter » ; un aperçu s'affiche d'abord. Faites de même sur chaque ordinateur.
 - **Fichier** — vous pouvez toujours exporter en JSON/CSV manuellement et l'enregistrer où vous le souhaitez.
 
 ## 🔧 Développement
@@ -88,7 +91,7 @@ pnpm test:e2e                                # real-browser tests
 pwsh build.ps1                               # builds the upload zip from extension/
 ```
 
-Pour l'architecture, le modèle de données et la carte des fichiers, voir **[CLAUDE.md](CLAUDE.md)** ; pour contribuer (ou ajouter une langue), voir **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Pour l'architecture, le modèle de données et la carte des fichiers, voir **[AGENTS.md](AGENTS.md)** ; pour contribuer (ou ajouter une langue), voir **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## 📁 Structure
 
@@ -120,4 +123,4 @@ archive/                 ← superseded assets (old images/build versions)
 | `notifications` | Alertes pour les limites de temps |
 | `favicon` (optionnel) | Vraies icônes de site depuis le cache local de Chrome — uniquement si activé manuellement |
 
-Aucune permission `host`, et aucun accès au contenu des pages — uniquement le nom de domaine.
+Aucune permission `host` n'est exigée, et il n'y a aucun accès au contenu des pages : uniquement le nom de domaine. L'accès à votre serveur WebDAV ou de sauvegarde est facultatif : Chrome ne le demande que lorsque vous appuyez sur son bouton. Il ne sert qu'aux sauvegardes et à la synchronisation.

@@ -1,14 +1,12 @@
 // Limit and budget notifications: the per-day dedupe, snoozing, the storage warning and notify helpers.
 // Part of the service worker; background.js owns the event wiring.
 
-import { getDay, getDays, getMeta, saveMeta, storageFootprint } from '../lib/storage.js';
+import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
 import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
-import { categorize } from '../lib/categories.js';
-import { categorySeconds, domainInTag, tagSeconds } from '../lib/stats.js';
+import { limitProgress, limitsFor } from '../lib/stats.js';
 import { setLang, t } from '../lib/i18n.js';
 
-const NOTIFIED = 'ttt_notified';
-const SNOOZED = 'ttt_snoozed';
+const { NOTIFIED, SNOOZED } = K;
 const SNOOZE_MS = 60 * 60 * 1000;              // "+1h" snooze button on limit notifications
 const STORAGE_WARN_BYTES = 250 * 1024 * 1024;  // soft heads-up threshold (unlimitedStorage has no hard extension cap, but disk is still finite)
 
@@ -36,17 +34,36 @@ async function isSnoozedKey(key) {
   const set = await snoozedSet();
   return !!(set[key] && Date.now() < set[key]);
 }
+/** The notification keys that carry a snooze button: every kind of limit and budget. */
+const SNOOZABLE = ['daily:', 'site:', 'cat:', 'tag:', 'tagday:'];
+export const isSnoozable = (key) => SNOOZABLE.some((prefix) => key.startsWith(prefix));
+
 export async function setSnoozeKey(key) {
   const set = await snoozedSet();
   set[key] = Date.now() + SNOOZE_MS;
   await chrome.storage.session.set({ [SNOOZED]: set });
 }
 
+/** The notification texts of each kind of limit: [80% warning, reached]. */
+const TEXTS = {
+  daily: ['dailyLimitWarn', 'dailyLimit'],
+  site: ['siteLimitWarn', 'siteLimit'],
+  cat: ['catBudgetWarn', 'catBudget'],
+  tag: ['tagBudgetWarn', 'tagBudget'],
+  tagday: ['tagDailyWarn', 'tagDaily'],
+};
+
+/** What the {placeholders} in those texts stand for. */
+function textVars({ kind, name, minutes }) {
+  if (kind === 'daily') return { n: minutes };
+  if (kind === 'site') return { d: name, n: minutes };
+  return { c: kind === 'cat' ? t(`category.${name}`) : name, n: minutes };
+}
+
 /**
- * Checks the daily and per-site limits, firing an 80%-approaching warning and a
- * 100%-reached notification (each deduped once per day via `notified`). A limit
- * key can be snoozed for an hour from either notification's button, which
- * suppresses both the warning and the reached notification for that key.
+ * For every limit and budget that applies to the site being visited: an 80%-approaching warning and a
+ * 100%-reached notification, each once per day (or week). Snoozing either one silences both for an
+ * hour.
  */
 export async function checkLimits(settings, domain) {
   if (!settings.notifyLimits) return;
@@ -55,88 +72,23 @@ export async function checkLimits(settings, domain) {
   const day = await getDay(today);
   if (!day) return;
   const set = await notifiedSet();
+  const weekStart = startOfWeek(new Date(), settings.weekStart);
+  // The week's records are only read when a weekly budget applies.
+  const needsWeek = limitsFor(settings, domain).some((limit) => limit.period === 'week');
+  const weekDays = needsWeek ? await getDays(keysBetween(weekStart, new Date())) : {};
 
-  let total = 0;
-  for (const rec of Object.values(day.domains)) total += rec.t || 0;
-
-  if (settings.dailyLimitMinutes > 0) {
-    const limitSec = settings.dailyLimitMinutes * 60;
-    const baseKey = `daily:${today}`;
-    if (!(await isSnoozedKey(baseKey))) {
-      const warnKey = `${baseKey}:80`;
-      if (!set[warnKey] && total >= limitSec * 0.8 && total < limitSec) {
-        notifyLimit(warnKey, t('notif.dailyLimitWarn.title'), t('notif.dailyLimitWarn.body', { n: settings.dailyLimitMinutes }));
-        await markNotified(warnKey);
-      }
-      if (!set[baseKey] && total >= limitSec) {
-        notifyLimit(baseKey, t('notif.dailyLimit.title'), t('notif.dailyLimit.body', { n: settings.dailyLimitMinutes }));
-        await markNotified(baseKey);
-      }
-    }
-  }
-  if (domain && settings.siteLimits[domain] > 0) {
-    const limitSec = settings.siteLimits[domain] * 60;
-    const used = day.domains[domain]?.t || 0;
-    const baseKey = `site:${today}:${domain}`;
-    if (!(await isSnoozedKey(baseKey))) {
-      const warnKey = `${baseKey}:80`;
-      if (!set[warnKey] && used >= limitSec * 0.8 && used < limitSec) {
-        notifyLimit(warnKey, t('notif.siteLimitWarn.title'), t('notif.siteLimitWarn.body', { d: domain, n: settings.siteLimits[domain] }));
-        await markNotified(warnKey);
-      }
-      if (!set[baseKey] && used >= limitSec) {
-        notifyLimit(baseKey, t('notif.siteLimit.title'), t('notif.siteLimit.body', { d: domain, n: settings.siteLimits[domain] }));
-        await markNotified(baseKey);
-      }
-    }
-  }
-
-  // Weekly category budget — only worth reading the week's days when the site being
-  // visited belongs to a budgeted category.
-  const category = domain ? categorize(domain, settings.categoryMap) : null;
-  const budgetMinutes = category ? settings.categoryBudgets?.[category] : 0;
-  if (budgetMinutes > 0) {
-    const weekStart = startOfWeek(new Date(), settings.weekStart);
-    const baseKey = `cat:${dayKey(weekStart)}:${category}`;
-    if (!(await isSnoozedKey(baseKey))) {
-      const limitSec = budgetMinutes * 60;
-      const used = categorySeconds(await getDays(keysBetween(weekStart, new Date())), settings.categoryMap)[category] || 0;
-      const vars = { c: t(`category.${category}`), n: budgetMinutes };
-      const warnKey = `${baseKey}:80`;
-      if (!set[warnKey] && used >= limitSec * 0.8 && used < limitSec) {
-        notifyLimit(warnKey, t('notif.catBudgetWarn.title'), t('notif.catBudgetWarn.body', vars));
-        await markNotified(warnKey);
-      }
-      if (!set[baseKey] && used >= limitSec) {
-        notifyLimit(baseKey, t('notif.catBudget.title'), t('notif.catBudget.body', vars));
-        await markNotified(baseKey);
-      }
-    }
-  }
-
-  // Weekly tag budgets: only for the tags the site being visited belongs to.
-  if (domain) {
-    const weekStart = startOfWeek(new Date(), settings.weekStart);
-    let weekDays = null;
-    for (const [tag, sites] of Object.entries(settings.tags || {})) {
-      const minutes = settings.tagBudgets?.[tag];
-      if (!(minutes > 0) || !sites.some((s) => domainInTag(domain, s))) continue;
-      const baseKey = `tag:${dayKey(weekStart)}:${tag}`;
-      if (await isSnoozedKey(baseKey)) continue;
-      weekDays ||= await getDays(keysBetween(weekStart, new Date()));
-      const used = tagSeconds(weekDays, { [tag]: sites })[0]?.seconds || 0;
-      const limitSec = minutes * 60;
-      const vars = { c: tag, n: minutes };
-      const warnKey = `${baseKey}:80`;
-      if (!set[warnKey] && used >= limitSec * 0.8 && used < limitSec) {
-        notifyLimit(warnKey, t('notif.tagBudgetWarn.title'), t('notif.tagBudgetWarn.body', vars));
-        await markNotified(warnKey);
-      }
-      if (!set[baseKey] && used >= limitSec) {
-        notifyLimit(baseKey, t('notif.tagBudget.title'), t('notif.tagBudget.body', vars));
-        await markNotified(baseKey);
-      }
-    }
+  for (const limit of limitProgress(settings, domain, { day, weekDays })) {
+    const period = limit.period === 'week' ? dayKey(weekStart) : today;
+    const baseKey = [limit.kind, period, limit.name].filter(Boolean).join(':');
+    if (await isSnoozedKey(baseKey)) continue;
+    const [warning, reached] = TEXTS[limit.kind];
+    const fire = async (key, text) => {
+      if (set[key]) return;
+      notifyLimit(key, t(`notif.${text}.title`), t(`notif.${text}.body`, textVars(limit)));
+      await markNotified(key);
+    };
+    if (limit.usedSeconds >= limit.limitSeconds) await fire(baseKey, reached);
+    else if (limit.usedSeconds >= limit.limitSeconds * 0.8) await fire(`${baseKey}:80`, warning);
   }
 }
 
