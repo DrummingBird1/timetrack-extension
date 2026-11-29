@@ -771,9 +771,10 @@ backup endpoint.
 
 Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** lists.
 
-- **Chrome Web Store:** 2.1.0 is prepared and not yet tagged or uploaded. `timetrack-v2.0.1.zip` was
-  uploaded but had not been published when last checked (the version published before it is 1.7.0).
-  Listing pack: `store-assets/STORE_LISTING.md`.
+- **Chrome Web Store:** 2.1.0 was submitted for review on 2026-11-29 and is not yet approved. Whether
+  2.0.1, uploaded before it, was ever published is not recorded (the last version known to be published
+  is 1.7.0). Uploads are done by hand: Chrome blocks browser extensions on the Store's pages. Listing pack:
+  `store-assets/STORE_LISTING.md`.
 - **Still unverified for 2.1.0:** an upgrade of a real person's profile; Google sync between two signed-in
   computers; a real WebDAV server (such as Nextcloud); and a folder delivered between computers by Dropbox or
   Drive. Checked once in a visible Chrome for Testing on Windows (2026-11-29, synthetic data, native dialogs

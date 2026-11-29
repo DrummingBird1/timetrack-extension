@@ -6,8 +6,8 @@
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
-dashboard (no manifest changes needed). Current version: **2.1.0** (prepared; not tagged or
-uploaded yet).
+dashboard (no manifest changes needed). Current version: **2.1.0** (tagged and released on
+GitHub; submitted to the Store for review on 2026-11-29, not yet approved).
 
 ---
 
@@ -200,10 +200,10 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 - [ ] **1.6.0 listing:** in the dashboard's Store listing tab, set the default language to
       English, add Hebrew, Arabic, Russian, Spanish and French from the language dropdown, and
       paste each language's `listing-text/description-<lang>.txt` into its Description box.
-- [ ] **2.1.0:** after merging to `main` and tagging `v2.1.0`, upload that Release's `timetrack-v2.1.0.zip`.
-      One **new optional** host permission: paste its justification (section 3). Re-check the data disclosures
-      (section 4, device sync is new), paste each language's `listing-text/description-<lang>.txt` again and use
-      the new screenshots. A broad optional host pattern can make the Store review take longer.
+- [x] **2.1.0:** merged, tagged `v2.1.0` (GitHub Release) and submitted for review on 2026-11-29
+      (per the owner). It has one **new optional** host permission (section 3), and device sync is new
+      in the data disclosures (section 4). A broad optional host pattern can make the review take longer.
+- [ ] **2.1.0 approved and published** in the Store.
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened
