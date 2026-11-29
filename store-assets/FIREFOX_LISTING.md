@@ -1,7 +1,7 @@
 # Firefox Add-ons (addons.mozilla.org) — listing texts
 
-For TimeTrack 2.1.0. **Do not submit before the checklist in [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) has
-been run in a real Firefox.** The package is `dist/timetrack-firefox-v2.1.0.zip` (`node dist/build-firefox.mjs`).
+For TimeTrack 2.1.0. What was and wasn't checked in a real Firefox is in
+[`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md). The package is `dist/timetrack-firefox-v2.1.0.zip` (`node dist/build-firefox.mjs`).
 Name and summary come from the package (`_locales`). The texts below are English only; the Chrome
 descriptions in `listing-text/` name folders and Google sync, so don't paste them here.
 

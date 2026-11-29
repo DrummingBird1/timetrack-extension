@@ -666,6 +666,10 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 ## Common gotchas
 
+- **Firefox has `notifications.onButtonClicked` but refuses a notification with `buttons`** (it throws, so the
+  whole notification is lost). Detecting the event tells nothing: `worker/notifications.js` retries without buttons.
+- **Puppeteer can't open `moz-extension://` pages in Firefox** (WebDriver BiDi refuses). Drive a real Firefox
+  through Marionette instead.
 - **A picked folder does not stay allowed by itself.** After a real browser restart `queryPermission` answers
   `prompt` again and the worker can't ask, so folder backup, reports and folder sync stop (`NEEDS_PERMISSION`).
   `requestPermission` from a click then offers "this time / every visit"; only **every visit** survives later
@@ -785,7 +789,7 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   access against the local no-CORS test server.
 - **A dedicated Webtime Tracker importer** — needs a real sample of their export (the
   generic CSV import, incl. RescueTime-style files, covers migration meanwhile).
-- **Edge Add-ons listing** (same zip) and **Firefox** (a package builds; not yet run in a real Firefox) — see
+- **Edge Add-ons listing** (same zip) and **Firefox** (the package's main flows pass in Firefox 156; not used by hand or submitted) — see
   `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";

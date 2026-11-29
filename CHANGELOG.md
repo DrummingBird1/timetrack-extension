@@ -7,7 +7,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 ## [Unreleased]
 
 ### Added
-- Firefox package (`dist/build-firefox.mjs`), not yet run in a real Firefox. In it, nothing is sent to a backup
+- Firefox package (`dist/build-firefox.mjs`), its main flows checked in Firefox 156. In it, nothing is sent to a backup
   or sync destination until the user allows it in Firefox's own consent prompt, asked for from a button in
   Settings; folder features and real site icons, which Firefox lacks, are not shown; notifications have no
   snooze button; and "Google Sync" is called Firefox Sync. Chrome behaves as before.

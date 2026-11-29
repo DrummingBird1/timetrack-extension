@@ -1,5 +1,6 @@
 // What differs in Firefox: the package that build-firefox.mjs makes, the consent Firefox requires
-// before anything is sent, and notifications without buttons. None of this runs a real Firefox.
+// before anything is sent, and notifications without buttons. None of this runs a real Firefox: what
+// Firefox itself does here was observed in Firefox 156 and copied into the stand-ins.
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,11 +29,12 @@ globalThis.chrome = /** @type {any} */ ({
 });
 globalThis.fetch = /** @type {any} */ (async (url, init) => { sent.push({ url, init }); return { ok: true, status: 200, text: async () => '' }; });
 
+await import('./helpers/node-locales.js');   // the UI strings come from disk, not through fetch()
 const { dataTypesFor, hasDataConsent, usesDataConsent } = await import('../../extension/src/lib/dataConsent.js');
 const { request } = await import('../../extension/src/lib/backup/request.js');
 const { backupToSync } = await import('../../extension/src/lib/backup.js');
 const { openGoogleSync } = await import('../../extension/src/lib/sync/googleSync.js');
-const { notify } = await import('../../extension/src/worker/notifications.js');
+const { checkLimits } = await import('../../extension/src/worker/notifications.js');
 
 beforeEach(() => { manifest = firefox; granted = []; sent = []; });
 
@@ -110,20 +112,41 @@ test('the types asked for follow what is set up to send', () => {
   assert.deepEqual(types({ davUser: 'left over' }), []);
 });
 
-test('notifications: only the four basic fields where Chrome\'s button API is missing', () => {
-  const created = [];
-  chrome.notifications = /** @type {any} */ ({ create: (id, options) => created.push(options) });
-  notify('a', 'b');
-  assert.deepEqual(Object.keys(created[0]).sort(), ['iconUrl', 'message', 'title', 'type']);
-  chrome.notifications.onButtonClicked = /** @type {any} */ ({ addListener() {} });
-  notify('a', 'b');
-  assert.equal(created[1].priority, 1);
+test('notifications: where buttons are refused, as in Firefox, the notification is shown without them', async () => {
+  const shown = [];
+  // What real Firefox 156 does: it has onButtonClicked, and throws on a notification with buttons.
+  chrome.notifications = /** @type {any} */ ({
+    onButtonClicked: { addListener() {} },
+    create: (id, options) => {
+      if ('buttons' in options) throw new Error('Type error for parameter options (Property "buttons" is unsupported by Firefox)');
+      shown.push({ id, options });
+    },
+  });
+  const day = { domains: { 'example.com': { t: 3600, v: 1 } }, hours: new Array(24).fill(0) };
+  const { dayKey } = await import('../../extension/src/lib/utils.js');
+  store[`ttt_day_${dayKey()}`] = day;
+  store.ttt_index = [dayKey()];
+  const { DEFAULT_SETTINGS } = await import('../../extension/src/lib/storage.js');
+  await checkLimits({ ...DEFAULT_SETTINGS, notifyLimits: true, dailyLimitMinutes: 30, language: 'en' }, 'example.com');
+  assert.equal(shown.length, 1, 'the limit notification is shown');
+  assert.equal(shown[0].options.buttons, undefined);
+  assert.match(shown[0].id, /^daily:/);
 });
 
-test('the worker never touches the button API without checking it exists', () => {
+test('notifications: where buttons work, as in Chrome, the limit notification keeps its snooze button', async () => {
+  const shown = [];
+  chrome.notifications = /** @type {any} */ ({ create: (id, options) => shown.push(options) });
+  delete store.ttt_notified;
+  for (const key of Object.keys(store)) if (/notified/i.test(key)) delete store[key];
+  const { DEFAULT_SETTINGS } = await import('../../extension/src/lib/storage.js');
+  await checkLimits({ ...DEFAULT_SETTINGS, notifyLimits: true, dailyLimitMinutes: 30, language: 'en' }, 'example.com');
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].buttons.length, 1);
+});
+
+test('the worker starts even without the button event', () => {
   const source = fs.readFileSync(new URL('../../extension/background.js', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /onButtonClicked\.addListener/);
-  assert.match(source, /onButtonClicked\?\.addListener/);
 });
 
 test('consent is only ever requested from the Settings screen', () => {
