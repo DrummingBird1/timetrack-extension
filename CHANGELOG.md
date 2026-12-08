@@ -4,6 +4,14 @@ All notable changes to TimeTrack are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Firefox package (`dist/build-firefox.mjs`), its main flows checked in Firefox 156. In it, nothing is sent to a backup
+  or sync destination until the user allows it in Firefox's own consent prompt, asked for from a button in
+  Settings; folder features and real site icons, which Firefox lacks, are not shown; notifications have no
+  snooze button; and "Google Sync" is called Firefox Sync. Chrome behaves as before.
+
 ## [2.1.0] — 2026-11-28
 
 Your computers, together: optional sync between your own devices, through a place you choose, with

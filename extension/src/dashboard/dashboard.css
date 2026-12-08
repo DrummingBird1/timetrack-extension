@@ -238,6 +238,7 @@ body {
 .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 .grow-2 { grid-column: 1 / -1; }
 .search-hidden { display: none !important; }
+.unsupported { display: none !important; }   /* what this browser can't do (unsupported.js) */
 
 .pass-strength { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--text-dim); }
 .pass-strength-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; display: block; }
@@ -350,6 +351,7 @@ select { cursor: pointer; }
 .restore-warning { margin: 10px 0 0; font-size: 13px; color: var(--danger-text); }
 .server-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .server-access.hidden { display: none; }
+.server-access + .btn-group { margin-top: 10px; }
 .chip-check {
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px;

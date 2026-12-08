@@ -478,6 +478,10 @@
               <div class="pass-strength hidden" id="passStrength"><span class="pass-strength-bar"><span id="passStrengthFill"></span></span><span id="passStrengthLabel"></span></div>
               <div class="warn-block" id="encryptWarn" data-i18n="set.encryptWarn">⚠️ אם תשכח את הסיסמה לא ניתן יהיה לשחזר את הגיבוי. הסיסמה נשמרת מקומית בלבד.</div>
             </div>
+            <div class="server-access hidden" id="backupConsent">
+              <span class="set-desc" id="backupConsentText" role="status"></span>
+              <button class="btn" id="backupConsentAllow" data-i18n="consent.allowBtn">אפשר שליחה</button>
+            </div>
             <div class="btn-group">
               <button class="btn ghost" id="backupNow" data-i18n="btn.backupNow">גבה עכשיו</button>
               <button class="btn ghost" id="restoreSync" data-i18n="btn.restoreSync">שחזר מהענן</button>
@@ -521,6 +525,10 @@
               </div>
             </div>
             <div class="field-block">
+              <div class="server-access hidden" id="devConsent">
+                <span class="set-desc" id="devConsentText" role="status"></span>
+                <button class="btn" id="devConsentAllow" data-i18n="consent.allowBtn">אפשר שליחה</button>
+              </div>
               <div class="btn-group">
                 <button class="btn-primary" id="devConnect" data-i18n="devices.connect">התחברות…</button>
                 <button class="btn-primary hidden" id="devSyncNow" data-i18n="devices.syncNow">סנכרן עכשיו</button>

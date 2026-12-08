@@ -681,5 +681,14 @@
   "devices.settingsPaired": "La sincronización está activa: restaurar los ajustes cambia también las etiquetas y categorías en tus otros dispositivos.",
   "devices.clearFiles": "¿Borrar también de los canales los archivos de este ordenador?\nAceptar los borra; Cancelar los deja allí.",
   "devices.clearFilesFailed": "No se pudieron borrar los archivos: {msg}\n¿Borrar igualmente los datos de este ordenador? Los archivos se quedan en el canal.",
-  "devices.folderBlocked": "Carpeta de sincronización: en el panel de sincronización pulsa «Permitir acceso a la carpeta» y elige permitirlo en cada visita"
+  "devices.folderBlocked": "Carpeta de sincronización: en el panel de sincronización pulsa «Permitir acceso a la carpeta» y elige permitirlo en cada visita",
+  "err.noConsent": "No se ha enviado nada: todavía no lo has permitido en Firefox. Pulsa «Permitir el envío» en los ajustes",
+  "consent.needed": "Antes de enviar nada, Firefox necesita tu permiso para enviar tu actividad de navegación (los sitios y el tiempo en ellos) al lugar que has elegido",
+  "consent.neededAuth": "Antes de enviar nada, Firefox necesita tu permiso para enviar al lugar que has elegido tu actividad de navegación (los sitios y el tiempo en ellos) y el usuario y la contraseña o el token que has escrito para el servidor",
+  "consent.allowBtn": "Permitir el envío",
+  "consent.granted": "Envío permitido",
+  "consent.denied": "No se ha permitido el envío, así que no se envía nada",
+  "set.reportDownload": "Informe resumen",
+  "set.reportDownloadDesc": "Un archivo HTML con el resumen, para descargarlo cuando quieras",
+  "welcome.tip3NoFolder": "💾 Haz una copia de vez en cuando: exporta un archivo o configura un servidor de copias en los ajustes"
 }

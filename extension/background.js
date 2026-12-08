@@ -224,7 +224,7 @@ function updateBadge(settings, counting) {
 
 // Snoozing either the 80%-warning or the 100%-reached notification for a limit
 // suppresses both for the rest of the snooze window (strip a trailing ":80").
-chrome.notifications.onButtonClicked.addListener(async (notificationId, buttonIndex) => {
+chrome.notifications.onButtonClicked?.addListener(async (notificationId, buttonIndex) => {
   if (buttonIndex !== 0) return;
   const baseKey = notificationId.endsWith(':80') ? notificationId.slice(0, -3) : notificationId;
   if (isSnoozable(baseKey)) {

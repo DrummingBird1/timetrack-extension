@@ -86,6 +86,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > ■ FOR EVERYONE
 > • Six languages with live switching: Hebrew, English, Arabic, Russian, Spanish, French (right-to-left supported)
 > • Light and dark themes, keyboard shortcuts, keyboard and screen-reader accessibility, and a short first-run setup
+> • Built with the help of AI and reviewed by the developer
 
 ---
 
@@ -219,4 +220,4 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 
 ### Other browsers
 
-See [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) (Edge works as-is; Firefox needs a port).
+See [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) (Edge uses the same zip; the Firefox texts are in [`FIREFOX_LISTING.md`](FIREFOX_LISTING.md)).

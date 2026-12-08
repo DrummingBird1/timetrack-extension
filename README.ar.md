@@ -25,6 +25,8 @@
 
 **[🧩 أضِف إلى Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** · **[🌐 الموقع الإلكتروني](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 سجل التغييرات](CHANGELOG.md)** · **[🔒 سياسة الخصوصية](store-assets/PRIVACY.md)**
 
+*بُني بمساعدة الذكاء الاصطناعي وراجعه المطوّر.*
+
 > تُخزَّن جميع البيانات **محليًا** على جهازك. لا يُرسَل أي شيء إلى أي مكان ما لم تُفعّل نسخًا احتياطيًا، أو مزامنة بين حواسيبك، إلى مكان تتحكم به.
 
 ## ✨ الميزات

@@ -38,3 +38,4 @@ TimeTrack montre où va vraiment votre temps, en privilégiant la confidentialit
 ■ POUR TOUS
 • Six langues avec changement en direct : hébreu, anglais, arabe, russe, espagnol, français (écriture de droite à gauche prise en charge)
 • Thèmes clair et sombre, raccourcis clavier, accessibilité au clavier et aux lecteurs d'écran, et une courte configuration au premier lancement
+• Créé avec l’aide de l’IA et relu par le développeur

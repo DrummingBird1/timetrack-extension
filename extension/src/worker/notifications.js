@@ -92,31 +92,31 @@ export async function checkLimits(settings, domain) {
   }
 }
 
-export function notify(title, message, id) {
+/**
+ * Every notification goes through here. Firefox has no notification buttons: it refuses the whole
+ * notification (a type error, thrown at once), so that one is then shown without them. Having
+ * `onButtonClicked` doesn't tell: Firefox has the event too.
+ */
+function show(id, title, message, buttons) {
+  const options = /** @type {any} */ ({ type: 'basic', iconUrl: chrome.runtime.getURL('icons/icon128.png'), title, message, priority: 1 });
   try {
-    chrome.notifications.create(id || '', {
-      type: 'basic',
-      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-      title,
-      message,
-      priority: 1,
-    });
+    try {
+      chrome.notifications.create(id, buttons ? { ...options, buttons } : options);
+    } catch (e) {
+      if (!buttons) throw e;
+      chrome.notifications.create(id, options);
+    }
   } catch { /* notifications permission may be revoked */ }
 }
 
-// Limit notifications use their dedup key as a stable notification id and add a
+export function notify(title, message, id) {
+  show(id || '', title, message);
+}
+
+// Limit notifications use their dedup key as a stable notification id and, where buttons exist, add a
 // snooze button, so `onButtonClicked` can map a click straight back to the key.
 function notifyLimit(id, title, message) {
-  try {
-    chrome.notifications.create(id, {
-      type: 'basic',
-      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-      title,
-      message,
-      priority: 1,
-      buttons: [{ title: t('notif.snoozeBtn') }],
-    });
-  } catch { /* notifications permission may be revoked, or buttons unsupported */ }
+  show(id, title, message, [{ title: t('notif.snoozeBtn') }]);
 }
 
 // One-time (per week) heads-up if local storage is getting large. unlimitedStorage

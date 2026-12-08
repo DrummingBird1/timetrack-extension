@@ -681,5 +681,14 @@
   "devices.settingsPaired": "Device sync is on: restoring settings also changes tags and categories on your other devices.",
   "devices.clearFiles": "Also delete this computer's files from the sync channels?\nOK deletes them, Cancel leaves them there.",
   "devices.clearFilesFailed": "The files could not be deleted: {msg}\nDelete the data on this computer anyway? The files stay in the channel.",
-  "devices.folderBlocked": "Sync folder: in the sync panel press \"Allow folder access\" and choose \"Allow on every visit\""
+  "devices.folderBlocked": "Sync folder: in the sync panel press \"Allow folder access\" and choose \"Allow on every visit\"",
+  "err.noConsent": "Nothing was sent: you have not allowed this in Firefox yet. Press \"Allow sending\" in Settings",
+  "consent.needed": "Before anything is sent, Firefox needs your permission to send your browsing activity (the sites and the time on them) to the place you chose",
+  "consent.neededAuth": "Before anything is sent, Firefox needs your permission to send to the place you chose your browsing activity (the sites and the time on them) and the user name and password or token you entered for the server",
+  "consent.allowBtn": "Allow sending",
+  "consent.granted": "Sending is allowed",
+  "consent.denied": "Sending was not allowed, so nothing is sent",
+  "set.reportDownload": "Summary report",
+  "set.reportDownloadDesc": "An HTML file with the summary, to download whenever you like",
+  "welcome.tip3NoFolder": "💾 Back up now and then: export a file, or set a backup server in Settings"
 }
