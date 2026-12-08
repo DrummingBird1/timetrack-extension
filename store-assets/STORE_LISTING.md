@@ -86,7 +86,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > ■ FOR EVERYONE
 > • Six languages with live switching: Hebrew, English, Arabic, Russian, Spanish, French (right-to-left supported)
 > • Light and dark themes, keyboard shortcuts, keyboard and screen-reader accessibility, and a short first-run setup
-> • Built with the help of AI and tested by the developer
+> • Built with the help of AI and reviewed by the developer
 
 ---
 

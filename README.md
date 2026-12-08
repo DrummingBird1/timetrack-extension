@@ -27,7 +27,7 @@ analytics, goals, cloud backup, and data export.
 **[📋 Changelog](CHANGELOG.md)** ·
 **[🔒 Privacy Policy](store-assets/PRIVACY.md)**
 
-*Built with the help of AI and tested by the developer.*
+*Built with the help of AI and reviewed by the developer.*
 
 > All data is stored **locally** on your device. Nothing is sent anywhere unless you
 > turn on a backup, or sync between your own computers, to a place you control.
