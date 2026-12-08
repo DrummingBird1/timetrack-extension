@@ -23,6 +23,7 @@ A modern Chrome extension that measures how much active time you spend on each
 website — a privacy-first, local-first alternative to Webtime Tracker, with deep
 analytics, goals, cloud backup, and data export.
 
+**[🧩 Add to Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** ·
 **[🌐 Website](https://drummingbird1.github.io/timetrack-extension/)** ·
 **[📋 Changelog](CHANGELOG.md)** ·
 **[🔒 Privacy Policy](store-assets/PRIVACY.md)**
@@ -95,8 +96,10 @@ analytics, goals, cloud backup, and data export.
 
 ## 🚀 Installation
 
-To run the code in this repository (the Chrome Web Store may carry an earlier
-version), load it in developer mode:
+**From the Chrome Web Store (recommended):** [Add to Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp).
+
+**Developer mode:** to run the code in this repository (it may be newer than the
+Store version), load it unpacked:
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode** (top-right corner)
