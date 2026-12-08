@@ -205,6 +205,9 @@ test('a replace import can be undone from Settings, and the undo can itself be u
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
   try {
     const other = buildSnapshot({ days: 5, seed: 8 });
+    // The fixture leaves some days empty, and which ones depends on today's date: count them, don't assume.
+    const had = Object.keys(original.days).length;
+    const got = Object.keys(other.days).length;
     const file = path.join(dir, 'other.json');
     fs.writeFileSync(file, JSON.stringify(other));
     await openDashboard();
@@ -213,15 +216,15 @@ test('a replace import can be undone from Settings, and the undo can itself be u
 
     await page.$eval('#importMode', (el) => { el.value = 'replace'; });
     await (await page.$('#importFile')).uploadFile(file);
-    await waitFor(async () => (await dayData()).idx.length === 5, { message: 'replace import' });
+    await waitFor(async () => (await dayData()).idx.length === got, { message: 'replace import' });
     await page.waitForSelector('#undoReplaceBlock:not(.hidden)');
-    assert.match(await text('#undoReplaceInfo'), /20/, 'the row says how many days it would put back');
+    assert.match(await text('#undoReplaceInfo'), new RegExp(`\\b${had}\\b`), 'the row says how many days it would put back');
 
     await page.click('#undoReplaceBtn');
-    await waitFor(async () => (await dayData()).idx.length === 20, { message: 'undo restores the 20 days' });
+    await waitFor(async () => (await dayData()).idx.length === had, { message: 'undo restores every day' });
     assert.deepEqual((await dayData()).idx, Object.keys(original.days).sort());
     await page.waitForSelector('#undoReplaceBlock:not(.hidden)');
-    assert.match(await text('#undoReplaceInfo'), /\b5\b/, 'and the 5 days are now the undo copy');
+    assert.match(await text('#undoReplaceInfo'), new RegExp(`\\b${got}\\b`), 'and the imported days are now the undo copy');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
