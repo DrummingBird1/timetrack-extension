@@ -23,7 +23,7 @@
 
 إضافة Chrome حديثة تقيس مقدار الوقت الفعلي الذي تقضيه في كل موقع إلكتروني — بديل يراعي الخصوصية ويعمل محليًا أولًا لأداة Webtime Tracker، مع تحليلات متعمقة، وأهداف، ونسخ احتياطي سحابي، وتصدير للبيانات.
 
-**[🌐 الموقع الإلكتروني](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 سجل التغييرات](CHANGELOG.md)** · **[🔒 سياسة الخصوصية](store-assets/PRIVACY.md)**
+**[🧩 أضِف إلى Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** · **[🌐 الموقع الإلكتروني](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 سجل التغييرات](CHANGELOG.md)** · **[🔒 سياسة الخصوصية](store-assets/PRIVACY.md)**
 
 *بُني بمساعدة الذكاء الاصطناعي وراجعه المطوّر.*
 
@@ -63,7 +63,9 @@
 
 ## 🚀 التثبيت
 
-لتشغيل الشيفرة الموجودة في هذا المستودع (قد يحمل متجر Chrome الإلكتروني إصدارًا أقدم)، حمّلها في وضع المطوّر:
+**من متجر Chrome الإلكتروني (موصى به):** [أضِف إلى Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp).
+
+**وضع المطوّر:** لتشغيل الشيفرة الموجودة في هذا المستودع (قد تكون أحدث من إصدار المتجر)، حمّلها يدويًا:
 
 1. افتح `chrome://extensions`
 2. فعّل **وضع المطوّر** (في الزاوية العلوية اليمنى)

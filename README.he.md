@@ -24,6 +24,7 @@
 תוסף Chrome מודרני למעקב אחר כמות הזמן שאתם מבלים באתרים — חלופה פרטית
 ומקומית ל-Webtime Tracker, עם פילוח מעמיק, יעדים, גיבוי בענן וייצוא נתונים.
 
+**[🧩 הוספה ל-Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** ·
 **[🌐 אתר התוסף](https://drummingbird1.github.io/timetrack-extension/)** ·
 **[📋 יומן שינויים](CHANGELOG.md)** ·
 **[🔒 מדיניות פרטיות](store-assets/PRIVACY.he.md)**
@@ -82,7 +83,9 @@
 
 ## 🚀 התקנה
 
-כדי להריץ את הקוד שבמאגר (בחנות של Chrome עשויה להיות גרסה קודמת), מתקינים אותו במצב מפתח:
+**מחנות האינטרנט של Chrome (מומלץ):** [הוספה ל-Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp).
+
+**מצב מפתח:** כדי להריץ את הקוד שבמאגר (שעשוי להיות חדש מהגרסה שבחנות), טוענים אותו ידנית:
 
 1. פותחים את `chrome://extensions`
 2. מפעילים **מצב מפתח** (Developer mode) בפינה הימנית העליונה
