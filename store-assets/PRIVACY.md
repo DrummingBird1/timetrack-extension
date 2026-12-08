@@ -1,6 +1,6 @@
 # Privacy Policy — TimeTrack
 
-**Effective date:** 2026-11-28
+**Effective date:** 2026-12-08
 **Contact:** via the project's GitHub repository — [open an issue](https://github.com/DrummingBird1/timetrack-extension/issues)
 **Other languages:** [Hebrew](PRIVACY.he.md). The site shows the policy in all six interface languages.
 
@@ -70,6 +70,12 @@ deletes all local data.
 `storage`/`unlimitedStorage` (local storage), `tabs` (read the active tab's domain
 — no content access), `idle` (pause counting when inactive), `alarms` (periodic
 save/backup), `notifications` (limit and summary alerts). No host permission is required. If you back up to your own WebDAV server or custom endpoint, you can optionally allow access to that one server: Chrome asks you first, the access is used only to send and fetch your backups and device-sync files, and it is removed when you change or clear the address. No content scripts.
+
+### Chrome Web Store: Limited Use
+
+The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use), including the Limited Use requirements.
+
+The data is used only to provide the features described in this policy. It is never sold, never used for advertising or to assess creditworthiness, and we cannot read it.
 
 ### Changes & children
 

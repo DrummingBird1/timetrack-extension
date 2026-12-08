@@ -7,7 +7,7 @@
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
 dashboard (no manifest changes needed). Current version: **2.1.0** (tagged and released on
-GitHub; submitted to the Store for review on 2026-11-29, not yet approved).
+GitHub, and [live in the Store](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)).
 
 ---
 
@@ -203,7 +203,8 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 - [x] **2.1.0:** merged, tagged `v2.1.0` (GitHub Release) and submitted for review on 2026-11-29
       (per the owner). It has one **new optional** host permission (section 3), and device sync is new
       in the data disclosures (section 4). A broad optional host pattern can make the review take longer.
-- [ ] **2.1.0 approved and published** in the Store.
+- [x] **2.1.0 approved and published** in the Store (checked 2026-12-08 on
+      [chrome-stats](https://chrome-stats.com/d/icdbdpbaikdclkmichehckncihdgaofp): version 2.1.0, updated 2026-11-29).
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened
