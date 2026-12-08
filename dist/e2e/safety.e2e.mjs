@@ -201,6 +201,8 @@ test('lowering retention says how many days it will delete before deleting; 0 ke
 // ------------------------------------------------------------------ replace + undo
 test('a replace import can be undone from Settings, and the undo can itself be undone', async () => {
   const original = buildSnapshot({ days: 20, seed: 4 });
+  // The fixture leaves some days empty, and which ones depends on today's weekday: count, don't assume 20.
+  const originalDays = Object.keys(original.days).length;
   await ext.seed(original);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-e2e-'));
   try {
@@ -215,10 +217,10 @@ test('a replace import can be undone from Settings, and the undo can itself be u
     await (await page.$('#importFile')).uploadFile(file);
     await waitFor(async () => (await dayData()).idx.length === 5, { message: 'replace import' });
     await page.waitForSelector('#undoReplaceBlock:not(.hidden)');
-    assert.match(await text('#undoReplaceInfo'), /20/, 'the row says how many days it would put back');
+    assert.match(await text('#undoReplaceInfo'), new RegExp(`\\b${originalDays}\\b`), 'the row says how many days it would put back');
 
     await page.click('#undoReplaceBtn');
-    await waitFor(async () => (await dayData()).idx.length === 20, { message: 'undo restores the 20 days' });
+    await waitFor(async () => (await dayData()).idx.length === originalDays, { message: 'undo restores the original days' });
     assert.deepEqual((await dayData()).idx, Object.keys(original.days).sort());
     await page.waitForSelector('#undoReplaceBlock:not(.hidden)');
     assert.match(await text('#undoReplaceInfo'), /\b5\b/, 'and the 5 days are now the undo copy');
