@@ -43,6 +43,7 @@ descriptions in `listing-text/` name folders and Google sync, so don't paste the
 >
 > ■ FOR EVERYONE
 > • Six languages (Hebrew, English, Arabic, Russian, Spanish, French), right-to-left support, light and dark themes, keyboard and screen-reader accessibility
+> • Built with the help of AI and tested by the developer
 
 ## Data collection (declared in the manifest)
 

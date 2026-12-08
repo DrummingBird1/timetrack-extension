@@ -23,6 +23,8 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 **[🌐 Site web](https://drummingbird1.github.io/timetrack-extension/)** · **[📋 Journal des modifications](CHANGELOG.md)** · **[🔒 Politique de confidentialité](store-assets/PRIVACY.md)**
 
+*Créé avec l’aide de l’IA et testé par le développeur.*
+
 > Toutes les données sont stockées **localement** sur votre appareil. Rien n'est envoyé nulle part, sauf si vous activez une sauvegarde, ou la synchronisation entre vos ordinateurs, vers un endroit que vous contrôlez.
 
 ## ✨ Fonctionnalités
