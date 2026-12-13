@@ -128,3 +128,5 @@ archive/                 ← recursos obsoletos (imágenes/versiones de compilac
 | `favicon` (opcional) | Iconos reales de sitios desde la caché local de Chrome — solo si se activa manualmente |
 
 No se exige ningún permiso de `host` ni hay acceso al contenido de las páginas: solo el nombre de dominio. El acceso a tu propio servidor WebDAV o de copias es opcional: Chrome solo pregunta cuando pulsas su botón. Se usa solo para las copias y la sincronización.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)

@@ -132,3 +132,5 @@ archive/                 ← superseded assets (old images/build versions)
 لا يلزم أي إذن `host`، ولا وصول إلى محتوى الصفحة، بل اسم النطاق فقط. الوصول إلى خادم WebDAV أو خادم النسخ الخاص بك اختياري: لا يسأل Chrome إلا عند الضغط على الزر المخصص له. ويُستخدم للنسخ الاحتياطي ومزامنة الأجهزة فقط.
 
 </div>
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)

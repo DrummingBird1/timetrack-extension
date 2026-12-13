@@ -172,3 +172,5 @@ archive/                 ← superseded assets (old images/build versions)
 | `favicon` (optional) | Real site icons from Chrome's local cache — only if manually enabled |
 
 No required `host` permission, and no access to page content, only the domain name. Access to your own WebDAV or backup server is optional: Chrome asks only when you press the button for it. It is used for your backups and device sync only.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)

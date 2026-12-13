@@ -665,6 +665,7 @@
       <a href="https://github.com/DrummingBird1/timetrack-extension/releases">Releases</a> ·
       <a href="https://github.com/DrummingBird1/timetrack-extension/issues">Issues</a>
     </p>
+    <p style="margin-top:6px"><span data-t="madeBy">Made by Solvaris</span> · <a id="madeByLink" href="https://solvaris-website.vercel.app" data-t="madeByMore">More games, extensions and tools</a></p>
   </footer>
 
 </div>
@@ -692,6 +693,7 @@
       privacyTitle: 'Privacy policy',
       privacySub: "The short version: nothing leaves your device unless you turn on a backup or device sync that you control.",
       footerText: 'TimeTrack — a privacy-first, local-first browsing-time tracker.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
     },
     he: {
       navFeatures: 'תכונות', navPrivacy: 'פרטיות',
@@ -714,6 +716,7 @@
       privacyTitle: 'מדיניות פרטיות',
       privacySub: 'בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי או סנכרון בין מכשירים שאתם שולטים בהם.',
       footerText: 'TimeTrack — מעקב זמן גלישה שמכבד פרטיות ושומר הכול מקומית.',
+      madeBy: 'נוצר על ידי Solvaris', madeByMore: 'עוד משחקים, תוספים וכלים',
     },
     ar: {
       navFeatures: 'الميزات', navPrivacy: 'الخصوصية',
@@ -736,6 +739,7 @@
       privacyTitle: 'سياسة الخصوصية',
       privacySub: 'باختصار: لا شيء يغادر جهازك ما لم تُفعّل نسخًا احتياطيًا أو مزامنة أجهزة تتحكم بها بنفسك.',
       footerText: 'TimeTrack — متتبع لوقت التصفح يضع الخصوصية والعمل المحلي أولًا.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
     },
     ru: {
       navFeatures: 'Возможности', navPrivacy: 'Приватность',
@@ -758,6 +762,7 @@
       privacyTitle: 'Политика конфиденциальности',
       privacySub: "Коротко: ничего не покидает ваше устройство, пока вы не включите резервное копирование или синхронизацию устройств, которые контролируете сами.",
       footerText: 'TimeTrack — трекер времени в браузере с приоритетом приватности и локального хранения.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
     },
     es: {
       navFeatures: 'Funciones', navPrivacy: 'Privacidad',
@@ -780,6 +785,7 @@
       privacyTitle: 'Política de privacidad',
       privacySub: 'La versión resumida: nada sale de su dispositivo a menos que active una copia de seguridad o una sincronización que usted controle.',
       footerText: 'TimeTrack — un rastreador de tiempo de navegación centrado en la privacidad y en lo local.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
     },
     fr: {
       navFeatures: 'Fonctionnalités', navPrivacy: 'Confidentialité',
@@ -802,6 +808,7 @@
       privacyTitle: 'Politique de confidentialité',
       privacySub: 'En résumé : rien ne quitte votre appareil, sauf si vous activez une sauvegarde ou une synchronisation que vous contrôlez.',
       footerText: 'TimeTrack — un suivi du temps de navigation respectueux de la vie privée, axé sur le local.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
     }
   };
 
@@ -822,6 +829,7 @@
     document.querySelectorAll('.privacy-card').forEach(function (el) {
       el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
     });
+    document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.vercel.app/he/' : 'https://solvaris-website.vercel.app';
     var select = document.getElementById('langSelect');
     select.value = lang;
     try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
