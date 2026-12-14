@@ -133,4 +133,4 @@ archive/                 ← superseded assets (old images/build versions)
 
 </div>
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

@@ -129,4 +129,4 @@ archive/                 ← superseded assets (old images/build versions)
 
 Обязательных разрешений `host` нет, как и доступа к содержимому страниц: только доменное имя. Доступ к вашему серверу WebDAV или резервного копирования необязателен: Chrome спрашивает, только когда вы нажимаете соответствующую кнопку. Он используется только для резервных копий и синхронизации устройств.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
