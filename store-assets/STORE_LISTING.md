@@ -1,6 +1,6 @@
 # Chrome Web Store — Listing & Submission Pack
 
-<!-- descriptions-reviewed-for: 2.1.0 -->
+<!-- descriptions-reviewed-for: 2.1.1 -->
 <!-- Iron rule: every release re-reads the descriptions (short, detailed, READMEs, site copy) against what the extension now offers,
      fixes what is stale, and only then bumps the version above. dist/tests/docs.test.js fails until it matches manifest.json. -->
 

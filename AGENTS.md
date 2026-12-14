@@ -26,7 +26,7 @@ cloud backup, and data export.
 All data lives **locally** in `chrome.storage.local`. Nothing is sent anywhere
 unless the user explicitly enables a backup target. The UI is available in six
 languages (Hebrew is the default and the source language; Hebrew and Arabic are RTL).
-Current version: **2.1.0** (see `CHANGELOG.md`).
+Current version: **2.1.1** (see `CHANGELOG.md`).
 
 ## Rules
 
