@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-14
+
 ### Added
 - "More from Solvaris" link in the dashboard (under the version number; at the end of the page in a narrow
   window) and a "Support this project" panel in Settings with Ko-fi, Buy Me a Coffee and Patreon links.
