@@ -33,6 +33,8 @@ async function applyLanguage() {
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   localize(document);
+  const sitePath = getLang() === 'he' ? '/he/projects/timetrack/' : '/projects/timetrack/';
+  $$('.site-link').forEach((a) => a.setAttribute('href', `https://solvaris-website.pages.dev${sitePath}`));
   document.title = `TimeTrack — ${t('doc.dashboard')}`;
   $('#pageTitle').textContent = t(`title.${currentTab}`);
   $('#pageSubtitle').textContent = t(`sub.${currentTab}`);

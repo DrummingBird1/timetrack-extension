@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 ## [Unreleased]
 
 ### Added
+- "More from Solvaris" link in the dashboard (under the version number; at the end of the page in a narrow
+  window) and a "Support this project" panel in Settings with Ko-fi, Buy Me a Coffee and Patreon links.
+  Plain links: no new permissions, nothing is loaded until you click.
 - Firefox package (`dist/build-firefox.mjs`), its main flows checked in Firefox 156. In it, nothing is sent to a backup
   or sync destination until the user allows it in Firefox's own consent prompt, asked for from a button in
   Settings; folder features and real site icons, which Firefox lacks, are not shown; notifications have no

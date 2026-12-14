@@ -690,5 +690,7 @@
   "consent.denied": "L'envoi n'a pas été autorisé : rien n'est envoyé",
   "set.reportDownload": "Rapport de synthèse",
   "set.reportDownloadDesc": "Un fichier HTML avec la synthèse, à télécharger quand vous voulez",
-  "welcome.tip3NoFolder": "💾 Sauvegardez de temps en temps : exportez un fichier ou configurez un serveur de sauvegarde dans les réglages"
+  "welcome.tip3NoFolder": "💾 Sauvegardez de temps en temps : exportez un fichier ou configurez un serveur de sauvegarde dans les réglages",
+  "site.more": "Plus de Solvaris",
+  "support.title": "Soutenir ce projet"
 }

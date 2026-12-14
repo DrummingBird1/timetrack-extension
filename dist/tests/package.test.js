@@ -108,7 +108,14 @@ test('HTML pages: no inline scripts or inline event handlers (forbidden by the M
     const inline = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>/gi)];
     assert.deepEqual(inline.map((m) => m[0]), [], `${rel(file)} has an inline <script>`);
     assert.doesNotMatch(html, /\son[a-z]+\s*=\s*["']/i, `${rel(file)} has an inline event handler`);
-    for (const m of html.matchAll(/(?:src|href)="([^"#?]+)"/g)) {
+    // A plain link loads nothing until it is clicked, so an <a> may point to a web page, as long as it
+    // opens a new tab without handing that page the opener or the referrer. Anything else must be local.
+    const assets = html.replace(/<a\b[^>]*\shref="https:[^>]*>/g, (tag) => {
+      assert.match(tag, /\starget="_blank"/, `${rel(file)}: external link without target="_blank": ${tag}`);
+      assert.match(tag, /\srel="noopener noreferrer"/, `${rel(file)}: external link without rel: ${tag}`);
+      return '';
+    });
+    for (const m of assets.matchAll(/(?:src|href)="([^"#?]+)"/g)) {
       if (/^(https?:|data:|chrome-extension:|mailto:)/.test(m[1])) {
         assert.doesNotMatch(m[1], /^https?:/, `${rel(file)} loads a remote resource: ${m[1]}`);
         continue;
