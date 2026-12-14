@@ -89,11 +89,13 @@ test('four heavy devices, encrypted, next to a cloud backup: everything fits the
       assert.ok(got >= 8, `device ${i} has only ${got} days of device ${j}`);
     }
   }
-  // what did arrive is whole: yesterday of another device has every site it recorded
+  // what did arrive is whole: another device's last full day has every site it recorded
+  // (not simply yesterday: the fixture leaves some days empty, and which ones depends on today's date)
   const [first, second] = devices;
   const secondId = await second.id();
-  const theirs = (await second.on(() => storage.getLocalDays([dayAgo(1)])))[dayAgo(1)];
-  const mine = await first.on(async () => Object.values(await chrome.storage.local.get(`ttt_remote_${secondId}_${dayAgo(1)}`))[0]);
+  const day = (await second.on(() => storage.getLocalIndex())).filter((key) => key < dayAgo(0)).at(-1);
+  const theirs = (await second.on(() => storage.getLocalDays([day])))[day];
+  const mine = await first.on(async () => Object.values(await chrome.storage.local.get(`ttt_remote_${secondId}_${day}`))[0]);
   assert.deepEqual(Object.keys(mine.domains).sort(), Object.keys(theirs.domains).sort());
 });
 
