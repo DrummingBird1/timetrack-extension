@@ -690,5 +690,7 @@
   "consent.denied": "השליחה לא אושרה, ולכן לא נשלח דבר",
   "set.reportDownload": "דוח מסכם",
   "set.reportDownloadDesc": "קובץ HTML עם הסיכום, להורדה בכל רגע",
-  "welcome.tip3NoFolder": "💾 כדאי לגבות מדי פעם: ייצוא לקובץ, או שרת גיבוי בהגדרות"
+  "welcome.tip3NoFolder": "💾 כדאי לגבות מדי פעם: ייצוא לקובץ, או שרת גיבוי בהגדרות",
+  "site.more": "עוד מ־Solvaris",
+  "support.title": "תמכו בפרויקט"
 }

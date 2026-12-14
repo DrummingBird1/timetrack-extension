@@ -112,6 +112,11 @@ body {
 }
 .track-state.live::before { background: var(--green); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
 .version { font-size: 11px; color: var(--text-faint); }
+.site-link { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--text-dim); text-decoration: none; }
+.site-link:hover { color: var(--accent-text); text-decoration: underline; }
+/* The narrow-window copy of the link, at the end of the page (the sidebar foot is hidden there). */
+.site-link-narrow { display: none; }
+a.btn { display: inline-block; text-decoration: none; }
 
 /* Main */
 .main { padding: 26px 30px 60px; max-width: 1280px; }
@@ -434,6 +439,7 @@ select { cursor: pointer; }
   .nav { flex-direction: row; flex-wrap: nowrap; min-width: 0; overflow-x: auto; }
   .nav-item { width: auto; flex: 1 1 0; justify-content: center; padding: 9px 10px; white-space: nowrap; }
   .sidebar-foot { display: none; }
+  .site-link-narrow { display: block; margin-top: 24px; text-align: center; }
   .panel-row { grid-template-columns: 1fr; }
   .settings-grid { grid-template-columns: 1fr; }
 }

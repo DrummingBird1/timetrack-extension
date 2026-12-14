@@ -690,5 +690,7 @@
   "consent.denied": "Sending was not allowed, so nothing is sent",
   "set.reportDownload": "Summary report",
   "set.reportDownloadDesc": "An HTML file with the summary, to download whenever you like",
-  "welcome.tip3NoFolder": "💾 Back up now and then: export a file, or set a backup server in Settings"
+  "welcome.tip3NoFolder": "💾 Back up now and then: export a file, or set a backup server in Settings",
+  "site.more": "More from Solvaris",
+  "support.title": "Support this project"
 }
