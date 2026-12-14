@@ -665,7 +665,7 @@
       <a href="https://github.com/DrummingBird1/timetrack-extension/releases">Releases</a> ·
       <a href="https://github.com/DrummingBird1/timetrack-extension/issues">Issues</a>
     </p>
-    <p style="margin-top:6px"><span data-t="madeBy">Made by Solvaris</span> · <a id="madeByLink" href="https://solvaris-website.vercel.app" data-t="madeByMore">More games, extensions and tools</a></p>
+    <p style="margin-top:6px"><span data-t="madeBy">Made by Solvaris</span> · <a id="madeByLink" href="https://solvaris-website.pages.dev" data-t="madeByMore">More games, extensions and tools</a></p>
   </footer>
 
 </div>
@@ -829,7 +829,7 @@
     document.querySelectorAll('.privacy-card').forEach(function (el) {
       el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
     });
-    document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.vercel.app/he/' : 'https://solvaris-website.vercel.app';
+    document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
     var select = document.getElementById('langSelect');
     select.value = lang;
     try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
