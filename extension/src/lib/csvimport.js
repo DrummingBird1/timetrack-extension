@@ -62,15 +62,31 @@ function findColumn(header, names) {
   return -1;
 }
 
-function fail(code, message) {
+export function fail(code, message) {
   const error = /** @type {Error & { code?: string }} */ (new Error(message));
   error.code = code;
   return error;
 }
 
-/** "2026-03-05", "2026-03-05T14:30:00", "2026-03-05 14:30", "2026/03/05" → { key, hour } or null (also null for 2026-02-31). */
-function parseDate(raw) {
-  const m = /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T\s](\d{2}))?/.exec((raw || '').trim());
+const SLASHED = /^(\d{1,2})[/.](\d{1,2})[/.](\d{4})(?:[,\s]|$)/;
+
+/** Whether a file that writes days like 3/5/2026 puts the day first: only a number above 12 can tell. US order otherwise. */
+export function isDayFirst(dates) {
+  return dates.some((raw) => Number(SLASHED.exec(String(raw ?? '').trim())?.[1]) > 12);
+}
+
+/**
+ * "2026-03-05", "2026-03-05T14:30:00", "2026-03-05 14:30", "2026/03/05", and "3/5/2026" in the order the file
+ * uses → { key, hour } or null (also null for 2026-02-31).
+ */
+export function parseDate(raw, dayFirst = false) {
+  const slashed = SLASHED.exec(String(raw ?? '').trim());
+  if (slashed) {
+    const [day, month] = dayFirst ? [slashed[1], slashed[2]] : [slashed[2], slashed[1]];
+    const key = `${slashed[3]}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    return isDayKey(key) ? { key, hour: null } : null;
+  }
+  const m = /^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T\s](\d{2}))?/.exec(String(raw ?? '').trim());
   if (!m) return null;
   const key = `${m[1]}-${m[2]}-${m[3]}`;
   if (!isDayKey(key)) return null;
@@ -81,7 +97,7 @@ function parseDate(raw) {
  * A number the way a spreadsheet wrote it: "90", "1.5", "1,5", "1.234,5" (decimal comma, used by ";"
  * files) or "1,234.5". Plain decimal numbers only: no "Infinity", no "1e12". NaN when it is not one.
  */
-function toNumber(raw, decimalComma) {
+export function toNumber(raw, decimalComma) {
   let s = String(raw ?? '').trim().replace(/\s/g, '');
   if (decimalComma) s = s.replace(/\./g, '').replace(',', '.');
   else if (/^\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');        // "1,5" in a comma-separated file: a decimal comma
@@ -89,10 +105,10 @@ function toNumber(raw, decimalComma) {
   return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 }
 
-const MAX_ROW_SECONDS = 86400;      // one site cannot have more than a day in a day
+export const MAX_ROW_SECONDS = 86400;      // one site cannot have more than a day in a day
 
 /** Bare, lower-case hostname, or '' when the value is not a website (e.g. a desktop app name). */
-function cleanSite(raw) {
+export function cleanSite(raw) {
   const host = cleanDomain(raw);
   // a dot (a real site), or localhost / an IPv6 literal; a bare word is far more likely an app name
   return host && (host.includes('.') || host === 'localhost' || host.startsWith('[')) ? host : '';
@@ -117,12 +133,13 @@ export function parseUsageCsv(text) {
   const format = header.includes('time spent (seconds)') && header.includes('activity') ? 'rescuetime'
     : header.includes('category') && header.includes('seconds') ? 'timetrack' : 'generic';
 
+  const dayFirst = isDayFirst(rows.slice(1).map((cells) => cells[col.date]));
   const days = {};
   let valid = 0;
   let skipped = 0;
   for (let r = 1; r < rows.length; r++) {
     const cells = rows[r];
-    const when = parseDate(cells[col.date]);
+    const when = parseDate(cells[col.date], dayFirst);
     const domain = cleanSite(cells[col.domain]);
     let seconds = NaN;
     if (col.seconds >= 0) seconds = toNumber(cells[col.seconds], decimalComma);

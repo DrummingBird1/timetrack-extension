@@ -616,6 +616,7 @@
               <div class="set-label" data-i18n="devices.peers">מכשירים אחרים</div>
               <div class="set-desc" id="devNoPeers" data-i18n="devices.noPeers">עדיין לא נמצא מכשיר אחר</div>
               <ul class="device-list" id="devPeers"></ul>
+              <div class="set-desc hidden" id="devCatsOld" data-i18n="devices.catsOld">במחשב שעדיין מריץ גרסה 2, הקטגוריות שיצרת מוצגות כ"אחר".</div>
             </div>
             <ul class="device-notes">
               <li data-i18n="devices.noteLimits">מגבלות ויעדים מחשבים את מה שהגיע בסנכרון האחרון.</li>
@@ -643,7 +644,7 @@
               <label class="set-label" data-i18n="set.import">ייבוא נתונים</label>
               <div class="btn-group">
                 <input type="file" id="importFile" accept="application/json" hidden />
-                <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden />
+                <input type="file" id="importCsvFile" accept=".csv,text/csv,.json,application/json" hidden />
                 <button class="btn" id="importBtn" data-i18n="btn.importFile">בחר קובץ גיבוי</button>
                 <button class="btn" id="importCsvBtn" data-i18n="btn.importCsv">ייבוא CSV</button>
                 <select id="importMode" data-i18n-aria="set.import"><option value="merge" data-i18n="import.merge">מיזוג</option><option value="replace" data-i18n="import.replace">החלפה</option></select>

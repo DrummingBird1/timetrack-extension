@@ -1110,11 +1110,20 @@ test('import: a RescueTime-style CSV is imported with its hourly detail, and an 
     assert.deepEqual(day.domains['github.com'].dh, { 9: 600, 10: 300 });
     assert.ok(!('Slack' in day.domains) && !('slack' in day.domains), 'app rows are not websites');
 
+    // Another tracker's JSON works from this button and from the backup button alike.
+    for (const [input, key] of [['#importCsvFile', '2026-03-03'], ['#importFile', '2026-03-04']]) {
+      const other = path.join(dir, `other-${key}.json`);
+      fs.writeFileSync(other, JSON.stringify({ content: { domains: { 'a.com': { days: { [key]: { seconds: 90 } } } } } }));
+      await (await page.$(input)).uploadFile(other);
+      await waitFor(async () => (await dayData()).idx.includes(key), { message: `${key} from ${input}` });
+      assert.equal((await dayData()).days[key].domains['a.com'].t, 90);
+    }
+
     const bad = path.join(dir, 'bad.csv');
     fs.writeFileSync(bad, 'foo,bar\n1,2\n');
     await (await page.$('#importCsvFile')).uploadFile(bad);
     await page.waitForSelector('#toast.show.error');
-    assert.equal((await dayData()).idx.length, 1, 'a rejected file changes nothing');
+    assert.equal((await dayData()).idx.length, 3, 'a rejected file changes nothing');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

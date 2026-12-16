@@ -108,6 +108,7 @@ export async function renderDevices() {
   for (const [id, box] of CHANNELS) $(`${box}Status`).textContent = merge.enabled ? channelLine(id, status.channels[id], names) : '';
   $('#devShrink').classList.toggle('hidden', !merge.enabled || !Object.values(status.channels).some((c) => c.error === 'SYNC_SHRINK'));
   renderPeers(status);
+  $('#devCatsOld').classList.toggle('hidden', !status.peers.length || !Object.keys(settings.customCategories).length);
 }
 
 // ---------------- doing things ----------------

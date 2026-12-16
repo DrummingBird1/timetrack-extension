@@ -220,8 +220,8 @@
   "set.realFaviconsDesc": "Usa los iconos locales de Chrome (requiere permiso)",
   "toast.faviconGranted": "Iconos reales activados",
   "toast.faviconDenied": "Permiso denegado",
-  "btn.importCsv": "Importar CSV",
-  "toast.importedCsv": "Se importaron {n} días desde CSV",
+  "btn.importCsv": "Importar de otra app / CSV",
+  "toast.importedCsv": "Se importaron {n} días del archivo",
   "set.shortcuts": "Atajos de teclado",
   "set.shortcutsDesc": "Alt+Shift+T seguimiento · Alt+Shift+F enfoque · Alt+Shift+D panel",
   "detail.peakHour": "Hora pico",
@@ -363,9 +363,9 @@
   "bulk.selectAll": "Seleccionar todos los sitios de la lista",
   "bulk.selectRow": "Seleccionar {d}",
   "sites.showing": "Mostrando {shown} de {total}: desplácese para cargar más",
-  "csv.badHeader": "No se encontraron columnas de fecha, sitio y duración en el archivo",
+  "csv.badHeader": "El archivo no tiene un formato conocido: no se encontraron fechas, sitios ni duraciones",
   "csv.noRows": "No hay filas utilizables para importar",
-  "toast.importedCsvSkipped": "Se importaron {n} días desde CSV ({s} filas omitidas: no son sitios web o no son válidas)",
+  "toast.importedCsvSkipped": "Se importaron {n} días del archivo ({s} filas omitidas: no son sitios o no son válidas)",
   "welcome.demo": "Probar con datos de demostración",
   "demo.banner": "Estos son datos de demostración, no su navegación real",
   "demo.remove": "Quitar datos de demostración",
@@ -791,5 +791,9 @@
   "queue.leave": "Dejar en Otros",
   "queue.keys": "Con una fila enfocada, las teclas 1 a 9 eligen una categoría, en el orden de Ajustes.",
   "queue.done": "{d}: {c}. La puntuación de enfoque pasó de {from} a {to}",
-  "queue.doneSame": "{d}: {c}. La puntuación de enfoque sigue en {to}"
+  "queue.doneSame": "{d}: {c}. La puntuación de enfoque sigue en {to}",
+  "import.otherPreview": "En este archivo: {n} días ({from} – {to}), {sites} sitios, {time}. Filas que no se pueden usar: {s}.",
+  "import.otherMerge": "¿Añadirlo a tu historial? Si un sitio ya tiene tiempo ese día, se conserva el valor mayor.",
+  "import.otherReplace": "¿Reemplazar con él todo tu historial?",
+  "devices.catsOld": "En un equipo que aún usa la versión 2, las categorías que creaste aparecen como Otro. Actualízalo para verlas."
 }

@@ -220,8 +220,8 @@
   "set.realFaviconsDesc": "استخدام أيقونات Chrome المحلية (يتطلب إذنًا)",
   "toast.faviconGranted": "تم تفعيل الأيقونات الحقيقية",
   "toast.faviconDenied": "تم رفض الإذن",
-  "btn.importCsv": "استيراد CSV",
-  "toast.importedCsv": "تم استيراد {n} يومًا من CSV",
+  "btn.importCsv": "استيراد من تطبيق آخر / CSV",
+  "toast.importedCsv": "تم استيراد {n} أيام من الملف",
   "set.shortcuts": "اختصارات لوحة المفاتيح",
   "set.shortcutsDesc": "Alt+Shift+T التتبع · Alt+Shift+F التركيز · Alt+Shift+D لوحة التحكم",
   "detail.peakHour": "ساعة الذروة",
@@ -363,9 +363,9 @@
   "bulk.selectAll": "تحديد كل المواقع المعروضة",
   "bulk.selectRow": "تحديد {d}",
   "sites.showing": "عرض {shown} من {total} — مرّر لتحميل المزيد",
-  "csv.badHeader": "تعذّر العثور على أعمدة التاريخ والموقع والمدة في الملف",
+  "csv.badHeader": "الملف ليس بتنسيق معروف: لم يُعثر على تواريخ ومواقع ومدد",
   "csv.noRows": "لا توجد صفوف صالحة للاستيراد",
-  "toast.importedCsvSkipped": "تم استيراد {n} يومًا من CSV (تم تخطي {s} صفًا — ليست مواقع أو غير صالحة)",
+  "toast.importedCsvSkipped": "تم استيراد {n} أيام من الملف (تم تخطي {s} صفوف: ليست مواقع أو غير صالحة)",
   "welcome.demo": "جرّبه ببيانات تجريبية",
   "demo.banner": "هذه بيانات تجريبية وليست بيانات تصفحك",
   "demo.remove": "إزالة البيانات التجريبية",
@@ -791,5 +791,9 @@
   "queue.leave": "إبقاؤه ضمن أخرى",
   "queue.keys": "عند التركيز على صف، تختار المفاتيح من 1 إلى 9 فئة حسب الترتيب في الإعدادات.",
   "queue.done": "{d}: {c}. تغيّرت درجة التركيز من {from} إلى {to}",
-  "queue.doneSame": "{d}: {c}. بقيت درجة التركيز {to}"
+  "queue.doneSame": "{d}: {c}. بقيت درجة التركيز {to}",
+  "import.otherPreview": "في هذا الملف: {n} أيام ({from} – {to})، {sites} مواقع، {time}. صفوف لا يمكن استخدامها: {s}.",
+  "import.otherMerge": "إضافته إلى سجلك؟ إذا كان للموقع وقت مسجل في اليوم نفسه، تُحفظ القيمة الأكبر.",
+  "import.otherReplace": "استبدال سجلك بالكامل به؟",
+  "devices.catsOld": "على جهاز ما زال يعمل بالإصدار 2، تظهر الفئات التي أنشأتها ضمن \"أخرى\". حدّثه لرؤيتها."
 }

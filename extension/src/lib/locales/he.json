@@ -220,8 +220,8 @@
   "set.realFaviconsDesc": "השתמש באייקונים המקומיים של Chrome (דורש הרשאה)",
   "toast.faviconGranted": "אייקונים אמיתיים הופעלו",
   "toast.faviconDenied": "ההרשאה נדחתה",
-  "btn.importCsv": "ייבוא CSV",
-  "toast.importedCsv": "יובאו {n} ימים מ-CSV",
+  "btn.importCsv": "ייבוא מכלי אחר / CSV",
+  "toast.importedCsv": "יובאו {n} ימים מהקובץ",
   "set.shortcuts": "קיצורי מקלדת",
   "set.shortcutsDesc": "Alt+Shift+T מעקב · Alt+Shift+F פוקוס · Alt+Shift+D לוח בקרה",
   "detail.peakHour": "שעת שיא",
@@ -363,9 +363,9 @@
   "bulk.selectAll": "בחר את כל האתרים ברשימה",
   "bulk.selectRow": "בחר את {d}",
   "sites.showing": "מוצגים {shown} מתוך {total} — גלול כדי לטעון עוד",
-  "csv.badHeader": "לא זוהו עמודות תאריך, אתר ומשך זמן בקובץ",
+  "csv.badHeader": "הקובץ לא במבנה מוכר: לא נמצאו בו תאריכים, אתרים וזמנים",
   "csv.noRows": "לא נמצאו שורות תקינות לייבוא",
-  "toast.importedCsvSkipped": "יובאו {n} ימים מ-CSV ({s} שורות דולגו — לא אתרים או לא תקינות)",
+  "toast.importedCsvSkipped": "יובאו {n} ימים מהקובץ ({s} שורות דולגו: לא אתרים או לא תקינות)",
   "welcome.demo": "נסו עם נתוני הדגמה",
   "demo.banner": "אלה נתוני הדגמה, לא נתוני הגלישה שלך",
   "demo.remove": "הסר נתוני הדגמה",
@@ -791,5 +791,9 @@
   "queue.leave": "להשאיר ב\"אחר\"",
   "queue.keys": "כשהמיקוד על שורה, המקשים 1 עד 9 בוחרים קטגוריה לפי הסדר שבהגדרות.",
   "queue.done": "{d}: {c}. ציון הפוקוס השתנה מ־{from} ל־{to}",
-  "queue.doneSame": "{d}: {c}. ציון הפוקוס נשאר {to}"
+  "queue.doneSame": "{d}: {c}. ציון הפוקוס נשאר {to}",
+  "import.otherPreview": "בקובץ: {n} ימים ({from} – {to}), {sites} אתרים, {time}. שורות שלא ניתן לקרוא: {s}.",
+  "import.otherMerge": "להוסיף להיסטוריה? אם לאתר כבר יש זמן באותו יום, הערך הגדול נשמר.",
+  "import.otherReplace": "להחליף בו את כל ההיסטוריה?",
+  "devices.catsOld": "במחשב שעדיין מריץ גרסה 2, הקטגוריות שיצרת מוצגות כ\"אחר\". כדאי לעדכן אותו."
 }

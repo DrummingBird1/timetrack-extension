@@ -220,8 +220,8 @@
   "set.realFaviconsDesc": "Utiliser les icônes locales de Chrome (nécessite une autorisation)",
   "toast.faviconGranted": "Icônes réelles activées",
   "toast.faviconDenied": "Autorisation refusée",
-  "btn.importCsv": "Importer un CSV",
-  "toast.importedCsv": "{n} jours importés depuis le CSV",
+  "btn.importCsv": "Importer d'une autre appli / CSV",
+  "toast.importedCsv": "{n} jours importés du fichier",
   "set.shortcuts": "Raccourcis clavier",
   "set.shortcutsDesc": "Alt+Shift+T suivi · Alt+Shift+F concentration · Alt+Shift+D tableau de bord",
   "detail.peakHour": "Heure de pointe",
@@ -363,9 +363,9 @@
   "bulk.selectAll": "Sélectionner tous les sites de la liste",
   "bulk.selectRow": "Sélectionner {d}",
   "sites.showing": "{shown} sur {total} affichés — faites défiler pour en charger plus",
-  "csv.badHeader": "Colonnes de date, de site et de durée introuvables dans le fichier",
+  "csv.badHeader": "Le format du fichier n'est pas reconnu : ni dates, ni sites, ni durées trouvés",
   "csv.noRows": "Aucune ligne exploitable à importer",
-  "toast.importedCsvSkipped": "{n} jours importés depuis le CSV ({s} lignes ignorées : pas des sites web ou invalides)",
+  "toast.importedCsvSkipped": "{n} jours importés du fichier ({s} lignes ignorées : pas des sites ou non valides)",
   "welcome.demo": "Essayer avec des données de démo",
   "demo.banner": "Ce sont des données de démo, pas votre navigation réelle",
   "demo.remove": "Supprimer les données de démo",
@@ -791,5 +791,9 @@
   "queue.leave": "Laisser dans Autre",
   "queue.keys": "Quand une ligne a le focus, les touches 1 à 9 choisissent une catégorie, dans l'ordre des réglages.",
   "queue.done": "{d} : {c}. Le score de concentration est passé de {from} à {to}",
-  "queue.doneSame": "{d} : {c}. Le score de concentration reste à {to}"
+  "queue.doneSame": "{d} : {c}. Le score de concentration reste à {to}",
+  "import.otherPreview": "Dans ce fichier : {n} jours ({from} – {to}), {sites} sites, {time}. Lignes inutilisables : {s}.",
+  "import.otherMerge": "L'ajouter à votre historique ? Si un site a déjà du temps ce jour-là, la plus grande valeur est conservée.",
+  "import.otherReplace": "Remplacer tout votre historique par celui-ci ?",
+  "devices.catsOld": "Sur un ordinateur encore en version 2, les catégories que vous avez créées s'affichent comme Autre. Mettez-le à jour pour les voir."
 }

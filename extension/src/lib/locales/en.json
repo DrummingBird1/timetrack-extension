@@ -220,8 +220,8 @@
   "set.realFaviconsDesc": "Use Chrome's local icons (needs permission)",
   "toast.faviconGranted": "Real icons enabled",
   "toast.faviconDenied": "Permission denied",
-  "btn.importCsv": "Import CSV",
-  "toast.importedCsv": "Imported {n} days from CSV",
+  "btn.importCsv": "Import from another app / CSV",
+  "toast.importedCsv": "Imported {n} days from the file",
   "set.shortcuts": "Keyboard shortcuts",
   "set.shortcutsDesc": "Alt+Shift+T track · Alt+Shift+F focus · Alt+Shift+D dashboard",
   "detail.peakHour": "Peak hour",
@@ -363,9 +363,9 @@
   "bulk.selectAll": "Select all listed sites",
   "bulk.selectRow": "Select {d}",
   "sites.showing": "Showing {shown} of {total} — scroll to load more",
-  "csv.badHeader": "Could not find date, site and duration columns in the file",
+  "csv.badHeader": "This file isn't in a known format: no dates, sites and durations were found",
   "csv.noRows": "No usable rows to import",
-  "toast.importedCsvSkipped": "Imported {n} days from CSV ({s} rows skipped — not websites or invalid)",
+  "toast.importedCsvSkipped": "Imported {n} days from the file ({s} rows skipped: not websites or invalid)",
   "welcome.demo": "Try it with demo data",
   "demo.banner": "This is demo data, not your browsing",
   "demo.remove": "Remove demo data",
@@ -791,5 +791,9 @@
   "queue.leave": "Leave as Other",
   "queue.keys": "With a row focused, keys 1 to 9 pick a category, in the order shown in Settings.",
   "queue.done": "{d}: {c}. Focus score went from {from} to {to}",
-  "queue.doneSame": "{d}: {c}. Focus score stays {to}"
+  "queue.doneSame": "{d}: {c}. Focus score stays {to}",
+  "import.otherPreview": "In this file: {n} days ({from} – {to}), {sites} sites, {time}. Rows that can't be used: {s}.",
+  "import.otherMerge": "Add it to your history? Where a site already has time on the same day, the larger value is kept.",
+  "import.otherReplace": "Replace your whole history with it?",
+  "devices.catsOld": "On a computer still running version 2, the categories you created show as Other. Update it to see them."
 }
