@@ -274,13 +274,15 @@ a.btn { display: inline-block; text-decoration: none; }
 .field-block:last-child { border-bottom: none; }
 .hint-block { font-size: 12px; color: var(--text-dim); background: var(--accent-soft); padding: 10px 13px; border-radius: 10px; margin-top: 12px; }
 
-input[type="number"], input[type="text"], input[type="url"], input[type="password"], select {
+input[type="number"], input[type="text"], input[type="url"], input[type="password"], input[type="time"], select {
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
   color: var(--text); padding: 8px 11px; font-family: inherit; font-size: 13.5px; outline: none; transition: border 0.15s;
 }
 input:focus, select:focus { border-color: var(--accent); }
 input[type="number"] { width: 92px; text-align: center; }
 select { cursor: pointer; }
+input[type="time"] { color-scheme: dark; }
+:root[data-theme="light"] input[type="time"] { color-scheme: light; }
 
 .btn-group { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
 .btn {
@@ -365,6 +367,9 @@ select { cursor: pointer; }
 .check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; cursor: pointer; }
 .check-row.hidden { display: none; }
 .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+.pending-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 13px; }
+.pending-row small { color: var(--text-dim); }
+.pending-row .btn { flex: none; }
 .restore-warning { margin: 10px 0 0; font-size: 13px; color: var(--danger-text); }
 .server-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .server-access.hidden { display: none; }

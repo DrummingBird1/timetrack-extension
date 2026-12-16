@@ -10,6 +10,7 @@ import { formatDuration, esc, ruleCovers } from '../lib/utils.js';
 import { categorize, categoryDef, CATEGORY_ORDER } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, sitesSource, iconFor, toast, send } from './core.js';
+import { confirmUntrack } from './blocking.js';
 import { openSiteDetail } from './siteDetail.js';
 
 const PIN_ICON = '<svg viewBox="0 0 24 24"><path d="M16 3l5 5-3.5 3.5L19 14l-1.5 1.5L14 12l-3 3 1 4-1.5 1.5L6 16l-4.5 4.5L0 19 4.5 14.5 1 11l1.5-1.5 4 1 3-3-3.5-3.5L8 2l5.5 5.5L16 3z"/></svg>';
@@ -138,6 +139,7 @@ async function applyBulk(kind, value) {
       ? await setSettingsMapEntries('siteLimits', Object.fromEntries(domains.map((d) => [d, minutes])))
       : await removeSettingsMapEntries('siteLimits', domains));
   } else if (kind === 'untrack') {
+    if (!confirmUntrack(domains)) return;
     setSettings(await updateSettingsList('blacklist', (list) => [...new Set([...list, ...domains])]));
   } else if (kind === 'pin') {
     setSettings(await updateSettingsList('pinnedSites', (list) => [...new Set([...list, ...domains])]));

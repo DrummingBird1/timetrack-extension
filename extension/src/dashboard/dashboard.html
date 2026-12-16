@@ -364,6 +364,49 @@
             <div class="hint-block" data-i18n="set.goalsHint">💡 ניתן להגדיר מגבלה לכל אתר בנפרד מלשונית "אתרים".</div>
           </div>
 
+          <div class="panel" id="blockingPanel">
+            <div class="panel-head"><h3 data-i18n="set.blocking"></h3></div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.limitActions"></div>
+              <div class="set-desc" data-i18n="set.limitActionsDesc"></div>
+              <div id="limitActions"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setExtensions" class="set-label" data-i18n="set.extensions"></div><div id="desc-setExtensions" class="set-desc" data-i18n="set.extensionsDesc"></div></div>
+              <input type="number" id="setExtensions" aria-labelledby="lbl-setExtensions" aria-describedby="desc-setExtensions" min="0" max="20" />
+            </div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.alwaysAllowed"></div>
+              <div class="set-desc" data-i18n="set.alwaysAllowedDesc"></div>
+              <div class="cat-add">
+                <input type="text" id="allowedDomain" data-i18n-ph="focusDomain.ph" />
+                <button class="btn" id="allowedAdd" data-i18n="btn.add"></button>
+              </div>
+              <div id="alwaysAllowed" class="cat-list"></div>
+            </div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.hours"></div>
+              <div class="set-desc" data-i18n="set.hoursDesc"></div>
+              <div id="hoursDays" class="chip-checks"></div>
+              <div class="cat-add">
+                <input type="time" id="hoursFrom" value="22:00" data-i18n-aria="hours.from" />
+                <input type="time" id="hoursTo" value="07:00" data-i18n-aria="hours.to" />
+                <select id="hoursWhat" data-i18n-aria="hours.what"></select>
+                <input type="text" id="hoursSites" data-i18n-ph="tags.domainsPh" />
+                <button class="btn" id="hoursAdd" data-i18n="btn.add"></button>
+              </div>
+              <div id="hoursList" class="cat-list"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setLock" class="set-label" data-i18n="set.lock"></div><div id="desc-setLock" class="set-desc" data-i18n="set.lockDesc"></div></div>
+              <select id="setLock" aria-labelledby="lbl-setLock" aria-describedby="desc-setLock"><option value="off" data-i18n="lock.off"></option><option value="10m" data-i18n="lock.10m"></option><option value="1h" data-i18n="lock.1h"></option><option value="tomorrow" data-i18n="lock.tomorrow"></option></select>
+            </div>
+            <div class="field-block hidden" id="pendingBlock">
+              <div class="set-label" data-i18n="lock.waiting"></div>
+              <div id="pendingList"></div>
+            </div>
+          </div>
+
           <div class="panel">
             <div class="panel-head"><h3 data-i18n="set.focus">מצב פוקוס</h3></div>
             <div class="setting-row">

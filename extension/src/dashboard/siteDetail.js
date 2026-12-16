@@ -9,6 +9,7 @@ import { t, locale, categoryLabel } from '../lib/i18n.js';
 import {
   $, settings, setSettings, cache, setAllCache, iconFor, cleanDomain, toast, send, closeModal, actions,
 } from './core.js';
+import { confirmUntrack } from './blocking.js';
 
 export function openSiteDetail(domain, source = cache) {
   const keys = source.keys;
@@ -133,6 +134,7 @@ async function mergeDomainInto(oldDomain) {
 // Toggle a domain in the never-track blacklist from its detail modal.
 async function toggleBlacklist(domain, source) {
   const wasBlocked = settings.blacklist.includes(domain);
+  if (!wasBlocked && !confirmUntrack([domain])) return;
   setSettings(await updateSettingsList('blacklist', (list) => (wasBlocked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])])));
   await send('settingsChanged');
   toast(wasBlocked ? t('toast.blacklistRemoved', { d: domain }) : t('toast.blacklistAdded', { d: domain }), 'success');

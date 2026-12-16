@@ -15,6 +15,7 @@ import { renderBudgetEditor, wireBudgets } from './budgets.js';
 import { renderTagEditor, wireTags } from './tags.js';
 import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
 import { renderDav, wireDav } from './davVersions.js';
+import { renderBlocking, wireBlocking } from './blocking.js';
 import { renderDevices, wireDevices } from './devices.js';
 import { startRestoreFlow, exportData, exportCsv, handleImport, handleVerify, handleCsvImport, undoReplace } from './dataio.js';
 
@@ -65,6 +66,7 @@ export function fillSettingsForm() {
   renderCategoryEditor();
   renderBudgetEditor();
   renderTagEditor();
+  renderBlocking();
   renderLocalFolder();
   renderDav();
   renderDevices();
@@ -144,6 +146,7 @@ async function withdrawBeforeClearing() {
 
 export function wireSettings() {
   wireServerAccess();
+  wireBlocking();
   const bindSwitch = (id, key, after) => $(id).addEventListener('change', async (e) => {
     await persist({ [key]: e.target.checked }); after?.();
   });
@@ -169,7 +172,7 @@ export function wireSettings() {
   $('#setTheme').addEventListener('change', async (e) => { await persist({ theme: e.target.value }); actions.applyTheme(); actions.rerenderCharts(); });
   $('#setWeekStart').addEventListener('change', (e) => persist({ weekStart: parseInt(e.target.value, 10) }));
   $('#setIdle').addEventListener('change', (e) => persist({ idleSeconds: clamp(parseInt(e.target.value, 10) || 60, 15, 3600) }));
-  $('#setDailyLimit').addEventListener('change', (e) => persist({ dailyLimitMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }));
+  $('#setDailyLimit').addEventListener('change', (e) => persist({ dailyLimitMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }).then(renderBlocking));
   $('#setDailyGoal').addEventListener('change', (e) => { persist({ dailyGoalMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }); });
   $('#setWeeklyGoal').addEventListener('change', (e) => persist({ weeklyGoalMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }));
   $('#setFocusMinutes').addEventListener('change', (e) => persist({ focus: { defaultMinutes: clamp(parseInt(e.target.value, 10) || 25, 1, 240) } }));

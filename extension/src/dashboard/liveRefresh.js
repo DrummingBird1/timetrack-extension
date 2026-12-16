@@ -3,6 +3,7 @@
 import { getSettings, K } from '../lib/storage.js';
 import { canonicalJSON } from '../lib/integrity.js';
 import { settings, setSettings, setAllCache, currentTab, actions, debounce } from './core.js';
+import { onPendingChanged } from './blocking.js';
 import { renderDevices, renderDevicesNote } from './devices.js';
 
 const DELAY_MS = 600;
@@ -57,6 +58,7 @@ export function wireLiveRefresh() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     const keys = Object.keys(changes);
+    if (changes[K.PENDING]) getSettings().then((stored) => { setSettings(stored); return onPendingChanged(changes[K.PENDING].oldValue, changes[K.PENDING].newValue); });
     if (keys.includes(K.SETTINGS)) settingsMayHaveChanged = true;
     // Other devices' days are part of the totals too; their sync record says how fresh they are.
     if (keys.some((k) => k === K.INDEX || k === K.MERGE || k.startsWith('ttt_day_'))) dataChanged = true;

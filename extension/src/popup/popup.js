@@ -1,6 +1,6 @@
-import { getDays, getSettings, updateSettingsList } from '../lib/storage.js';
+import { getDays, getPending, getSettings, updateSettingsList } from '../lib/storage.js';
 import {
-  rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy,
+  rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy, ruleCovers,
 } from '../lib/utils.js';
 import { aggregateDomains, topSites, dailyTotals, limitProgress, limitsFor } from '../lib/stats.js';
 import { barChart } from '../lib/charts.js';
@@ -97,6 +97,7 @@ async function render() {
   }
 
   await renderLimits();
+  await renderPendingNote();
   // Not awaited: the numbers above don't wait for it.
   msg('syncStatus').then((status) => {
     const text = mergeNoteText(mergeNote(status), t, locale());
@@ -136,13 +137,22 @@ async function setTracked(domain, tracked) {
   settings = await updateSettingsList('blacklist', (list) => (tracked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])]));
   await msg('settingsChanged');
   const bar = $('undoBar');
-  bar.classList.toggle('hidden', tracked);
-  if (!tracked) {
-    $('undoText').textContent = t('popup.stopped', { d: domain });
+  const stopped = !tracked && settings.blacklist.includes(domain);          // not when the rule lock makes it wait
+  bar.classList.toggle('hidden', !stopped);
+  if (stopped) {
+    const limited = Object.keys(settings.siteLimits).some((rule) => ruleCovers(rule, domain) || ruleCovers(domain, rule));
+    $('undoText').textContent = t(limited ? 'popup.stoppedLimit' : 'popup.stopped', { d: domain });
     bar.dataset.domain = domain;
   }
   await render();
-  if (!tracked) $('undoBtn').focus();
+  if (stopped) $('undoBtn').focus();
+}
+
+/** A loosened rule that waits because of the rule lock. */
+async function renderPendingNote() {
+  const at = Math.min(...(await getPending()).map((change) => change.at));
+  $('pendingNote').classList.toggle('hidden', !Number.isFinite(at));
+  if (Number.isFinite(at)) $('pendingNote').textContent = t('lock.popup', { when: new Date(at).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) });
 }
 
 /** How much of each limit and budget that applies right now is used (the daily total and the current site's). */

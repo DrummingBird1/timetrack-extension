@@ -5,7 +5,8 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { launch } from './harness.mjs';
+import { launch, startServer, waitFor } from './harness.mjs';
+import { dayKey } from '../../extension/src/lib/utils.js';
 import { buildSnapshot } from '../tools/fixture.mjs';
 
 const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -54,6 +55,38 @@ test('dashboard in an RTL language (Arabic) has no accessibility violations', as
   await page.close();
   assert.deepEqual(violations, [], `\n${violations.join('\n')}`);
 });
+
+for (const [theme, language] of [['dark', 'en'], ['light', 'he']]) {
+  test(`the page shown for a used-up limit, and filled blocking settings (${theme}, ${language})`, async () => {
+    const server = await startServer();
+    try {
+      await ext.seed({ app: 'TimeTrack', version: 6, days: { [dayKey()]: { domains: { localhost: { t: 900, v: 1 } }, hours: new Array(24).fill(0) } } });
+      await ext.saveSettings({ theme, language, alwaysAllowed: ['github.com'], blockedHours: [{ days: [0, 1], from: '22:00', to: '07:00', sites: ['example.com'], categories: ['social'], tags: [] }] });
+      await ext.run(async (url) => {
+        const s = await import(url);
+        await s.setSettingsMapEntry('siteLimits', 'localhost', 10);
+        await s.setSettingsMapEntry('limitActions', 'site:localhost', 'block');
+      }, `${ext.base}src/lib/storage.js`);
+      const tab = await ext.browser.newPage();
+      await tab.goto(`http://localhost:${server.port}/`, { waitUntil: 'load' }).catch(() => {});
+      await waitFor(() => tab.url().endsWith('blocked.html'), { message: 'the block page' });
+      await tab.waitForSelector('#extendBtn:not([hidden])');
+      await new Promise((r) => setTimeout(r, 400));
+      const blocked = await scan(tab);
+      await tab.focus('#extendBtn');
+      await tab.keyboard.press('Enter');
+      await waitFor(() => tab.url().startsWith('http://localhost'), { message: 'the page again, by keyboard alone' });
+      await tab.close();
+      const page = await ext.openPage('src/dashboard/dashboard.html');
+      await page.click('.nav-item[data-tab="settings"]');
+      await page.waitForSelector('#limitActions input');
+      await new Promise((r) => setTimeout(r, 400));
+      const settings = await scan(page, '#blockingPanel');
+      await page.close();
+      assert.deepEqual([...blocked, ...settings], [], `\n${[...blocked, ...settings].join('\n')}`);
+    } finally { await server.close(); }
+  });
+}
 
 for (const [theme, language] of [['dark', 'en'], ['light', 'he']]) {
   test(`command palette (${theme}, ${language}) opens with Ctrl+K and has no accessibility violations`, async () => {

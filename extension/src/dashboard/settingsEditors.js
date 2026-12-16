@@ -4,6 +4,7 @@ import { weekdaysShort, esc } from '../lib/utils.js';
 import { CATEGORY_DEFS, CATEGORY_ORDER, categoryDef } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send, cleanDomain, actions, wireRemove } from './core.js';
+import { confirmUntrack } from './blocking.js';
 
 export function updateFocusModeFields() {
   const allow = settings.focus.mode === 'allow';
@@ -85,6 +86,7 @@ export async function addBlacklist() {
   if (!input.value.trim()) return;
   const domain = cleanDomain(input.value);
   if (!domain) { toast(t('toast.badDomain'), 'error'); return; }
+  if (!confirmUntrack([domain])) return;
   setSettings(await updateSettingsList('blacklist', (list) => [...new Set([...list, domain])]));
   await send('settingsChanged');
   input.value = '';

@@ -151,6 +151,7 @@ body {
 .top-block { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; background: none; border: none; border-radius: 6px; color: var(--text-dim); cursor: pointer; }
 .top-block:hover { background: var(--surface-3); color: var(--text); }
 .top-block:disabled { opacity: 0.35; cursor: default; }
+.pending-note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; }
 .undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 12px; }
 .undo-bar button { background: none; border: none; font: inherit; font-weight: 700; color: var(--text); text-decoration: underline; cursor: pointer; }
 .limits { margin-bottom: 14px; }
