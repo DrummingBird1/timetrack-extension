@@ -128,3 +128,24 @@ test('two other devices with two years each: reading everything combined stays r
   assert.ok(read.weekMs < 1000, `reading a week took ${ms(read.weekMs)}`);
   assert.deepEqual(ext.errors, []);
 });
+
+test('10 years of heavy history: the popup and "All" still open quickly', async (t) => {
+  await ext.reset();
+  await ext.saveSettings({ language: 'en', retentionDays: 0 });
+  await ext.seed(buildSnapshot({ days: 3650, seed: 4, domainsPerDay: [20, 45] }));
+  const popup = await ext.openPage('src/popup/popup.html');
+  await popup.waitForSelector('#weekChart svg');
+  const popupMs = await popup.evaluate(() => performance.now());      // since the page began to load
+  const page = await ext.openPage('src/dashboard/dashboard.html');
+  await page.waitForSelector('#trendChart svg');
+  const allMs = await page.evaluate(async () => {
+    const started = performance.now();
+    /** @type {any} */ (document.querySelector('#rangePicker [data-range="all"]')).click();
+    while (!document.querySelector('#yearWrap:not(.hidden) #yearMap svg')) await new Promise((r) => setTimeout(r, 10));
+    return performance.now() - started;
+  });
+  t.diagnostic(`popup ${ms(popupMs)} · 'All' ${ms(allMs)}`);
+  assert.ok(popupMs < 2000, `the popup took ${ms(popupMs)}`);
+  assert.ok(allMs < 6000, `'All' took ${ms(allMs)}`);
+  assert.deepEqual(ext.errors, []);
+});

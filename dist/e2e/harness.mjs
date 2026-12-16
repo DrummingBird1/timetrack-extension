@@ -3,6 +3,8 @@
 // a hand-written chrome.* mock. Run with `pnpm test:e2e`.
 
 import puppeteer from 'puppeteer';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,6 +149,19 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir,
     if (p.url().includes('#welcome')) await p.close();
   }
   return ext;
+}
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/** Is this tag or commit here? (CI checks out without history, so tests that need an older release skip there.) */
+export const hasRelease = (ref) => { try { execFileSync('git', ['cat-file', '-e', `${ref}^{commit}`], { cwd: REPO, stdio: 'ignore' }); return true; } catch { return false; } };
+/** Write the extension as it was at a tag or commit into `dir`, file by file, so nothing in the repository is touched. */
+export function unpackRelease(ref, dir) {
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', ref, 'extension'], { cwd: REPO, encoding: 'utf8' });
+  for (const file of files.split(/\r?\n/).filter(Boolean)) {
+    const target = path.join(dir, file.replace(/^extension\//, ''));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, execFileSync('git', ['show', `${ref}:${file}`], { cwd: REPO, maxBuffer: 64 * 1024 * 1024 }));
+  }
 }
 
 /** Tiny local web server so tests can navigate to a real http://localhost:PORT page. */

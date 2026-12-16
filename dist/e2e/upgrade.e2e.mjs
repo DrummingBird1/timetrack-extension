@@ -8,13 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { launch, waitFor, EXT_PATH } from './harness.mjs';
+import { launch, waitFor, hasRelease, unpackRelease, EXT_PATH } from './harness.mjs';
 import { buildSnapshot } from '../tools/fixture.mjs';
-
-const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../..');
-const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
-const hasTag = (tag) => { try { git('rev-parse', '--verify', tag); return true; } catch { return false; } };
 
 // schema: what that release writes. split: its history predates counting Gmail, Docs and so on separately.
 const RELEASES = [
@@ -24,19 +19,14 @@ const RELEASES = [
   { tag: '9eb3ffb', name: 'v2.1.1', schema: 5, split: false, tags: true },
 ];
 
-for (const release of RELEASES) test(`a ${release.name || release.tag} profile opens in the current build with all history and settings`, { skip: hasTag(release.tag) ? false : `the ${release.tag} tag is not available here` }, async () => {
+for (const release of RELEASES) test(`a ${release.name || release.tag} profile opens in the current build with all history and settings`, { skip: hasRelease(release.tag) ? false : `the ${release.tag} tag is not available here` }, async () => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'tt-upgrade-'));
   const extDir = path.join(work, 'ext');
   const profile = path.join(work, 'profile');
   try {
     // 1) the old build, installed into extDir
     fs.mkdirSync(extDir);
-    // write the tagged files one by one (git show), so nothing in the repository is touched
-    for (const file of git('ls-tree', '-r', '--name-only', release.tag, 'extension').split(/\r?\n/).filter(Boolean)) {
-      const target = path.join(extDir, file.replace(/^extension\//, ''));
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, execFileSync('git', ['show', `${release.tag}:${file}`], { cwd: repo, maxBuffer: 64 * 1024 * 1024 }));
-    }
+    unpackRelease(release.tag, extDir);
 
     let ext = await launch({ extPath: extDir, userDataDir: profile });
     try {                                             // closed whatever fails, or the run would hang
