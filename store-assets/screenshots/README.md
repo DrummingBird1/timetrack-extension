@@ -10,7 +10,7 @@ browser with deterministic synthetic browsing data — nothing is mocked up by h
 | `02-site-detail.jpg` | Dashboard → Sites: a site's drill-down with the visit-length distribution |
 | `03-insights.jpg` | Dashboard → Insights: heatmap, focus-score trend, focus history |
 | `04-popup.jpg` | The toolbar popup (live counter, focus mode, top sites) |
-| `05-focus-mode.jpg` | The focus-mode block page |
+| `05-time-limit.jpg` | The page that replaces a site when its limit for the day is used up |
 
 `he/` and `en/` are committed (the default listing locales); upload `he/*` to the
 Hebrew listing and `en/*` to the English one. Folders for the other four languages are

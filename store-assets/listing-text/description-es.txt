@@ -1,14 +1,20 @@
 TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el almacenamiento local por delante. Todo se queda en tu dispositivo; nada se envía a ningún sitio salvo que actives una copia de seguridad, o la sincronización entre tus ordenadores, hacia un lugar que tú controlas.
 
 ■ SEGUIMIENTO Y ANÁLISIS
-• Tiempo activo preciso: solo cuenta el tiempo con la ventana en primer plano y sin inactividad (opcionalmente también mientras suena audio)
+• Un tiempo en el que puedes confiar: el sitio que tienes delante cuenta mientras lo usas, y también mientras ves o escuchas algo sin tocar nada. No cuentan la pantalla bloqueada, el equipo en reposo ni una ventana detrás de otras
+• Cada total muestra cómo se contó: activo, viendo o dudoso. El recuento estricto deja fuera la parte dudosa
 • Categorías inteligentes para cientos de sitios populares en cada idioma admitido, todas editables, y una puntuación de enfoque de 0 a 100 con tendencia semanal y tu mejor semana
+• Categorías propias, con nombre, color y puntuación, y una lista corta de sitios sin categoría que clasificas con un clic
 • Mapa de calor día × hora, ideas en lenguaje claro (uso nocturno, sitios nuevos, tu hora más productiva) y comparación de dos rangos de fechas cualesquiera
+• Vistas de un año y de todo el historial por meses, un mapa de los últimos 12 meses y borrado del historial de un solo sitio con opción de deshacer
 • Detalle por sitio con líneas de tiempo diarias y por hora, y un registro de visitas opcional
 • Una pestaña de sitios pensada para historiales grandes: busca en todo, fija sitios, fusiona un sitio que cambió de nombre y categoriza, limita o deja de seguir varios a la vez
 
 ■ OBJETIVOS Y ENFOQUE
 • Objetivos diarios y semanales, límites por sitio, límites diarios para tus etiquetas y presupuestos semanales para categorías y etiquetas, con avisos al 80 % y al 100 %
+• Elige qué hace un límite: solo avisar, o cerrar el sitio hasta que se reinicie, con unos pocos «5 minutos más» al día si los permites
+• Horas bloqueadas para sitios, categorías o etiquetas, también pasada la medianoche
+• Bloqueo de reglas opcional: aflojar una regla espera 10 minutos, una hora o hasta mañana. Es una pausa para pensar, no un muro: siempre puedes quitar la extensión
 • La ventana emergente muestra cuánto llevas de cada límite y presupuesto, abre el detalle de un sitio y puede dejar de seguirlo, con opción de deshacer
 • Modo concentración (Pomodoro): bloquea sitios que distraen o permite solo lo que necesitas; sesiones programadas, modo estricto o una pausa de 10 minutos
 • Logros por rachas, sesiones de enfoque y más, guardados solo en tu dispositivo
@@ -28,12 +34,12 @@ TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el alma
 ■ COPIAS DE SEGURIDAD Y TUS DATOS
 • Copias a tu cuenta de Google, a tu propio servidor HTTPS, a un servidor WebDAV con historial de versiones o a una carpeta de tu equipo, programadas y con cifrado AES-256 opcional
 • Verifica una copia sin restaurarla, previsualiza una restauración desde la nube o el servidor, deshaz un reemplazo, restaura solo un rango de fechas o los ajustes y recibe un aviso si las copias fallan
-• Importa desde CSV (incluidos archivos al estilo RescueTime) y exporta JSON o CSV cuando quieras
+• Importa historiales de otros rastreadores (exportaciones habituales en JSON y CSV, incluidos archivos al estilo RescueTime) viendo antes su contenido; exporta JSON o CSV cuando quieras
 
 ■ PRIVADO POR DISEÑO
 • Sin cuenta, sin analíticas, sin código remoto y sin rastreadores de terceros; los iconos de los sitios se generan en local, así que ningún dominio que visitas sale de tu dispositivo
 • No se exige acceso a ningún sitio web; el acceso a tu propio servidor de copias es opcional y solo se pide al pulsar su botón
-• Los datos antiguos se borran automáticamente tras el plazo que elijas
+• Tu historial se conserva hasta que lo borres, o durante el plazo que elijas
 
 ■ PARA TODOS
 • Seis idiomas con cambio en vivo: hebreo, inglés, árabe, ruso, español y francés (con escritura de derecha a izquierda)

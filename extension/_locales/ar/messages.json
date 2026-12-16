@@ -4,7 +4,7 @@
     "description": "Extension name shown in the Chrome Web Store and chrome://extensions (max 75 characters)."
   },
   "appDescription": {
-    "message": "وقت تصفحك الفعلي لكل موقع: تحليلات ووسوم وميزانيات وتركيز ومزامنة أجهزة ونسخ بإشرافك. خاص ومحلي، بلا حساب.",
+    "message": "اعرف أين يذهب وقتك فعلًا، بما فيه المشاهدة. حدود يمكنها الحظر، ووضع تركيز، ومزامنة أجهزة. خاص ومحلي، بلا حساب.",
     "description": "Short description shown in the Chrome Web Store (max 132 characters). Keep in sync with store-assets/STORE_LISTING.md."
   },
   "cmdToggleTracking": {

@@ -77,9 +77,9 @@ const marquee = page(1400, 560, `
   <div style="position:absolute;left:84px;top:78px;width:600px">
     <div class="brand" style="gap:20px">${markSvg(70)}<div class="word" style="font-size:54px">TimeTrack</div></div>
     <div style="font-size:50px;font-weight:800;line-height:1.1;margin-top:44px;letter-spacing:-.03em">See where your time<br><span class="grad">really goes.</span></div>
-    <div class="dim" style="font-size:21px;line-height:1.5;margin-top:20px;max-width:540px">Per-site analytics, tags &amp; budgets, focus mode, device sync and backups you control. Local-first.</div>
+    <div class="dim" style="font-size:21px;line-height:1.5;margin-top:20px;max-width:540px">Counts watching too. Limits that can block, focus mode, device sync and backups you control. Local-first.</div>
     <div class="chips" style="margin-top:28px">
-      ${chip('Private by design', C.green, 15)}${chip('Tags &amp; budgets', C.violet, 15)}${chip('Focus mode', C.pink, 15)}${chip('Your computers together', C.cyan, 15)}
+      ${chip('Private by design', C.green, 15)}${chip('Limits that stop', C.violet, 15)}${chip('Focus mode', C.pink, 15)}${chip('Your computers together', C.cyan, 15)}
     </div>
   </div>
   <div style="position:absolute;left:700px;top:50px;width:760px;perspective:2200px">
@@ -93,7 +93,7 @@ const social = page(1200, 630, `
     <div class="brand" style="gap:22px">${markSvg(84)}<div class="word" style="font-size:62px">TimeTrack</div></div>
     <div style="font-size:54px;font-weight:800;line-height:1.1;margin-top:56px;letter-spacing:-.03em">Your browsing time, <span class="grad">finally clear.</span></div>
     <div class="dim" style="font-size:23px;line-height:1.5;margin-top:22px">Private, local-first Chrome extension. No account, no analytics.</div>
-    <div class="chips" style="margin-top:30px">${chip('Tags &amp; budgets', C.violet, 16)}${chip('Focus mode', C.pink, 16)}${chip('6 languages', C.amber, 16)}</div>
+    <div class="chips" style="margin-top:30px">${chip('Limits that stop', C.violet, 16)}${chip('Focus mode', C.pink, 16)}${chip('6 languages', C.amber, 16)}</div>
   </div>
   <div style="position:absolute;left:640px;top:70px;perspective:2400px">
     <div class="shot" style="position:relative;width:760px;transform:rotateY(-10deg) rotateX(2deg);transform-origin:0 50%"><img src="${insights}" style="width:760px"></div>

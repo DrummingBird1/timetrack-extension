@@ -118,3 +118,22 @@ test('closing the browser loses at most 30 seconds, and the time it was closed i
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }
 });
+
+test('a limit chosen to block closes the open page within 2 seconds of running out', { timeout: 90000 }, async (t) => {
+  const { start, url } = await setup(t);
+  const ext = await start();
+  try {
+    if (await locked(ext)) return t.skip('the screen is locked');
+    await ext.saveSettings({ language: 'en' });
+    await ext.seed({ app: 'TimeTrack', version: 6, days: { [dayKey()]: { domains: { 'video.test': { t: 48, v: 1 } }, hours: new Array(24).fill(0) } } });
+    await ext.run(async (u) => { const s = await import(u); await s.setSettingsMapEntry('siteLimits', 'video.test', 1); await s.setSettingsMapEntry('limitActions', 'site:video.test', 'block'); }, `${ext.base}src/lib/storage.js`);
+    await ext.message('settingsChanged');
+    const page = await visit(ext, url('video.test'));
+    const from = performance.now();
+    await waitFor(() => page.url().endsWith('/src/blocked/blocked.html'), { timeout: 45000, message: 'the block page' });
+    const took = (performance.now() - from) / 1000;
+    const used = (await recorded(ext))['video.test'];
+    t.diagnostic(`12 s were left; closed after ${took.toFixed(1)} s with ${used.toFixed(1)} of 60 s used`);
+    assert.ok(used >= 59.5 && used <= 62, `closed at ${used} s`);
+  } finally { await ext.close(); }
+});

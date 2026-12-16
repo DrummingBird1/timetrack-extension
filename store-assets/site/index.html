@@ -140,7 +140,7 @@
   <section class="hero">
     <div>
       <h1 data-t="heroTitle">Know where your time actually goes.</h1>
-      <p class="lede" data-t="heroSubtitle">TimeTrack measures your active browsing time, right in your browser — deep analytics, tags and budgets, focus mode, sync across your computers and backups you control, with everything stored locally by default.</p>
+      <p class="lede" data-t="heroSubtitle">TimeTrack measures your browsing time right in your browser, watching included — deep analytics, limits that can block, focus mode, sync across your computers and backups you control, with everything stored locally by default.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp" data-t="ctaStore">
           Add to Chrome
@@ -227,8 +227,8 @@
           <rect x="60" y="238" width="240" height="14" rx="7" fill="#232331"/><rect x="120" y="264" width="120" height="10" rx="5" fill="#65657c"/>
         </svg>
         <div class="feat-card-body">
-          <h3 data-t="feat1Title">Focus mode</h3>
-          <p data-t="feat1Body">Pomodoro-style work sessions that block distracting sites — by category or specific domain — with long breaks built in.</p>
+          <h3 data-t="feat1Title">Focus and limits that stop</h3>
+          <p data-t="feat1Body">Pomodoro sessions, limits that can close a site when its time is up, and blocked hours — by site, category or tag.</p>
         </div>
       </div>
 
@@ -314,7 +314,7 @@
     <p class="section-sub" data-t="privacySub">The short version: nothing leaves your device unless you turn on a backup or device sync that you control.</p>
 
     <div class="card">
-      <p class="meta"><strong>Effective date:</strong> 2026-12-08</p>
+      <p class="meta"><strong>Effective date:</strong> 2026-12-16</p>
       <p class="meta"><strong>Contact:</strong> via the project's GitHub repository — <a href="https://github.com/DrummingBird1/timetrack-extension/issues">open an issue</a></p>
     </div>
 
@@ -330,6 +330,8 @@
       <ul>
         <li>The <strong>domain name</strong> of the active site (e.g. <code>youtube.com</code>) — <strong>not</strong> the full URL, query parameters, or page content.</li>
         <li><strong>Active time</strong> and visit counts per domain, bucketed by day and hour-of-day.</li>
+        <li><strong>How the time was counted</strong> — how much of a site's time was active use, watching or listening, or uncertain. Sound playing in other tabs is recorded only if you turn that on.</li>
+        <li><strong>What is running now</strong> — the site being counted at this moment and since when, so closing the browser does not lose it; a running focus session; and your blocking rules, including a change that is waiting to take effect.</li>
         <li><strong>Session log (optional, off by default)</strong> — if you turn it on: the start time and length of each visit to a site. It stays local and can be deleted at any time.</li>
         <li><strong>Focus-session history</strong> — when each focus session started, how long it lasted and whether it was completed.</li>
         <li><strong>Your settings</strong> (goals, limits, categories, theme, etc.).</li>
@@ -398,6 +400,8 @@
       <ul>
         <li><strong>שם הדומיין</strong> של האתר הפעיל (לדוגמה <code>youtube.com</code>) — <strong>לא</strong> את הכתובת המלאה, לא פרמטרים, ולא את תוכן הדף.</li>
         <li><strong>משך הזמן הפעיל</strong> וכמות הביקורים לכל דומיין, מקובצים לפי יום ולפי שעה ביום.</li>
+        <li><strong>איך הזמן נספר</strong> — כמה מהזמן באתר היה שימוש פעיל, צפייה או האזנה, או לא ודאי. צליל שמתנגן בלשוניות אחרות נרשם רק אם תפעיל את זה.</li>
+        <li><strong>מה פועל עכשיו</strong> — האתר שנספר ברגע זה ומתי התחיל, כדי שסגירת הדפדפן לא תאבד אותו; סשן פוקוס פעיל; וכללי החסימה שלך, כולל שינוי שממתין להיכנס לתוקף.</li>
         <li><strong>יומן ביקורים (אופציונלי, כבוי כברירת מחדל)</strong> — אם תפעיל אותו: שעת ההתחלה ואורך כל ביקור באתר. נשאר מקומי, ואפשר למחוק אותו בכל עת.</li>
         <li><strong>היסטוריית סשני פוקוס</strong> — מתי התחיל כל סשן, כמה זמן נמשך והאם הושלם.</li>
         <li><strong>ההגדרות שלך</strong> (יעדים, מגבלות, קטגוריות, ערכת נושא וכו׳).</li>
@@ -458,6 +462,8 @@
       <ul>
         <li><strong>اسم النطاق</strong> للموقع النشط (مثل <code>youtube.com</code>) — <strong>وليس</strong> عنوان URL الكامل، أو معاملات الاستعلام، أو محتوى الصفحة.</li>
         <li><strong>الوقت الفعلي</strong> وعدد الزيارات لكل نطاق، مجمَّعة حسب اليوم وساعة اليوم.</li>
+        <li><strong>كيف احتُسب الوقت</strong> — كم من وقت الموقع كان استخدامًا نشطًا أو مشاهدة أو استماعًا أو غير مؤكد. ولا يُسجَّل الصوت المشغَّل في علامات تبويب أخرى إلا إذا فعّلت ذلك.</li>
+        <li><strong>ما يعمل الآن</strong> — الموقع الذي يُحتسب في هذه اللحظة ومنذ متى، كي لا يضيع عند إغلاق المتصفح؛ وجلسة تركيز جارية؛ وقواعد الحظر الخاصة بك، بما في ذلك تغيير ينتظر السريان.</li>
         <li><strong>سجل الزيارات (اختياري، متوقف افتراضيًا)</strong> — إذا فعّلته: وقت بدء كل زيارة لموقع ومدتها. يبقى محليًا ويمكن حذفه في أي وقت.</li>
         <li><strong>سجل جلسات التركيز</strong> — وقت بدء كل جلسة ومدتها وهل اكتملت.</li>
         <li><strong>إعداداتك</strong> (الأهداف، الحدود، التصنيفات، السمة، وما إلى ذلك).</li>
@@ -510,6 +516,8 @@
       <ul>
         <li><strong>Доменное имя</strong> активного сайта (например, <code>youtube.com</code>) — <strong>не</strong> полный URL, параметры запроса или содержимое страницы.</li>
         <li><strong>Активное время</strong> и количество визитов по каждому домену, сгруппированные по дням и часам суток.</li>
+        <li><strong>Как посчитано время</strong> — сколько времени на сайте было активным использованием, просмотром или прослушиванием, а сколько неясно. Звук в других вкладках записывается, только если вы это включите.</li>
+        <li><strong>Что происходит сейчас</strong> — сайт, который учитывается в данный момент, и с какого времени, чтобы закрытие браузера его не потеряло; текущая сессия фокусировки; ваши правила блокировки, включая изменение, ожидающее вступления в силу.</li>
         <li><strong>Журнал визитов (опционально, по умолчанию выключен)</strong> — если включить: время начала и длительность каждого визита на сайт. Остаётся локально и может быть удалён в любой момент.</li>
         <li><strong>История сессий фокусировки</strong> — когда началась каждая сессия, сколько длилась и была ли завершена.</li>
         <li><strong>Ваши настройки</strong> (цели, лимиты, категории, тема оформления и т. д.).</li>
@@ -562,6 +570,8 @@
       <ul>
         <li>El <strong>nombre de dominio</strong> del sitio activo (por ejemplo, <code>youtube.com</code>) — <strong>no</strong> la URL completa, los parámetros de consulta ni el contenido de la página.</li>
         <li><strong>Tiempo activo</strong> y número de visitas por dominio, agrupados por día y por hora del día.</li>
+        <li><strong>Cómo se contó el tiempo</strong> — qué parte del tiempo de un sitio fue uso activo, ver o escuchar, o dudosa. El sonido de otras pestañas solo se registra si usted lo activa.</li>
+        <li><strong>Lo que está en marcha</strong> — el sitio que se está contando en este momento y desde cuándo, para no perderlo al cerrar el navegador; una sesión de enfoque en curso; y sus reglas de bloqueo, incluido un cambio pendiente de aplicarse.</li>
         <li><strong>Registro de visitas (opcional, desactivado por defecto)</strong> — si lo activa: la hora de inicio y la duración de cada visita a un sitio. Permanece local y puede eliminarse en cualquier momento.</li>
         <li><strong>Historial de sesiones de enfoque</strong> — cuándo empezó cada sesión, cuánto duró y si se completó.</li>
         <li><strong>Su configuración</strong> (objetivos, límites, categorías, tema, etc.).</li>
@@ -614,6 +624,8 @@
       <ul>
         <li>Le <strong>nom de domaine</strong> du site actif (par exemple <code>youtube.com</code>) — <strong>pas</strong> l'URL complète, les paramètres de requête, ni le contenu de la page.</li>
         <li>Le <strong>temps actif</strong> et le nombre de visites par domaine, ventilés par jour et par heure de la journée.</li>
+        <li><strong>Comment le temps a été compté</strong> — quelle part du temps d'un site était une utilisation active, du visionnage ou de l'écoute, ou incertaine. Le son des autres onglets n'est enregistré que si vous l'activez.</li>
+        <li><strong>Ce qui est en cours</strong> — le site compté en ce moment et depuis quand, pour ne pas le perdre à la fermeture du navigateur ; une session de concentration en cours ; et vos règles de blocage, y compris une modification en attente.</li>
         <li><strong>Journal des visites (optionnel, désactivé par défaut)</strong> — si vous l’activez : l’heure de début et la durée de chaque visite d’un site. Il reste local et peut être supprimé à tout moment.</li>
         <li><strong>Historique des sessions de concentration</strong> — quand chaque session a commencé, sa durée et si elle est allée à son terme.</li>
         <li><strong>Vos paramètres</strong> (objectifs, limites, catégories, thème, etc.).</li>
@@ -675,13 +687,13 @@
     en: {
       navFeatures: 'Features', navPrivacy: 'Privacy',
       heroTitle: 'Know where your time actually goes.',
-      heroSubtitle: "TimeTrack measures your active browsing time, right in your browser — deep analytics, tags and budgets, focus mode, sync across your computers and backups you control, with everything stored locally by default.",
+      heroSubtitle: "TimeTrack measures your browsing time right in your browser, watching included — deep analytics, limits that can block, focus mode, sync across your computers and backups you control, with everything stored locally by default.",
       ctaStore: 'Add to Chrome', ctaGithub: 'View on GitHub', ctaRelease: 'Download latest release',
       heroNote: 'Free & open source · No account required · Nothing leaves your device unless you choose',
       featuresTitle: "Everything you need, nothing you don't",
       featuresSub: 'Local-first by design — deep analytics without giving up your privacy.',
-      feat1Title: 'Focus mode',
-      feat1Body: 'Pomodoro-style work sessions that block distracting sites — by category or specific domain — with long breaks built in.',
+      feat1Title: "Focus and limits that stop",
+      feat1Body: "Pomodoro sessions, limits that can close a site when its time is up, and blocked hours — by site, category or tag.",
       feat2Title: 'Deep insights',
       feat2Body: "A weekday × hour heatmap, a 0–100 focus score, tags with weekly budgets, achievements, plain-language insights, and weekly or monthly reports.",
       feat3Title: 'Local-first privacy',
@@ -698,13 +710,13 @@
     he: {
       navFeatures: 'תכונות', navPrivacy: 'פרטיות',
       heroTitle: 'דעו לאן הזמן שלכם באמת הולך.',
-      heroSubtitle: "TimeTrack מודד את זמן הגלישה הפעיל שלך, ישירות בדפדפן — פילוח מעמיק, תגיות ותקציבים, מצב פוקוס, סנכרון בין המחשבים שלך וגיבוי בשליטתך, כשהכול נשמר מקומית כברירת מחדל.",
+      heroSubtitle: "TimeTrack מודד את זמן הגלישה שלך ישירות בדפדפן, כולל צפייה — פילוח מעמיק, מגבלות שיכולות לחסום, מצב פוקוס, סנכרון בין המחשבים שלך וגיבוי בשליטתך, כשהכול נשמר מקומית כברירת מחדל.",
       ctaStore: 'הוספה ל-Chrome', ctaGithub: 'צפו ב-GitHub', ctaRelease: 'הורידו את הגרסה האחרונה',
       heroNote: 'חינמי ובקוד פתוח · לא נדרש חשבון · שום דבר לא יוצא מהמכשיר אלא אם תבחרו',
       featuresTitle: 'כל מה שצריך, שום דבר מיותר',
       featuresSub: 'מקומי-קודם מטבעו — פילוח מעמיק בלי לוותר על הפרטיות.',
-      feat1Title: 'מצב פוקוס',
-      feat1Body: 'סבבי עבודה בסגנון פומודורו שחוסמים אתרים מסיחים — לפי קטגוריה או דומיין ספציפי — כולל הפסקות ארוכות.',
+      feat1Title: "פוקוס ומגבלות שעוצרות",
+      feat1Body: "סשני פומודורו, מגבלות שיכולות לסגור אתר כשהזמן שלו נגמר, ושעות חסומות — לפי אתר, קטגוריה או תגית.",
       feat2Title: 'תובנות מעמיקות',
       feat2Body: "מפת חום של ימים ושעות, ציון פוקוס 0–100, תגיות עם תקציבים שבועיים, הישגים, תובנות בשפה פשוטה ודוחות שבועיים או חודשיים.",
       feat3Title: 'פרטיות מקומית קודם',
@@ -721,13 +733,13 @@
     ar: {
       navFeatures: 'الميزات', navPrivacy: 'الخصوصية',
       heroTitle: 'اعرف إلى أين يذهب وقتك فعلًا.',
-      heroSubtitle: "يقيس TimeTrack وقت تصفحك الفعلي مباشرةً في المتصفح — تحليلات معمّقة ووسوم وميزانيات ووضع تركيز ومزامنة بين حواسيبك ونسخ احتياطي بإشرافك، وكل شيء محفوظ محليًا افتراضيًا.",
+      heroSubtitle: "يقيس TimeTrack وقت تصفحك مباشرةً في المتصفح، بما فيه المشاهدة — تحليلات معمّقة وحدود يمكنها الحظر ووضع تركيز ومزامنة بين حواسيبك ونسخ احتياطي بإشرافك، وكل شيء محفوظ محليًا افتراضيًا.",
       ctaStore: 'أضِف إلى Chrome', ctaGithub: 'عرض على GitHub', ctaRelease: 'تنزيل أحدث إصدار',
       heroNote: 'مجاني ومفتوح المصدر · لا يتطلب حسابًا · لا شيء يغادر جهازك ما لم تختر ذلك',
       featuresTitle: 'كل ما تحتاجه، ولا شيء زائد',
       featuresSub: 'مصمَّم ليكون محليًا أولًا — تحليلات متعمقة دون التنازل عن خصوصيتك.',
-      feat1Title: 'وضع التركيز',
-      feat1Body: 'جلسات عمل بأسلوب بومودورو تحظر المواقع المُشتِّتة — حسب التصنيف أو نطاق محدد — مع استراحات طويلة مدمجة.',
+      feat1Title: "تركيز وحدود توقف فعلًا",
+      feat1Body: "جلسات بومودورو، وحدود يمكنها إغلاق الموقع عند انتهاء وقته، وساعات محظورة — حسب الموقع أو التصنيف أو الوسم.",
       feat2Title: 'تحليلات متعمقة',
       feat2Body: "خريطة حرارية للأيام والساعات، ودرجة تركيز من 0 إلى 100، ووسوم بميزانيات أسبوعية، وإنجازات، ورؤى بلغة بسيطة، وتقارير أسبوعية أو شهرية.",
       feat3Title: 'خصوصية محلية أولًا',
@@ -744,13 +756,13 @@
     ru: {
       navFeatures: 'Возможности', navPrivacy: 'Приватность',
       heroTitle: 'Узнайте, куда на самом деле уходит ваше время.',
-      heroSubtitle: "TimeTrack измеряет ваше активное время прямо в браузере — глубокая аналитика, теги и бюджеты, режим фокуса, синхронизация между компьютерами и резервные копии под вашим контролем; по умолчанию всё хранится локально.",
+      heroSubtitle: "TimeTrack измеряет ваше время прямо в браузере, включая просмотр, — глубокая аналитика, лимиты с блокировкой, режим фокуса, синхронизация между компьютерами и резервные копии под вашим контролем; по умолчанию всё хранится локально.",
       ctaStore: 'Установить в Chrome', ctaGithub: 'Смотреть на GitHub', ctaRelease: 'Скачать последний релиз',
       heroNote: 'Бесплатно и с открытым исходным кодом · Аккаунт не требуется · Ничего не покидает ваше устройство без вашего выбора',
       featuresTitle: "Всё, что нужно, и ничего лишнего",
       featuresSub: 'Локально по умолчанию — глубокая аналитика без ущерба для вашей приватности.',
-      feat1Title: 'Режим фокусировки',
-      feat1Body: 'Рабочие сессии в стиле Pomodoro, блокирующие отвлекающие сайты — по категории или конкретному домену — со встроенными длинными перерывами.',
+      feat1Title: "Фокус и лимиты, которые останавливают",
+      feat1Body: "Сессии Pomodoro, лимиты, которые могут закрыть сайт, когда время вышло, и часы блокировки — по сайту, категории или тегу.",
       feat2Title: 'Глубокая аналитика',
       feat2Body: "Тепловая карта «день × час», оценка фокуса 0–100, теги с недельными бюджетами, достижения, выводы простым языком и еженедельные или ежемесячные отчёты.",
       feat3Title: 'Приватность и локальное хранение',
@@ -767,13 +779,13 @@
     es: {
       navFeatures: 'Funciones', navPrivacy: 'Privacidad',
       heroTitle: 'Sepa realmente en qué se le va el tiempo.',
-      heroSubtitle: "TimeTrack mide tu tiempo activo de navegación en el propio navegador: análisis profundos, etiquetas y presupuestos, modo concentración, sincronización entre tus ordenadores y copias que tú controlas, con todo guardado en local por defecto.",
+      heroSubtitle: "TimeTrack mide tu tiempo de navegación en el propio navegador, incluido lo que ves: análisis profundos, límites que pueden bloquear, modo concentración, sincronización entre tus ordenadores y copias que tú controlas, con todo guardado en local por defecto.",
       ctaStore: 'Añadir a Chrome', ctaGithub: 'Ver en GitHub', ctaRelease: 'Descargar la última versión',
       heroNote: 'Gratis y de código abierto · No requiere cuenta · Nada sale de su dispositivo salvo que usted lo decida',
       featuresTitle: 'Todo lo que necesita, nada de lo que no',
       featuresSub: 'Centrado en lo local por diseño: análisis detallados sin renunciar a su privacidad.',
-      feat1Title: 'Modo enfoque',
-      feat1Body: 'Sesiones de trabajo estilo Pomodoro que bloquean los sitios que distraen —por categoría o dominio específico— con descansos largos integrados.',
+      feat1Title: "Enfoque y límites que paran",
+      feat1Body: "Sesiones Pomodoro, límites que pueden cerrar un sitio cuando se acaba su tiempo y horas bloqueadas, por sitio, categoría o etiqueta.",
       feat2Title: 'Estadísticas detalladas',
       feat2Body: "Un mapa de calor día × hora, una puntuación de enfoque de 0 a 100, etiquetas con presupuestos semanales, logros, ideas en lenguaje claro e informes semanales o mensuales.",
       feat3Title: 'Privacidad centrada en lo local',
@@ -790,13 +802,13 @@
     fr: {
       navFeatures: 'Fonctionnalités', navPrivacy: 'Confidentialité',
       heroTitle: 'Découvrez où va vraiment votre temps.',
-      heroSubtitle: "TimeTrack mesure votre temps de navigation actif directement dans le navigateur : analyses approfondies, tags et budgets, mode concentration, synchronisation entre vos ordinateurs et sauvegardes que vous contrôlez, le tout stocké en local par défaut.",
+      heroSubtitle: "TimeTrack mesure votre temps de navigation directement dans le navigateur, visionnage compris : analyses approfondies, limites pouvant bloquer, mode concentration, synchronisation entre vos ordinateurs et sauvegardes que vous contrôlez, le tout stocké en local par défaut.",
       ctaStore: 'Ajouter à Chrome', ctaGithub: 'Voir sur GitHub', ctaRelease: 'Télécharger la dernière version',
       heroNote: 'Gratuit et open source · Aucun compte requis · Rien ne quitte votre appareil, sauf si vous le décidez',
       featuresTitle: "Tout ce qu'il vous faut, rien de superflu",
       featuresSub: 'Pensé pour le local dès la conception — des analyses approfondies sans renoncer à votre vie privée.',
-      feat1Title: 'Mode concentration',
-      feat1Body: 'Des sessions de travail façon Pomodoro qui bloquent les sites distrayants — par catégorie ou par domaine spécifique — avec des pauses longues intégrées.',
+      feat1Title: "Concentration et limites qui arrêtent",
+      feat1Body: "Sessions Pomodoro, limites pouvant fermer un site quand son temps est écoulé et heures bloquées — par site, catégorie ou tag.",
       feat2Title: 'Analyses approfondies',
       feat2Body: "Une carte thermique jour × heure, un score de concentration de 0 à 100, des tags avec budgets hebdomadaires, des réussites, des analyses en langage clair et des rapports hebdomadaires ou mensuels.",
       feat3Title: 'Confidentialité axée sur le local',

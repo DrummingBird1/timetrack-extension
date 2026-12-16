@@ -3,19 +3,19 @@
 | Browser | Status | Effort |
 |---------|--------|--------|
 | **Chrome** (≥ 111) | ✅ Supported and tested (unit, integration and Puppeteer E2E against Chrome for Testing) | — |
-| **Microsoft Edge** | 🟡 Expected to work unchanged — **not tested** | Submit the same zip to Edge Add-ons |
-| **Firefox** (≥ 140, desktop) | 🟡 Main flows checked in Firefox 156 (headless, Windows) — **not yet used by hand** | See below |
+| **Microsoft Edge** | ✅ The E2E suite passes in real Edge (3.0.0, Windows, headless) — not yet used by hand | Submit the same zip to Edge Add-ons |
+| **Firefox** (≥ 140, desktop) | 🟡 On addons.mozilla.org since 2026-12-05 (2.1.0). 3.0.0: main flows checked in Firefox 153 (headless, Windows) | See below |
 | Safari | ⚪ Out of scope (needs an Xcode wrapper app and an Apple developer account) | — |
 
-Only Chrome is verified. Everything below for other browsers is reasoned from the
-manifest and the `chrome.*` APIs the extension uses, **not from running it there** —
-treat it as a plan, and test before promising anything.
+Chrome is where development and most testing happen. What was and wasn't checked elsewhere is listed below.
 
 ## Edge
 
-Edge is Chromium, runs Manifest V3 and implements every API TimeTrack uses
-(`storage`, `tabs`, `idle`, `alarms`, `notifications`, `commands`). The Chrome zip
-should install as-is (`edge://extensions` → Developer mode → Load unpacked).
+Edge is Chromium and runs the Chrome package unchanged. On 2026-12-16 the E2E suite ran in the installed Edge
+(`TT_BROWSER=<path to msedge.exe> pnpm test:e2e`): counting, watching, closing the browser, blocking, focus, device
+sync, backup quotas and accessibility. The accuracy test recorded 75.1 of 75.1 seconds. A few tests failed in the
+full run and passed when their file was repeated: Edge keeps profile files open for a moment after closing, and
+one test saved its settings before the install step had finished (the launcher now waits for it).
 
 To publish: Microsoft Partner Center → Edge Add-ons (free, no registration fee),
 upload `dist/timetrack-v<version>.zip`, reuse the store text and screenshots from
@@ -23,22 +23,17 @@ upload `dist/timetrack-v<version>.zip`, reuse the store text and screenshots fro
 
 Things to check on a real Edge before submitting:
 
-- **Cloud backup** uses `chrome.storage.sync`; in Edge this syncs through the Microsoft
-  account and is quota-limited in the same way, but verify the 8 KB/item and ~100 KB
-  limits actually match (the chunking is sized for Chrome's).
-- **Real site icons** (optional `favicon` permission and the `_favicon/` URL) is a Chrome
-  feature; confirm it, or hide the toggle, in Edge.
-- The `commands` default shortcuts (`Alt+Shift+T/F/D`) may collide with Edge's own.
-
-The E2E harness could target Edge by pointing Puppeteer's `executablePath` at it, but
-extension loading flags differ between builds; not done.
+- **Cloud backup** syncs through the Microsoft account there. The quotas matched Chrome's in the tests; delivery
+  to a second computer was not checked.
+- **Real site icons** (optional `favicon` permission) by eye.
+- The default shortcuts (`Alt+Shift+T/F/D`) may collide with Edge's own.
 
 ## Firefox
 
 `node dist/build-firefox.mjs` (or `pnpm build:firefox` in `dist/`) makes `dist/timetrack-firefox-v<version>.zip`
 from the same `extension/` folder. Its main flows were checked on 2026-11-29 in a real Firefox 156.0.1 (headless,
 Windows, a throwaway profile, synthetic data); `dist/tests/firefox.test.js` covers the differences with stand-in
-APIs. Nobody has used it by hand yet.
+APIs. 3.0.0 was checked again on 2026-12-16 (below).
 
 ### What the build changes
 
@@ -86,18 +81,26 @@ Android is not declared and not supported.
 The prompts were answered through Firefox's own notification callbacks, because a headless window does not draw
 the panel. The runs used Marionette: Puppeteer's WebDriver BiDi refuses to open `moz-extension://` pages.
 
+### 3.0.0, checked in Firefox 153 (the build Playwright ships; headless, Windows)
+
+`node dist/tools/firefox-check.mjs` repeats all of this: updating from 2.1.1 keeps history, limits and tags; 75.0 s on a
+page with sound were recorded as 75.0; counting goes on after the event page is stopped; a limit and blocked hours
+close a site, and "5 more minutes" opens it; every tab, the year view and the popup open; no extension errors.
+The computer was in use, so most of that time was "active"; a page watched with nobody there was checked in Chrome and Edge only.
+
 ### Not checked
 
 - Anything by hand: the toolbar popup as a popup, how the prompts and notifications look, shortcuts being pressed.
-- Firefox 140–155, Linux, macOS; idle or a locked computer; a real browser restart; an update of the add-on.
+- Firefox 140–155, Linux, macOS; idle or a locked computer; a real browser restart; an update through addons.mozilla.org.
 - Syncing between two computers with a Mozilla account (only local `storage.sync`), a real WebDAV product, a
   custom endpoint.
 - Removing the permission in the add-on manager (tested through the API only).
-- The E2E suite runs only in Chrome.
+- The E2E suite does not run in Firefox.
 
-`addons-linter` 10.16.0: 0 errors, 48 warnings: 47 "unsafe assignment to innerHTML" (stored strings are escaped
+`addons-linter` 10.16.0 on 2.1.0 (not repeated for 3.0.0): 0 errors, 48 warnings: 47 "unsafe assignment to innerHTML" (stored strings are escaped
 with `utils.esc()`, see `AGENTS.md`) and 1 about a manifest key and Firefox for Android, which isn't targeted.
 
 ## Recommendation
 
-Chrome and Edge share one zip. Before submitting the Firefox package, use it by hand once: the popup, a prompt, a notification.
+Chrome and Edge share one zip. Before submitting a package, use it by hand once in that browser: the popup, a
+limit that closes a site, a notification and, in Firefox, the consent prompt.

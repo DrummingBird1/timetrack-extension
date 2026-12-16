@@ -1,13 +1,13 @@
 # Chrome Web Store — Listing & Submission Pack
 
-<!-- descriptions-reviewed-for: 2.1.1 -->
+<!-- descriptions-reviewed-for: 3.0.0 -->
 <!-- Iron rule: every release re-reads the descriptions (short, detailed, READMEs, site copy) against what the extension now offers,
      fixes what is stale, and only then bumps the version above. dist/tests/docs.test.js fails until it matches manifest.json. -->
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
-dashboard (no manifest changes needed). Current version: **2.1.0** (tagged and released on
-GitHub, and [live in the Store](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)).
+dashboard (no manifest changes needed). Current version: **3.0.0** (prepared; 2.1.0 was the last one
+confirmed [live in the Store](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)).
 
 ---
 
@@ -34,7 +34,7 @@ language (`en`, `he`, `ar`, `ru`, `es`, `fr`). The English one is shown here; ed
 package. `docs.test.js` fails if the English text here and `_locales/en` disagree, and checks that every
 language's summary is 60-132 characters.
 
-- **EN (130):** Active time per site: analytics, tags, budgets, focus mode, device sync and backups you control. Private, local-first, no account.
+- **EN (127):** See where your time really goes, watching included. Limits that can block, focus mode, device sync. Private, local, no account.
 
 ### Detailed description
 
@@ -49,14 +49,20 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, to a place you control.
 >
 > ■ TRACKING & INSIGHTS
-> • Accurate active time: only focused, non-idle time counts (optionally also while audio plays)
+> • Time you can trust: the site in front of you counts while you use it, and also while you watch or listen without touching anything. A locked screen, a sleeping computer and a window behind others don't count
+> • Every total shows how it was counted: active, watching or unsure. Strict counting leaves the unsure part out
 > • Smart categories for hundreds of popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
+> • Categories of your own, with a name, colour and score, and a short list of sites without a category that you sort with one click
 > • Weekday × hour heatmap, plain-language insights (late-night use, new sites, your most productive hour) and a comparison of any two date ranges
+> • Year and all-time views by month, a map of the last 12 months, and deleting one site's history with Undo
 > • Per-site drill-down with daily and hourly timelines, and an optional visit log
 > • A Sites tab built for big histories: search everything, pin sites, merge a renamed site, and categorize, limit or untrack many at once
 >
 > ■ GOALS & FOCUS
 > • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
+> • Choose what a limit does: only notify, or close the site until it resets, with a few "5 more minutes" a day if you allow them
+> • Blocked hours for sites, categories or tags, also past midnight
+> • Optional rule lock: loosening a rule waits 10 minutes, an hour or until tomorrow. It is a pause to think, not a wall: you can always remove the extension
 > • The toolbar popup shows how much of each limit and budget is used, opens a site's details, and can stop tracking a site, with Undo
 > • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedule sessions, use strict mode or take a 10-minute pass
 > • Achievements for streaks, focus sessions and more, kept on your device only
@@ -76,12 +82,12 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > ■ BACKUP & YOUR DATA
 > • Back up to your Google account, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
 > • Verify a backup without restoring it, preview a cloud or server restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
-> • Import from CSV (including RescueTime-style files); export JSON or CSV any time
+> • Import history files from other trackers (common JSON and CSV exports, including RescueTime-style files) and see what is in them first; export JSON or CSV any time
 >
 > ■ PRIVATE BY DESIGN
 > • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally, so no domain you visit leaves your device
 > • No required access to any website; access to your own backup server is optional and asked for only when you press its button
-> • Old data is deleted automatically after a period you choose
+> • Your history is kept until you delete it, or for a period you choose
 >
 > ■ FOR EVERYONE
 > • Six languages with live switching: Hebrew, English, Arabic, Russian, Spanish, French (right-to-left supported)
@@ -104,15 +110,15 @@ structure (an intro, then the same titled sections and bullets); the test checks
 |------------|------------------------|
 | `tabs` | Read the **domain** of the active tab to attribute browsing time to a site. We read only the hostname, never page content; no host permission is required and there are no content scripts. |
 | `storage` / `unlimitedStorage` | Store time records and settings locally; `unlimitedStorage` allows long browsing histories without hitting the default quota. |
-| `idle` | Pause time counting when the user is idle, so only *active* time is measured. |
-| `alarms` | Periodically commit elapsed time, start scheduled focus sessions, and run optional automatic backups and device sync. |
+| `idle` | Tell whether the user is at the computer: pause counting when they are away or the screen is locked, and tell active use from watching. |
+| `alarms` | Periodically commit elapsed time, close a site at the moment a limit the user set runs out, start scheduled focus sessions, and run optional automatic backups and device sync. |
 | `notifications` | Notify the user when a time limit or category budget is reached and deliver the optional weekly summary. |
 | `favicon` *(optional)* | Requested **only at runtime** if the user turns on "Real site icons". Displays site icons from Chrome's **local** favicon cache (`_favicon/`) instead of the generated letter avatars. No network requests and no extra data access; off by default, and removed when the user turns it off. |
 | `optional_host_permissions` `https://*/*` | **Nothing is granted at install and tracking never uses it.** The user can back up to a server they run (a WebDAV folder or their own HTTPS endpoint), and can sync their own devices through that WebDAV folder. The address is only known once they type it, so no narrower pattern can be declared. Access is requested **at runtime, only from the "Allow access to this server" button in Settings, only for that one host** (`https://<host>/*`), is used only to send and download the user's own backups and device-sync files, and is removed when the address is changed or cleared. Servers that allow CORS work without it. |
-| `web_accessible_resources` (block page) | During a focus session, redirect a blocked tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
+| `web_accessible_resources` (block page) | During a focus session, during hours the user blocked, or when a limit the user chose to block runs out, redirect the tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
 
 1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 added **no new permissions**. 2.1.0 adds the **optional** host permission
-above and no required one (enforced by `dist/tests/package.test.js`).
+above and no required one (enforced by `dist/tests/package.test.js`). 2.1.1 and 3.0.0 add none.
 
 ---
 
@@ -120,7 +126,8 @@ above and no required one (enforced by `dist/tests/package.test.js`).
 
 - **Data collected:** *Web history* — the list of website domains and time spent
   (and, only if the user enables the optional visit log, when each visit started
-  and how long it lasted). (Disclose this category.)
+  and how long it lasted). Also how that time was counted (active, watching or unsure)
+  and, only if enabled, which sites played sound in the background. (Disclose this category.)
 - **Authentication / personal / financial / health / location / etc.:** None.
 - **Certifications (must all be true and checked):**
   - ☑ I do **not** sell or transfer user data to third parties (outside the user's
@@ -206,6 +213,8 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
       in the data disclosures (section 4). A broad optional host pattern can make the review take longer.
 - [x] **2.1.0 approved and published** in the Store (checked 2026-12-08 on
       [chrome-stats](https://chrome-stats.com/d/icdbdpbaikdclkmichehckncihdgaofp): version 2.1.0, updated 2026-11-29).
+- [ ] **3.0.0:** no new permissions. Check sections 3 and 4 against the form (the `idle`, `alarms` and block-page texts
+      changed), paste each language's `listing-text/description-<lang>.txt`, and replace the screenshots.
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened

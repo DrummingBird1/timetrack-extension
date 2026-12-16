@@ -4,7 +4,7 @@
     "description": "Extension name shown in the Chrome Web Store and chrome://extensions (max 75 characters)."
   },
   "appDescription": {
-    "message": "Tiempo activo por sitio: análisis, etiquetas, presupuestos, enfoque, sincronización y copias tuyas. Privado y local, sin cuenta.",
+    "message": "Mira adónde va tu tiempo, incluido lo que ves. Límites que pueden bloquear, enfoque y sincronización. Privado y local, sin cuenta.",
     "description": "Short description shown in the Chrome Web Store (max 132 characters). Keep in sync with store-assets/STORE_LISTING.md."
   },
   "cmdToggleTracking": {

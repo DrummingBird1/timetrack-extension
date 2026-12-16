@@ -29,7 +29,7 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 
 ## ✨ Funciones
 
-- **Seguimiento inteligente y automático** — cuenta solo el tiempo *activo*: la ventana enfocada y sin estar inactivo. Opcionalmente, puede seguir contando mientras se reproduce audio en segundo plano.
+- **Seguimiento inteligente y automático** — cuenta el sitio que tienes delante mientras lo usas, y también mientras ves o escuchas algo sin tocar nada. No cuentan la pantalla bloqueada, el equipo en reposo ni una ventana detrás de otras, y cada total muestra cómo se contó: activo, viendo o dudoso.
 - **Diseño moderno** — temas oscuro/claro/automático, soporte completo para RTL y gráficos fluidos hechos a mano.
 - **Panel de control completo** con 4 pestañas:
   - **Resumen** — tarjetas de resumen (hoy / rango / promedio / puntuación de enfoque / racha), un gráfico de tendencia a lo largo del tiempo, desglose por categorías y los sitios más visitados.
@@ -58,6 +58,11 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 - **Pensado para historiales grandes** — miles de sitios se muestran al instante; seleccione varios a la vez para categorizarlos, limitarlos, fijarlos o dejar de rastrearlos de una vez.
 - **Importación CSV flexible y datos de demostración** — importe CSV de TimeTrack o al estilo RescueTime, o pruebe el panel con datos de demostración que se quitan con un clic.
 - **Accesible** — navegación con teclado, etiquetas para lectores de pantalla y contraste de texto AA, comprobado automáticamente con axe-core.
+- **Límites que de verdad te paran** — cada límite puede solo avisar o cerrar el sitio hasta que se reinicie, con unos pocos «5 minutos más» al día si quieres. Las **horas bloqueadas** cierran sitios, categorías o etiquetas a horas fijas, también pasada la medianoche.
+- **Una pausa antes de aflojar una regla (opcional)** — con el bloqueo de reglas activado, ampliar un límite o bloquear menos sitios espera 10 minutos, una hora o hasta mañana. Ayuda a mantener una decisión; no puede impedir que quites la extensión.
+- **Categorías propias** — añade categorías con nombre, color y puntuación, cambia la puntuación de cualquier categoría o sitio y clasifica con un clic los sitios que aún no tienen categoría.
+- **Un año de un vistazo** — rangos de un año y de todo el historial por meses, un mapa de los últimos 12 meses y borrado del historial de un solo sitio, con opción de deshacer.
+- **Importación desde otros rastreadores** — lee exportaciones de historial habituales en JSON y CSV y muestra qué contiene el archivo antes de añadir nada.
 
 ## 🚀 Instalación
 

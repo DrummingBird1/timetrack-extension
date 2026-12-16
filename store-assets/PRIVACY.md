@@ -1,6 +1,6 @@
 # Privacy Policy — TimeTrack
 
-**Effective date:** 2026-12-08
+**Effective date:** 2026-12-16
 **Contact:** via the project's GitHub repository — [open an issue](https://github.com/DrummingBird1/timetrack-extension/issues)
 **Other languages:** [Hebrew](PRIVACY.he.md). The site shows the policy in all six interface languages.
 
@@ -18,6 +18,8 @@ Locally, and only locally, the extension measures:
 - The **domain name** of the active site (e.g. `youtube.com`) — **not** the full
   URL, query parameters, or page content.
 - **Active time** and visit counts per domain, bucketed by day and hour-of-day.
+- **How the time was counted** — how much of a site's time was active use, watching or listening, or uncertain. Sound playing in other tabs is recorded only if you turn that on.
+- **What is running now** — the site being counted at this moment and since when, so closing the browser does not lose it; a running focus session; and your blocking rules, including a change that is waiting to take effect.
 - **Session log (optional, off by default)** — if you turn it on: the start time and
   length of each visit to a site. It stays local and can be deleted at any time.
 - **Focus-session history** — when each focus session started, how long it lasted and whether

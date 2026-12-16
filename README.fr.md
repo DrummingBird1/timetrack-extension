@@ -29,7 +29,7 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 ## ✨ Fonctionnalités
 
-- **Suivi intelligent et automatique** — ne comptabilise que le temps *actif* : fenêtre au premier plan et vous n'êtes pas inactif. Possibilité de continuer à compter pendant la lecture audio en arrière-plan.
+- **Suivi intelligent et automatique** — compte le site devant vous pendant que vous l'utilisez, et aussi pendant que vous regardez ou écoutez sans rien toucher. Un écran verrouillé, un ordinateur en veille et une fenêtre derrière d'autres ne comptent pas, et chaque total montre comment il a été compté : actif, visionnage ou incertain.
 - **Design moderne** — thèmes sombre/clair/automatique, prise en charge complète du RTL, graphiques fluides conçus sur mesure.
 - **Tableau de bord riche** avec 4 onglets :
   - **Vue d'ensemble** — cartes récapitulatives (aujourd'hui / période / moyenne / score de concentration / série en cours), un graphique de tendance dans le temps, une répartition par catégorie et les sites les plus visités.
@@ -58,6 +58,11 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 - **Pensé pour les gros historiques** — des milliers de sites s'affichent instantanément ; sélectionnez-en plusieurs pour les catégoriser, les limiter, les épingler ou arrêter de les suivre d'un coup.
 - **Import CSV souple et données de démo** — importez des CSV TimeTrack ou de type RescueTime, ou essayez le tableau de bord avec des données de démo supprimables en un clic.
 - **Accessible** — navigation au clavier, étiquettes pour lecteurs d'écran et contraste de texte AA, vérifiés automatiquement avec axe-core.
+- **Des limites qui arrêtent vraiment** — chaque limite peut seulement avertir, ou fermer le site jusqu'à sa remise à zéro, avec quelques « 5 minutes de plus » par jour si vous le souhaitez. Les **heures bloquées** ferment des sites, catégories ou tags à heures fixes, même après minuit.
+- **Une pause avant d'assouplir une règle (facultatif)** — avec le verrou des règles, une limite plus longue ou moins de sites bloqués attend 10 minutes, une heure ou jusqu'au lendemain. Cela aide à tenir une décision, sans empêcher de supprimer l'extension.
+- **Vos propres catégories** — ajoutez des catégories avec nom, couleur et score, modifiez le score de toute catégorie ou de tout site, et classez en un clic les sites encore sans catégorie.
+- **Une année en un coup d'œil** — plages d'un an et de tout l'historique par mois, carte des 12 derniers mois et suppression de l'historique d'un seul site, avec annulation.
+- **Import depuis d'autres outils de suivi** — lit les exports d'historique courants en JSON et CSV et montre le contenu du fichier avant tout ajout.
 
 ## 🚀 Installation
 
