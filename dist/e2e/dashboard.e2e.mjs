@@ -27,6 +27,7 @@ function ranked(snap) {
 const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
 const count = (sel) => page.$$eval(sel, (els) => els.length);
 async function openTab(tab) {
+  await page.waitForSelector('#summaryCards .stat-card', { timeout: 5000 }).catch(() => {});     // ready to listen
   await page.click(`.nav-item[data-tab="${tab}"]`);
   await page.waitForSelector(`#tab-${tab}.active`);
 }

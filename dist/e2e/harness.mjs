@@ -76,6 +76,8 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir,
       if (ext.dismiss?.(d.message())) await d.dismiss(); else await d.accept(ext.promptAnswer);
     });
     await page.goto(base + rel, { waitUntil: 'load' });
+    // The dashboard reads its settings before it listens; a click in the first moment would be lost.
+    if (rel.includes('dashboard.html')) await page.waitForSelector('#summaryCards .stat-card', { timeout: 5000 }).catch(() => {});
     return page;
   }
 

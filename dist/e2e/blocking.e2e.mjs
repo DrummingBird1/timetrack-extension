@@ -86,7 +86,7 @@ test('with the rule lock, removing a limit waits on the screen, and can be given
   const popup = await ext.openPage('src/popup/popup.html');
   await popup.waitForSelector('#pendingNote:not(.hidden)');
   await dash.bringToFront();
-  await dash.click('#pendingList button');
+  await dash.$eval('#pendingList button', (b) => /** @type {any} */ (b).click());      // the list may be redrawn right now
   await waitFor(() => dash.$eval('#pendingBlock', (e) => e.classList.contains('hidden')));
   assert.equal((await ext.getSettings()).limitActions['site:localhost'], 'block');
   await popup.close(); await dash.close();
