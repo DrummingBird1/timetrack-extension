@@ -110,6 +110,11 @@
           </div>
         </div>
 
+        <div class="panel hidden" id="howWrap">
+          <div class="panel-head"><h3 data-i18n="how.title"></h3></div>
+          <div id="howPanel"></div>
+        </div>
+
         <div class="panel">
           <div class="panel-head"><h3 data-i18n="panel.compare">השוואת תקופות</h3></div>
           <div id="comparePanel" class="compare-grid"></div>
@@ -275,8 +280,20 @@
               <input type="number" id="setIdle" aria-labelledby="lbl-setIdle" aria-describedby="desc-setIdle" min="15" max="3600" />
             </div>
             <div class="setting-row">
-              <div><div id="lbl-setAudible" class="set-label" data-i18n="set.audible">ספירת אודיו ברקע</div><div id="desc-setAudible" class="set-desc" data-i18n="set.audibleDesc">המשך לספור כשמתנגן סאונד</div></div>
-              <label class="switch"><input type="checkbox" id="setAudible" aria-labelledby="lbl-setAudible" aria-describedby="desc-setAudible" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+              <div><div id="lbl-setWatch" class="set-label" data-i18n="set.watch"></div><div id="desc-setWatch" class="set-desc" data-i18n="set.watchDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setWatch" aria-labelledby="lbl-setWatch" aria-describedby="desc-setWatch" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setWatchMax" class="set-label" data-i18n="set.watchMax"></div><div id="desc-setWatchMax" class="set-desc" data-i18n="set.watchMaxDesc"></div></div>
+              <input type="number" id="setWatchMax" aria-labelledby="lbl-setWatchMax" aria-describedby="desc-setWatchMax" min="0" max="1440" />
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setStrict" class="set-label" data-i18n="set.strict"></div><div id="desc-setStrict" class="set-desc" data-i18n="set.strictDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setStrict" aria-labelledby="lbl-setStrict" aria-describedby="desc-setStrict" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setBackground" class="set-label" data-i18n="set.background"></div><div id="desc-setBackground" class="set-desc" data-i18n="set.backgroundDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setBackground" aria-labelledby="lbl-setBackground" aria-describedby="desc-setBackground" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
             </div>
             <div class="setting-row">
               <div><div id="lbl-setGroup" class="set-label" data-i18n="set.group">איחוד תתי-דומיינים</div><div id="desc-setGroup" class="set-desc" data-i18n="set.groupDesc">mail.google.com → google.com</div></div>

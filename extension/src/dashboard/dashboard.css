@@ -6,6 +6,18 @@
   border-radius: 11px; padding: 11px 14px;
 }
 .insight-ic { font-size: 15px; flex-shrink: 0; }
+.how-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-3); }
+.how-bar span { display: block; height: 100%; }
+.how-active { background: var(--accent); }
+.how-watching { background: var(--green); }
+.how-unsure { background: var(--warn); }
+.how-legend { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 4px; font-size: 13px; }
+.how-legend li { display: flex; gap: 8px; }
+.how-legend .set-desc { display: block; }
+.how-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; margin-top: 4px; }
+.how-bg-title { margin-top: 16px; font-size: 13.5px; }
+.how-bg { list-style: none; margin-top: 6px; font-size: 13px; }
+.how-bg li { display: flex; justify-content: space-between; padding: 4px 0; }
 .detail-stats { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)) !important; }
 
 :root {

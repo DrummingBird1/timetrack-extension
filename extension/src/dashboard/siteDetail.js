@@ -1,9 +1,10 @@
 // Site detail modal: per-site stats and charts, alias merge, never-track toggle.
 import { getSettings, mergeDomainAlias, getSessions, updateSettingsList } from '../lib/storage.js';
 import { parseDayKey, formatDuration, sum, esc, ruleCovers } from '../lib/utils.js';
-import { domainPeakHour, domainHourly, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
+import { domainPeakHour, domainHourly, countedParts, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
 import { categorize, categoryDef } from '../lib/categories.js';
 import { barChart } from '../lib/charts.js';
+import { countedBar } from './howCounted.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
 import {
   $, settings, setSettings, cache, setAllCache, iconFor, cleanDomain, toast, send, closeModal, actions,
@@ -20,6 +21,7 @@ export function openSiteDetail(domain, source = cache) {
   for (const d of timeline) if (!busiest || d.t > busiest.t) busiest = d;
   const peakH = domainPeakHour(days, domain);
   const hourly = domainHourly(days, domain);
+  const how = countedBar(countedParts(days, domain));
   const catKey = categorize(domain, settings.categoryMap);
   const def = categoryDef(catKey);
   const blocked = settings.blacklist.includes(domain);
@@ -47,6 +49,7 @@ export function openSiteDetail(domain, source = cache) {
     <div class="detail-section-title">${t('detail.timeline')}</div>
     <div id="detailChart" class="chart-box"></div>
     ${hourly ? `<div class="detail-section-title">${t('detail.hourly')}</div><div id="detailHourly" class="chart-box"></div>` : ''}
+    ${how ? `<div class="detail-section-title">${t('how.title')}</div>${how}` : ''}
     <div id="detailSessions"></div>
     <div class="detail-section-title">${t('detail.mergeInto')}</div>
     <div class="set-desc" style="margin-bottom:9px">${t('detail.mergeIntoDesc')}</div>

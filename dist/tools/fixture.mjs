@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { dayKey, addDays } from '../../extension/src/lib/utils.js';
+import { withParts } from '../../extension/src/lib/record.js';
 
 // [domain, weight (popularity), peak-hour start, peak-hour end]
 const SITE_POOL = [
@@ -30,6 +31,8 @@ const SITE_POOL = [
   ['weather.com', 1, 6, 9], ['stackexchange.com', 1, 9, 18], ['gitlab.com', 1, 9, 18], ['bitbucket.org', 1, 9, 18],
   ['duolingo.com', 1, 20, 24], ['kahoot.it', 1, 10, 14], ['mail.yahoo.com', 1, 8, 20],
 ];
+
+const WATCHED = new Set(['youtube.com', 'netflix.com', 'twitch.tv', 'zoom.us', 'coursera.org']);
 
 // mulberry32 — tiny, fast, well-distributed seeded PRNG.
 function prng(seed) {
@@ -88,7 +91,7 @@ export function buildSnapshot({ days = 365, endDate = new Date(), seed = 1, doma
         hours[hour] += secs;
         t += secs;
       }
-      domains[domain] = { t, v: 1 + Math.floor(rand() * 8), dh };
+      domains[domain] = withParts({ t, v: 1 + Math.floor(rand() * 8), dh }, WATCHED.has(domain) ? Math.round(t * 0.8) : 0, Math.min(60 * sessions, Math.round(t * 0.1)));
     }
     out[dayKey(date)] = { domains, hours };
   }

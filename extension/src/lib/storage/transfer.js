@@ -11,7 +11,7 @@ import { prunableDays, removeDaysUnlocked } from './maintenance.js';
 import { OLD_DEFAULT_RETENTION } from './retention.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
-import { maxBackground, maxRecords } from '../record.js';
+import { maxBackground, maxRecords, withoutParts } from '../record.js';
 import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
 
 /**
@@ -61,18 +61,20 @@ function stripSecrets(settings) {
 /**
  * Full snapshot for export / backup (credentials removed — see stripSecrets).
  * Session logs ride along only when there are any; the 100 KB chrome.storage.sync
- * backup passes { sessions: false } because they would not fit.
+ * backup passes { sessions: false } because they would not fit, and { parts: false } (how the time was
+ * counted) because that would cost weeks of history.
  */
-export function exportAll({ sessions = true, remote = true } = {}) {
-  return withDataLock(() => exportUnlocked({ sessions, remote }));
+export function exportAll({ sessions = true, remote = true, parts = true } = {}) {
+  return withDataLock(() => exportUnlocked({ sessions, remote, parts }));
 }
 
-async function exportUnlocked({ sessions, remote }) {
+async function exportUnlocked({ sessions, remote, parts = true }) {
   const settings = stripSecrets(await getSettings());
   const stored = await ensureDeviceIdUnlocked();
   const demo = new Set(stored.demoDays || []);                  // fake history never leaves the device
   const idx = (await getLocalIndex()).filter((key) => !demo.has(key));
-  const days = await getLocalDays(idx);
+  const own = await getLocalDays(idx);
+  const days = parts ? own : Object.fromEntries(Object.entries(own).map(([key, day]) => [key, withoutParts(day)]));
   const meta = { ...stored, demoDays: [] };
   /** @type {Record<string, any>} */
   const snapshot = {

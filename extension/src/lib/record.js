@@ -33,6 +33,12 @@ function join(a, b, how) {
   return withParts(record, how(a.w || 0, b.w || 0), how(a.g || 0, b.g || 0));
 }
 
+/** The day without how its time was counted, for a copy that has little room. */
+export function withoutParts({ bg, ...day }) {
+  const domains = Object.fromEntries(Object.entries(day.domains).map(([site, { w, g, ...rec }]) => [site, rec]));
+  return { ...day, domains };
+}
+
 /** Two different stretches of time (two sites merged into one, two devices). */
 export const sumRecords = (a, b) => join(a, b, sum);
 /** Two copies of the same time (a file imported again): the larger one. */

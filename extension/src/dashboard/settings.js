@@ -24,7 +24,10 @@ export function fillSettingsForm() {
   $('#setLanguage').value = settings.language;
   $('#setTheme').value = settings.theme;
   $('#setIdle').value = settings.idleSeconds;
-  $('#setAudible').checked = settings.countAudibleBackground;
+  $('#setWatch').checked = settings.media.watch;
+  $('#setWatchMax').value = settings.media.maxMinutes;
+  $('#setBackground').checked = settings.media.background;
+  $('#setStrict').checked = settings.strictCounting;
   $('#setGroup').checked = settings.groupSubdomains;
   $('#setWeekStart').value = settings.weekStart;
   $('#setDailyLimit').value = settings.dailyLimitMinutes;
@@ -145,7 +148,10 @@ export function wireSettings() {
     await persist({ [key]: e.target.checked }); after?.();
   });
   bindSwitch('#setEnabled', 'enabled', () => actions.updateTrackState());
-  bindSwitch('#setAudible', 'countAudibleBackground');
+  $('#setWatch').addEventListener('change', (e) => persist({ media: { watch: e.target.checked } }));
+  $('#setWatchMax').addEventListener('change', (e) => persist({ media: { maxMinutes: clamp(parseInt(e.target.value, 10) || 0, 0, 1440) } }));
+  $('#setBackground').addEventListener('change', (e) => persist({ media: { background: e.target.checked } }));
+  bindSwitch('#setStrict', 'strictCounting', async () => { setAllCache(null); await actions.refresh(); });
   bindSwitch('#setGroup', 'groupSubdomains', async () => { await actions.refresh(); });
   bindSwitch('#setNotify', 'notifyLimits');
   bindSwitch('#setWeeklySummary', 'weeklySummary');

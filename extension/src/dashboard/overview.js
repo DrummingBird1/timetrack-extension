@@ -13,6 +13,7 @@ import { openSiteDetail } from './siteDetail.js';
 import { renderCompare } from './compare.js';
 import { renderBudgetPanel } from './budgets.js';
 import { renderTagPanel } from './tags.js';
+import { renderHowCounted } from './howCounted.js';
 
 export async function renderOverview() {
   const { days, agg } = cache;
@@ -76,6 +77,7 @@ export async function renderOverview() {
     { size: 180, thickness: 26, legend: $('#categoryLegend') });
 
   await renderInsightsPanel();
+  await renderHowCounted();
   await renderCompare();
   await renderBudgetPanel();
   await renderTagPanel();

@@ -201,7 +201,7 @@ async function ownDays(out) {
 }
 
 /** A day without the per-site hourly detail (a channel with little room). */
-const withoutDetail = (wire) => ({ ...wire, d: Object.fromEntries(Object.entries(wire.d).map(([domain, [t, v]]) => [domain, [t, v]])) });
+const withoutDetail = ({ b, ...wire }) => ({ ...wire, d: Object.fromEntries(Object.entries(wire.d).map(([domain, [t, v]]) => [domain, [t, v]])) });
 
 /**
  * What would be published with only the newest `take` days: each file (reusing what is unchanged)

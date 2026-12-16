@@ -54,13 +54,14 @@ async function render() {
   if (live.counting && live.currentDomain) {
     nowCard.classList.add('live');
     $('nowLabel').hidden = false;
+    $('nowLabel').textContent = t(live.mode === 'watching' ? 'popup.watchingNow' : 'popup.activeNow');
     $('nowDomain').textContent = live.currentDomain;
     $('nowFavicon').src = iconFor(live.currentDomain);
     $('nowFavicon').style.visibility = 'visible';
   } else {
     nowCard.classList.remove('live');
     $('nowLabel').hidden = true;                       // "Active now" under "Not active" read as a contradiction
-    $('nowDomain').textContent = live.enabled ? t('popup.notActive') : t('popup.paused');
+    $('nowDomain').textContent = live.enabled ? t(`live.${live.reason || 'nosite'}`, { n: live.idleSeconds }) : t('popup.paused');
     $('nowFavicon').style.visibility = 'hidden';
   }
 

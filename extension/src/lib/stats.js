@@ -3,6 +3,7 @@
 
 import { parseDayKey, sum, dayKey, addDays, startOfWeek, ruleCovers } from './utils.js';
 import { categorize, CATEGORY_DEFS, categoryDef } from './categories.js';
+import { partsOf, sumBackground } from './record.js';
 
 /** Sum every domain's time/visits across a set of day records. */
 export function aggregateDomains(days) {
@@ -23,6 +24,25 @@ export function totalTime(days) {
     for (const rec of Object.values(day.domains || {})) t += rec.t || 0;
   }
   return t;
+}
+
+/** How the time was counted: { active, watching, unsure }, of everything or of one site. */
+export function countedParts(days, domain = null) {
+  const out = { active: 0, watching: 0, unsure: 0 };
+  for (const day of Object.values(days)) {
+    const domains = day.domains || {};
+    const records = domain === null ? Object.values(domains) : Object.hasOwn(domains, domain) ? [domains[domain]] : [];
+    for (const rec of records) {
+      const parts = partsOf(rec);
+      for (const key of Object.keys(out)) out[key] += parts[key];
+    }
+  }
+  return out;
+}
+
+/** Seconds of background sound per site. Never part of a total. */
+export function backgroundTime(days) {
+  return Object.values(days).reduce((out, day) => (day.bg ? sumBackground(out, day.bg) : out), {});
 }
 
 export function topSites(domainAgg, limit = 0) {

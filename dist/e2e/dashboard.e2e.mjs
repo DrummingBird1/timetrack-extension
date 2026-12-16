@@ -1164,3 +1164,32 @@ test('charts: bars stay visible after visiting other tabs (gradient ids are uniq
   assert.deepEqual(report.unresolved, [], 'every bar references a gradient inside its own chart');
 });
 
+
+// ---------------------------------------------------------------- how the time was counted
+test('the breakdown adds up to the total, in the overview and for one site, and strict counting takes the unsure part out', async () => {
+  const days = Object.fromEntries(Object.entries(snapshot.days).slice(-7));
+  const last = Object.keys(days).at(-1);
+  days[last] = { domains: { 'video.example.com': { t: 3600, v: 2, dh: { 20: 3600 }, w: 1800, g: 600 } }, hours: Object.assign(new Array(24).fill(0), { 20: 3600 }), bg: { 'radio.example.com': 900 } };
+  await ext.reset();
+  await ext.seed({ app: 'TimeTrack', version: 6, days: { [last]: days[last] } });
+  await ext.saveSettings({ language: 'en' });
+  await page.close();
+  page = await ext.openPage('src/dashboard/dashboard.html');
+  await page.waitForSelector('#howPanel .how-bar');
+  const label = (sel) => page.$eval(`${sel} .how-bar`, (e) => e.getAttribute('aria-label'));
+  assert.equal(await label('#howPanel'), 'Active: 20 m, Watching: 30 m, Unsure: 10 m');
+  assert.match(await text('#howPanel'), /radio\.example\.com/);
+  const widths = await page.$$eval('#howPanel .how-bar span', (els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  assert.ok(widths.length === 3 && widths.every((w) => w > 5), widths.join());
+
+  await page.click('#overviewTop .tl-row');
+  await page.waitForSelector('#siteModalCard .how-bar');
+  assert.equal(await label('#siteModalCard'), 'Active: 20 m, Watching: 30 m, Unsure: 10 m');
+  await page.click('#modalClose');
+
+  await openTab('settings');
+  await page.$eval('#setStrict', (e) => e.click());
+  await openTab('overview');
+  await waitFor(async () => (await label('#howPanel')) === 'Active: 20 m, Watching: 30 m, Unsure: 0 s', { message: 'strict counting leaves the unsure part out' });
+  assert.equal((await dayData()).days[last].domains['video.example.com'].t, 3000);
+});
