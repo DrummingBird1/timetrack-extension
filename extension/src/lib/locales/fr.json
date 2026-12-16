@@ -795,5 +795,14 @@
   "import.otherPreview": "Dans ce fichier : {n} jours ({from} – {to}), {sites} sites, {time}. Lignes inutilisables : {s}.",
   "import.otherMerge": "L'ajouter à votre historique ? Si un site a déjà du temps ce jour-là, la plus grande valeur est conservée.",
   "import.otherReplace": "Remplacer tout votre historique par celui-ci ?",
-  "devices.catsOld": "Sur un ordinateur encore en version 2, les catégories que vous avez créées s'affichent comme Autre. Mettez-le à jour pour les voir."
+  "devices.catsOld": "Sur un ordinateur encore en version 2, les catégories que vous avez créées s'affichent comme Autre. Mettez-le à jour pour les voir.",
+  "range.365": "Année",
+  "hint.avgPerMonth": "Moyenne par mois : {v}",
+  "panel.yearMap": "Les 12 derniers mois",
+  "hint.yearMap": "Chaque carré est un jour. Une couleur plus vive indique plus de temps",
+  "detail.deleteHistory": "Supprimer l'historique de ce site",
+  "confirm.deleteSite": "Supprimer tout ce qui est enregistré sur {d} sur cet appareil ? Les sauvegardes existantes le contiendront encore et le temps des autres appareils est conservé.",
+  "detail.deleted": "L'historique a été supprimé sur {n} jours. Vous pouvez annuler tant que cette fenêtre est ouverte.",
+  "detail.undoDelete": "Annuler la suppression",
+  "detail.restored": "Historique de {d} restauré"
 }

@@ -1,14 +1,14 @@
 // Overview tab: summary cards, trend chart, category donut, insights, week-over-week comparison.
 import { getIndex, getDays, getDay } from '../lib/storage.js';
-import { dayKey, rangeKeys, parseDayKey, addDays, formatDuration, sum, weekdaysFull, esc } from '../lib/utils.js';
+import { dayKey, rangeKeys, keysBetween, parseDayKey, addDays, formatDuration, sum, weekdaysFull, esc } from '../lib/utils.js';
 import {
   totalTime, topSites, byCategory, focusScore, dailyTotals,
-  activeDaysCount, currentStreak, goalStreak, trend, generateInsights, smartInsights, usualForWeekday,
+  activeDaysCount, currentStreak, goalStreak, trend, generateInsights, smartInsights, usualForWeekday, byMonth, MONTHLY_ABOVE,
 } from '../lib/stats.js';
 import { categorize, categoryDef, categoryTable } from '../lib/categories.js';
-import { barChart, donutChart } from '../lib/charts.js';
+import { barChart, donutChart, yearMap } from '../lib/charts.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
-import { $, settings, currentRange, cache, rangeLabel, iconFor, statCard, ICONS } from './core.js';
+import { $, settings, currentRange, cache, rangeLabel, iconFor, statCard, timeBars, ICONS } from './core.js';
 import { openSiteDetail } from './siteDetail.js';
 import { renderCompare } from './compare.js';
 import { renderBudgetPanel } from './budgets.js';
@@ -27,8 +27,10 @@ export async function renderOverview() {
   if (typeof currentRange === 'number' && currentRange !== 1) {
     const curKeys = rangeKeys(currentRange);
     const prevEnd = addDays(parseDayKey(curKeys[0]), -1);
-    const prevDays = await getDays(rangeKeys(currentRange, prevEnd));
-    deltaPct = trend(total, totalTime(prevDays));
+    const prevKeys = rangeKeys(currentRange, prevEnd);
+    // A period that began before there was any history is not a fair comparison.
+    const [firstDay] = await getIndex();
+    if (firstDay && firstDay <= prevKeys[0]) deltaPct = trend(total, totalTime(await getDays(prevKeys)));
   }
 
   // "Today vs your usual": the same weekday over the last 8 weeks (hidden until there are two such days).
@@ -58,19 +60,24 @@ export async function renderOverview() {
   let trendKeys;
   let trendDays;
   if (currentRange === 1) { trendKeys = rangeKeys(7); trendDays = await getDays(trendKeys); }
-  else if (currentRange === 'all') { trendKeys = cache.keys.slice(-60); trendDays = days; }
+  else if (currentRange === 'all') { trendKeys = cache.keys.length ? keysBetween(parseDayKey(cache.keys[0]), new Date()) : []; trendDays = days; }
   else { trendKeys = cache.keys; trendDays = days; }
   const totals = dailyTotals(trendDays, trendKeys);
-  const labelEvery = totals.length > 20 ? Math.ceil(totals.length / 12) : 1;
   const noData = `<div class="empty">${t('empty.range')}</div>`;
+  const months = totals.length > MONTHLY_ABOVE ? byMonth(totals) : null;
   if (!total) $('#trendChart').innerHTML = noData;
-  else barChart($('#trendChart'), totals.map((d, i) => ({
-    label: i % labelEvery === 0 ? `${parseDayKey(d.key).getDate()}/${parseDayKey(d.key).getMonth() + 1}` : '',
-    value: d.t,
-    title: `${parseDayKey(d.key).toLocaleDateString(locale())}: ${formatDuration(d.t)}`,
-  })), { height: 240, goal: settings.dailyGoalMinutes * 60, valueFmt: formatDuration });
-  const avgLine = totals.length ? sum(totals.map((x) => x.t)) / totals.length : 0;
-  $('#trendHint').textContent = t('hint.avgPerDay', { v: formatDuration(avgLine) });
+  else barChart($('#trendChart'), timeBars(totals), { height: 240, goal: months ? 0 : settings.dailyGoalMinutes * 60, valueFmt: formatDuration });
+  const shown = months || totals;
+  $('#trendHint').textContent = t(months ? 'hint.avgPerMonth' : 'hint.avgPerDay', { v: formatDuration(shown.length ? sum(shown.map((x) => x.t)) / shown.length : 0) });
+
+  $('#yearWrap').classList.toggle('hidden', !months || !total);
+  if (months && total) {
+    const year = rangeKeys(365);
+    yearMap($('#yearMap'), dailyTotals(currentRange === 365 ? days : await getDays(year), year), {
+      weekStart: settings.weekStart, label: t('panel.yearMap'),
+      dayFmt: (d) => d.toLocaleDateString(locale()), monthFmt: (d) => d.toLocaleDateString(locale(), { month: 'short' }),
+    });
+  }
 
   if (!total) { $('#categoryDonut').innerHTML = noData; $('#categoryLegend').innerHTML = ''; }
   else donutChart($('#categoryDonut'), cats.map((c) => ({ label: categoryLabel(c.key), value: c.t, color: c.color })),

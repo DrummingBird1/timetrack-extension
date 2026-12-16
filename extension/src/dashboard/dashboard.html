@@ -71,6 +71,7 @@
             <button data-range="7" aria-pressed="true" class="active" data-i18n="range.7">7 ימים</button>
             <button data-range="30" aria-pressed="false" data-i18n="range.30">30 ימים</button>
             <button data-range="90" aria-pressed="false" data-i18n="range.90">90 ימים</button>
+            <button data-range="365" aria-pressed="false" data-i18n="range.365">שנה</button>
             <button data-range="all" aria-pressed="false" data-i18n="range.all">הכל</button>
             <button data-range="custom" aria-pressed="false" data-i18n="range.custom">מותאם</button>
           </div>
@@ -108,6 +109,11 @@
               <div id="categoryLegend" class="legend"></div>
             </div>
           </div>
+        </div>
+
+        <div class="panel hidden" id="yearWrap">
+          <div class="panel-head"><h3 data-i18n="panel.yearMap">12 החודשים האחרונים</h3><span class="panel-hint" data-i18n="hint.yearMap">כל משבצת היא יום. כהה יותר = יותר זמן</span></div>
+          <div id="yearMap" class="chart-box"></div>
         </div>
 
         <div class="panel hidden" id="howWrap">

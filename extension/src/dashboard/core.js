@@ -1,7 +1,7 @@
 // Shared dashboard state, DOM helpers and small UI primitives used by every tab.
 import { getIndex, getDays } from '../lib/storage.js';
-import { aggregateDomains } from '../lib/stats.js';
-import { dayKey, rangeKeys, keysBetween, favicon, cleanDomain } from '../lib/utils.js';
+import { aggregateDomains, byMonth, MONTHLY_ABOVE } from '../lib/stats.js';
+import { dayKey, rangeKeys, keysBetween, parseDayKey, formatDuration, favicon, cleanDomain } from '../lib/utils.js';
 import { t, locale, setCategoryNames } from '../lib/i18n.js';
 import { sendMessage } from '../lib/messages.js';
 import { hasFaviconApi } from '../lib/platform.js';
@@ -96,6 +96,24 @@ export function rangeLabel() {
   }
   if (currentRange === 1) return t('range.today');
   return t(`range.${currentRange}`);
+}
+
+/** Bars for day totals ([{ key, t }]): one per day, or one per month when there are too many days to tell apart. */
+export function timeBars(totals) {
+  if (totals.length > MONTHLY_ABOVE) {
+    const months = byMonth(totals);
+    const every = Math.ceil(months.length / 12);
+    return months.map((m, i) => {
+      const date = parseDayKey(`${m.key}-01`);
+      const name = date.toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+      return { label: i % every === 0 ? date.toLocaleDateString(locale(), { month: 'numeric', year: '2-digit' }) : '', value: m.t, title: `${name}: ${formatDuration(m.t)}` };
+    });
+  }
+  const every = totals.length > 20 ? Math.ceil(totals.length / 12) : 1;
+  return totals.map((d, i) => {
+    const date = parseDayKey(d.key);
+    return { label: i % every === 0 ? `${date.getDate()}/${date.getMonth() + 1}` : '', value: d.t, title: `${date.toLocaleDateString(locale())}: ${formatDuration(d.t)}` };
+  });
 }
 
 /** @param {{ icon: string, val: string | number, lbl: string, delta?: number | null, note?: string }} card */

@@ -55,6 +55,63 @@ export async function removeDaysUnlocked(keys) {
 }
 
 /**
+ * Delete what this device recorded about one site: its time, its visits and its sound in the background.
+ * Returns what restoreSite() needs to put it back. Other devices' time is theirs to delete.
+ */
+export function deleteSite(domain) {
+  return withDataLock(async () => {
+    const days = await getLocalDays(await getLocalIndex());
+    const removed = { domain, days: {}, sessions: {} };
+    const writes = {};
+    for (const [key, day] of Object.entries(days)) {
+      const rec = Object.hasOwn(day.domains, domain) ? day.domains[domain] : null;
+      const bg = day.bg && Object.hasOwn(day.bg, domain) ? day.bg[domain] : 0;
+      if (!rec && !bg) continue;
+      removed.days[key] = { rec, bg };
+      writes[K.day(key)] = editSite(day, domain, null, 0, rec?.dh, -1);
+    }
+    for (const [key, list] of Object.entries(await getSessions(Object.keys(days)))) {
+      const visits = list.filter((e) => e[0] === domain);
+      if (!visits.length) continue;
+      removed.sessions[key] = visits;
+      writes[K.sess(key)] = list.filter((e) => e[0] !== domain);
+    }
+    if (Object.keys(writes).length) await chrome.storage.local.set(writes);
+    return removed;
+  });
+}
+
+/** A day with the site's record and background sound set (or gone), and its hours moved in or out of the day's. */
+function editSite(day, domain, rec, bg, hours = {}, sign) {
+  const { [domain]: _, ...domains } = day.domains;
+  const { [domain]: __, ...sounds } = day.bg || {};
+  if (rec) domains[domain] = rec;
+  if (bg) sounds[domain] = bg;
+  const next = { ...day, domains, hours: day.hours.map((h, i) => Math.max(0, h + sign * (hours[i] || 0))) };
+  if (Object.keys(sounds).length) next.bg = sounds; else delete next.bg;
+  return next;
+}
+
+/** Put back what deleteSite() removed, on top of anything recorded since. */
+export function restoreSite({ domain, days, sessions }) {
+  return withDataLock(async () => {
+    const index = new Set(await getLocalIndex());
+    const stored = await getLocalDays([...index]);
+    const writes = {};
+    for (const [key, { rec, bg }] of Object.entries(days)) {
+      const day = stored[key] || { domains: {}, hours: new Array(24).fill(0) };
+      const now = day.domains[domain];
+      writes[K.day(key)] = editSite(day, domain, rec && now ? sumRecords(now, rec) : rec || now, bg + (day.bg?.[domain] || 0), rec?.dh, 1);
+      index.add(key);
+    }
+    const logs = await getSessions(Object.keys(sessions));
+    for (const [key, visits] of Object.entries(sessions)) writes[K.sess(key)] = [...(logs[key] || []), ...visits].sort((a, b) => a[1] - b[1]);
+    writes[K.INDEX] = [...index].sort();
+    await chrome.storage.local.set(writes);
+  });
+}
+
+/**
  * Delete all history, and everything that describes it: old copies (undo and migration, which also
  * hold the settings with their secrets), notification history, achievements and result messages.
  * Settings stay (merge is switched off). The backup records keep their day counts, so the shrink guard still protects the

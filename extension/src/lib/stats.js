@@ -585,3 +585,19 @@ export function focusLogStats(log, sinceMs = 0) {
 export function uncategorizedSites(domainAgg, categoryMap = {}, minSeconds = 60) {
   return topSites(domainAgg).filter((s) => s.t >= minSeconds && isUncategorized(s.domain, categoryMap));
 }
+
+/** More days than this are drawn by month: hundreds of one-pixel bars say nothing. */
+export const MONTHLY_ABOVE = 92;
+
+/** Day totals ([{ key, t }], in order) added up by calendar month. `key` is "2026-03". */
+export function byMonth(totals) {
+  /** @type {Map<string, { key: string, t: number }>} */
+  const months = new Map();
+  for (const { key, t } of totals) {
+    const month = key.slice(0, 7);
+    const row = months.get(month) || { key: month, t: 0 };
+    row.t += t;
+    months.set(month, row);
+  }
+  return [...months.values()];
+}

@@ -795,5 +795,14 @@
   "import.otherPreview": "In this file: {n} days ({from} – {to}), {sites} sites, {time}. Rows that can't be used: {s}.",
   "import.otherMerge": "Add it to your history? Where a site already has time on the same day, the larger value is kept.",
   "import.otherReplace": "Replace your whole history with it?",
-  "devices.catsOld": "On a computer still running version 2, the categories you created show as Other. Update it to see them."
+  "devices.catsOld": "On a computer still running version 2, the categories you created show as Other. Update it to see them.",
+  "range.365": "Year",
+  "hint.avgPerMonth": "Average per month: {v}",
+  "panel.yearMap": "The last 12 months",
+  "hint.yearMap": "Each square is a day. Stronger color means more time",
+  "detail.deleteHistory": "Delete this site's history",
+  "confirm.deleteSite": "Delete everything recorded about {d} on this device? Existing backups will still contain it, and time from other devices stays.",
+  "detail.deleted": "The history was deleted from {n} days. You can undo this until you close this window.",
+  "detail.undoDelete": "Undo",
+  "detail.restored": "History of {d} restored"
 }

@@ -1,5 +1,5 @@
 // Site detail modal: per-site stats and charts, alias merge, never-track toggle.
-import { getSettings, mergeDomainAlias, getSessions, updateSettingsList } from '../lib/storage.js';
+import { getSettings, mergeDomainAlias, getSessions, updateSettingsList, deleteSite, restoreSite } from '../lib/storage.js';
 import { parseDayKey, formatDuration, sum, esc, ruleCovers } from '../lib/utils.js';
 import { domainPeakHour, domainHourly, countedParts, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
 import { categorize, categoryDef, categoryTable } from '../lib/categories.js';
@@ -7,7 +7,7 @@ import { barChart } from '../lib/charts.js';
 import { countedBar } from './howCounted.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
 import {
-  $, settings, setSettings, cache, setAllCache, iconFor, cleanDomain, toast, send, closeModal, actions,
+  $, settings, setSettings, cache, setAllCache, iconFor, timeBars, cleanDomain, toast, send, closeModal, actions,
 } from './core.js';
 import { confirmUntrack } from './blocking.js';
 import { siteCategoryControls } from './categories.js';
@@ -65,6 +65,7 @@ export function openSiteDetail(domain, source = cache) {
         ${coveringRule
     ? `<div class="set-desc" id="detailCovered">${esc(t('detail.coveredBy', { d: coveringRule }))}</div>`
     : `<button class="btn ${blocked ? 'ghost' : 'danger'}" id="detailTrackToggle">${blocked ? t('detail.resumeTracking') : t('detail.stopTracking')}</button>`}
+        <button class="btn danger" id="detailDelete">${t('detail.deleteHistory')}</button>
       </div>
     </div>`;
 
@@ -73,17 +74,13 @@ export function openSiteDetail(domain, source = cache) {
   $('#siteModal').classList.remove('hidden');
   $('#modalClose').addEventListener('click', closeModal);
   $('#detailTrackToggle')?.addEventListener('click', () => toggleBlacklist(domain, source));
+  $('#detailDelete').addEventListener('click', () => deleteHistory(domain));
   $('#mergeDomainBtn').addEventListener('click', () => mergeDomainInto(domain));
   $('#mergeDomainInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') mergeDomainInto(domain); });
 
   renderSessions(domain, keys);
 
-  const labelEvery = timeline.length > 20 ? Math.ceil(timeline.length / 12) : 1;
-  barChart($('#detailChart'), timeline.map((d, i) => ({
-    label: i % labelEvery === 0 ? `${parseDayKey(d.key).getDate()}/${parseDayKey(d.key).getMonth() + 1}` : '',
-    value: d.t,
-    title: `${parseDayKey(d.key).toLocaleDateString(locale())}: ${formatDuration(d.t)}`,
-  })), { height: 200, valueFmt: formatDuration });
+  barChart($('#detailChart'), timeBars(timeline), { height: 200, valueFmt: formatDuration });
 
   if (hourly) {
     barChart($('#detailHourly'), hourly.map((v, h) => ({
@@ -132,6 +129,27 @@ async function mergeDomainInto(oldDomain) {
   closeModal();
   await actions.refresh();
   toast(t('toast.mergeDone', { old: oldDomain, new: newDomain, days }), 'success');
+}
+
+// Delete one site's history. What was deleted stays in this page's memory only, for as long as the card is open.
+async function deleteHistory(domain) {
+  if (!confirm(t('confirm.deleteSite', { d: domain }))) return;
+  const removed = await deleteSite(domain);
+  const refresh = async () => { setAllCache(null); await actions.refresh(); };
+  await refresh();
+  const card = $('#siteModalCard');
+  card.innerHTML = `
+    <div class="modal-head"><h3>${esc(domain)}</h3><button class="modal-close" id="modalClose" aria-label="${t('btn.close')}">✕</button></div>
+    <p role="status">${esc(t('detail.deleted', { n: Object.keys(removed.days).length }))}</p>
+    <div class="btn-group"><button class="btn" id="detailUndo">${t('detail.undoDelete')}</button></div>`;
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#detailUndo').addEventListener('click', async () => {
+    closeModal();
+    await restoreSite(removed);
+    await refresh();
+    toast(t('detail.restored', { d: domain }), 'success');
+  });
+  $('#detailUndo').focus();
 }
 
 // Toggle a domain in the never-track blacklist from its detail modal.

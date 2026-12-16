@@ -795,5 +795,14 @@
   "import.otherPreview": "En este archivo: {n} días ({from} – {to}), {sites} sitios, {time}. Filas que no se pueden usar: {s}.",
   "import.otherMerge": "¿Añadirlo a tu historial? Si un sitio ya tiene tiempo ese día, se conserva el valor mayor.",
   "import.otherReplace": "¿Reemplazar con él todo tu historial?",
-  "devices.catsOld": "En un equipo que aún usa la versión 2, las categorías que creaste aparecen como Otro. Actualízalo para verlas."
+  "devices.catsOld": "En un equipo que aún usa la versión 2, las categorías que creaste aparecen como Otro. Actualízalo para verlas.",
+  "range.365": "Año",
+  "hint.avgPerMonth": "Promedio mensual: {v}",
+  "panel.yearMap": "Los últimos 12 meses",
+  "hint.yearMap": "Cada cuadro es un día. Un color más intenso indica más tiempo",
+  "detail.deleteHistory": "Borrar el historial de este sitio",
+  "confirm.deleteSite": "¿Borrar todo lo registrado sobre {d} en este dispositivo? Las copias existentes lo seguirán conteniendo y el tiempo de otros dispositivos se conserva.",
+  "detail.deleted": "Se borró el historial de {n} días. Puedes deshacerlo hasta que cierres esta ventana.",
+  "detail.undoDelete": "Deshacer",
+  "detail.restored": "Historial de {d} restaurado"
 }
