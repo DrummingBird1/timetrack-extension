@@ -692,5 +692,10 @@
   "set.reportDownloadDesc": "Un fichier HTML avec la synthèse, à télécharger quand vous voulez",
   "welcome.tip3NoFolder": "💾 Sauvegardez de temps en temps : exportez un fichier ou configurez un serveur de sauvegarde dans les réglages",
   "site.more": "Plus de Solvaris",
-  "support.title": "Soutenir ce projet"
+  "support.title": "Soutenir ce projet",
+  "retention.ask": "TimeTrack était réglé pour supprimer l’historique de plus de {n} jours. Rien n’est supprimé tant que vous n’avez pas choisi.",
+  "retention.clock": "Votre ordinateur indique que nous sommes le {d}, bien après la dernière exécution de TimeTrack. La suppression de l’historique de plus de {n} jours est suspendue jusqu’à ce que vous confirmiez la date.",
+  "retention.keep": "Tout conserver (recommandé)",
+  "retention.continue": "Continuer à supprimer après {n} jours",
+  "retention.dateRight": "La date est correcte, continuer"
 }

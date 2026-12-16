@@ -6,14 +6,13 @@
 // shares an id), read what changed on the other devices, then publish our changed months and, last,
 // the manifest. A failure on one channel or one device never stops the others.
 
-import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, saveSettings, setPeerState, startSharing, K } from '../storage.js';
+import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, retentionState, saveSettings, setPeerState, startSharing, K } from '../storage.js';
 import { sameRecord } from '../merge.js';
 import { materialize, sanitizeDoc } from '../shared.js';
 import { createCipher } from '../crypto.js';
 import { setLang } from '../i18n.js';
 import { errorText } from '../errors.js';
 import { isShrink } from '../backup/state.js';
-import { dayKey } from '../utils.js';
 import { CHANNELS } from './channels.js';
 import { FORMAT, checkPart, contentHash, decodeFile, encodeFile, fileName, fromWire, parseName, sha256Hex, toWire } from './format.js';
 
@@ -124,8 +123,6 @@ async function fetchDays(ctx, device, manifest, wanted) {
   return days;
 }
 
-const retentionCutoffKey = ({ retentionDays }) => (retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '');
-
 async function pullPeer(ctx, id, device, manifest) {
   const state = channelState(ctx.out, id);
   const seen = (state.seen ||= {});
@@ -145,7 +142,7 @@ async function pullPeer(ctx, id, device, manifest) {
   }
 
   const cached = await remoteSeqs(device);
-  const cutoff = retentionCutoffKey(ctx.settings);
+  const { cutoff } = await retentionState(ctx.settings);
   const wanted = new Set(Object.entries(manifest.days).filter(([key, seq]) => key >= cutoff && seq > (cached[key] || 0)).map(([key]) => key));
 
   const days = await fetchDays(ctx, device, manifest, wanted);
@@ -234,7 +231,7 @@ async function planFiles(ctx, { days, take, previous, names, header, doc }) {
   const manifest = {
     ...header('manifest'),
     // Older days than this are not deleted by whoever reads: they are only outside what is published.
-    coverageFrom: take < keys.length ? chosen[0] || '' : retentionCutoffKey(ctx.settings),
+    coverageFrom: take < keys.length ? chosen[0] || '' : (await retentionState(ctx.settings)).coverage,
     ancestors: (await getMeta()).ancestors || [],
     files: Object.fromEntries(Object.entries(listed).map(([name, f]) => [name, { sha: f.sha }])),
     days: Object.fromEntries(chosen.map((key) => [key, days[key].seq])),
@@ -379,14 +376,14 @@ export async function maybeSync() {
   const settings = await getSettings();
   if (!settings.merge.enabled || !enabledChannels(settings).length) return { ran: false, changed: false };
   const out = await readOut();
-  if (Date.now() - out.lastRun < intervalMs(settings) - 30000) return { ran: false, changed: false };
+  if (Math.abs(Date.now() - out.lastRun) < intervalMs(settings) - 30000) return { ran: false, changed: false };
   return syncNow();
 }
 
 // ---- before connecting ----
 /** What the preview says about one device: how much it holds, and how much of it is already here. */
 async function describePeer(ctx, device, manifest) {
-  const cutoff = retentionCutoffKey(ctx.settings);
+  const { cutoff } = await retentionState(ctx.settings);
   const keys = Object.keys(manifest.days).filter((key) => key >= cutoff).sort();
   const theirs = await fetchDays(ctx, device, manifest, new Set(keys));
   const mine = await getLocalDays(keys);

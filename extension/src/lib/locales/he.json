@@ -692,5 +692,10 @@
   "set.reportDownloadDesc": "קובץ HTML עם הסיכום, להורדה בכל רגע",
   "welcome.tip3NoFolder": "💾 כדאי לגבות מדי פעם: ייצוא לקובץ, או שרת גיבוי בהגדרות",
   "site.more": "עוד מ־Solvaris",
-  "support.title": "תמכו בפרויקט"
+  "support.title": "תמכו בפרויקט",
+  "retention.ask": "TimeTrack הוגדר למחוק היסטוריה ישנה מ־{n} ימים. שום דבר לא יימחק עד שתבחרו.",
+  "retention.clock": "לפי השעון של המחשב היום {d}, הרבה אחרי הפעם האחרונה ש־TimeTrack פעל. מחיקת היסטוריה ישנה מ־{n} ימים מושהית עד שתאשרו שהתאריך נכון.",
+  "retention.keep": "לשמור הכול (מומלץ)",
+  "retention.continue": "להמשיך למחוק אחרי {n} ימים",
+  "retention.dateRight": "התאריך נכון, להמשיך למחוק"
 }

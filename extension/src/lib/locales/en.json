@@ -692,5 +692,10 @@
   "set.reportDownloadDesc": "An HTML file with the summary, to download whenever you like",
   "welcome.tip3NoFolder": "💾 Back up now and then: export a file, or set a backup server in Settings",
   "site.more": "More from Solvaris",
-  "support.title": "Support this project"
+  "support.title": "Support this project",
+  "retention.ask": "TimeTrack was set to delete history older than {n} days. Nothing is deleted until you choose.",
+  "retention.clock": "Your computer says today is {d}, long after TimeTrack last ran. Deleting history older than {n} days is on hold until you confirm the date is right.",
+  "retention.keep": "Keep everything (recommended)",
+  "retention.continue": "Keep deleting after {n} days",
+  "retention.dateRight": "The date is right, keep deleting"
 }

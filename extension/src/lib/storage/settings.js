@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   countAudibleBackground: false, // keep counting if the tab is playing audio
   groupSubdomains: true,         // foo.example.com -> example.com
   weekStart: 0,                  // 0 = Sunday, 1 = Monday
-  retentionDays: 365,            // auto-delete data older than this
+  retentionDays: 0,              // auto-delete data older than this (0 = keep everything)
   dailyGoalMinutes: 0,           // daily focus goal (0 = off) — informational
   weeklyGoalMinutes: 0,          // weekly focus goal (0 = off)
   dailyLimitMinutes: 0,          // total-time limit alert (0 = off)

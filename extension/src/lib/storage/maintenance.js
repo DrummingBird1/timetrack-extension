@@ -7,6 +7,7 @@ import { getLocalDays, getLocalIndex, getMeta, saveMetaUnlocked } from './days.j
 import { addAliasUnlocked, clearRemoteUnlocked, pruneRemoteUnlocked } from './remote.js';
 import { clearSessionsUnlocked, getSessions } from './logs.js';
 import { withDataLock } from './lock.js';
+import { retentionState } from './retention.js';
 import { dayKey } from '../utils.js';
 
 /** The days (from `index`) that a retention of `retentionDays` would delete. 0 or less keeps everything. */
@@ -16,17 +17,22 @@ export function prunableDays(index, retentionDays, now = Date.now()) {
   return index.filter((k) => k < cutoff);
 }
 
+/** Delete what the retention setting says, unless that is held back (see retention.js). Returns how many days went. */
 export function pruneOld(retentionDays) {
   return withDataLock(() => pruneOldUnlocked(retentionDays));
 }
 
 async function pruneOldUnlocked(retentionDays) {
   if (!retentionDays || retentionDays <= 0) return 0;
+  const { cutoff } = await retentionState({ retentionDays });
+  if (!cutoff) return 0;
   const idx = await getLocalIndex();
-  const cutoff = dayKey(new Date(Date.now() - retentionDays * 86400000));
   await pruneRemoteUnlocked(cutoff);                       // even when nothing of this device's is old enough
-  const remove = prunableDays(idx, retentionDays);
+  const remove = idx.filter((k) => k < cutoff);
   if (!remove.length) return 0;
+  // Noted first: other devices must never take these days for ones the person deleted.
+  const { prunedBefore = '' } = await getMeta();
+  if (cutoff > prunedBefore) await saveMetaUnlocked({ prunedBefore: cutoff });
   await chrome.storage.local.remove([...remove.map(K.day), ...remove.map(K.sess)]);
   const kept = idx.filter((k) => k >= cutoff);
   await chrome.storage.local.set({ [K.INDEX]: kept });

@@ -1,5 +1,5 @@
 // Settings tab: form binding, change handlers, search filter, passphrase meter, backup status.
-import { saveSettings, getSettings, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
+import { saveSettings, getSettings, answerRetention, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
 import { getBackupState, staleTargets } from '../lib/backup.js';
 import { releaseUnusedHostAccess } from '../lib/hostAccess.js';
 import { renderServerAccess, wireServerAccess } from './serverAccess.js';
@@ -10,6 +10,7 @@ import {
   updateFocusModeFields, renderFocusCats, renderFocusDomains, addFocusDomain, renderBlacklist, addBlacklist,
   renderCategoryEditor, addCategoryMapping, renderSchedule, addScheduleEntry,
 } from './settingsEditors.js';
+import { updateRetentionNote } from './retentionNote.js';
 import { renderBudgetEditor, wireBudgets } from './budgets.js';
 import { renderTagEditor, wireTags } from './tags.js';
 import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
@@ -194,11 +195,13 @@ export function wireSettings() {
 
   $('#setRetention').addEventListener('change', async (e) => {
     const raw = parseInt(e.target.value, 10);
-    const next = raw === 0 ? 0 : clamp(raw || 365, 7, 3650);          // 0 keeps everything
+    const next = raw === 0 ? 0 : clamp(raw || settings.retentionDays || 365, 7, 3650);          // 0 keeps everything
     const doomed = await countPrunable(next);
     if (doomed > 0 && !confirm(t('confirm.retention', { d: next, n: doomed }))) { e.target.value = settings.retentionDays; return; }
     e.target.value = next;
-    await persist({ retentionDays: next });
+    setSettings(await answerRetention(next));
+    await send('settingsChanged');
+    updateRetentionNote();
     const { removed } = await send('prune');
     if (removed) toast(t('toast.pruned', { n: removed }), 'success');
   });

@@ -8,6 +8,7 @@ import { ensureDeviceIdUnlocked } from './identity.js';
 import { applyRemoteUnlocked, exportRemoteUnlocked } from './remote.js';
 import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
 import { prunableDays, removeDaysUnlocked } from './maintenance.js';
+import { OLD_DEFAULT_RETENTION } from './retention.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
 import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
@@ -26,6 +27,13 @@ async function restoreSettings(fromBackup) {
   });
 }
 
+/** Older backups carry the old default retention, which nobody chose. Restoring it would start deleting. */
+function withoutOldDefault(settings, version) {
+  if (settings?.retentionDays !== OLD_DEFAULT_RETENTION || version >= 6) return settings;
+  const { retentionDays, ...rest } = settings;
+  return rest;
+}
+
 /**
  * Restore only the settings from a backup (history untouched).
  * @param {any} snapshot
@@ -35,7 +43,7 @@ export async function importSettingsOnly(snapshot, { allowDamaged = false } = {}
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
   if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT', reason: 'no-settings' });
   if (!allowDamaged) await assertIntact(snapshot);
-  await restoreSettings(clean.settings);
+  await restoreSettings(withoutOldDefault(clean.settings, snapshot.version));
   return { days: 0, dropped: clean.dropped };
 }
 
@@ -167,7 +175,7 @@ async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true
     if (stale.length) await chrome.storage.local.remove(stale);
   }
 
-  if (withSettings) await restoreSettings(clean.settings);
+  if (withSettings) await restoreSettings(withoutOldDefault(clean.settings, snapshot.version));
 
   // History older than the retention setting would be deleted at the next worker start. Importing it
   // was deliberate, so keep it and say so instead.

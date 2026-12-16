@@ -6,7 +6,7 @@
 // happens while the window is focused, the user is not idle, and the domain is
 // trackable. State survives SW restarts via chrome.storage.session.
 
-import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
+import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, observeClock, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
@@ -339,6 +339,7 @@ async function runInit() {
   await ensureAlarm(BACKUP_ALARM, 60);
 
   const settings = await getSettings();
+  await observeClock();                    // before deleting anything: a clock that jumped must not decide what is old
   await pruneOld(settings.retentionDays);
   refresh();
 }

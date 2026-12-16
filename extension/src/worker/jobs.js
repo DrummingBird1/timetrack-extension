@@ -1,7 +1,7 @@
 // The hourly jobs: auto backup, the weekly summary, the stale-backup warning and the scheduled report.
 // Part of the service worker; background.js owns the event wiring.
 
-import { getDays, getMeta, getSettings, saveMeta, saveSettings } from '../lib/storage.js';
+import { getDays, getMeta, getSettings, observeClock, saveMeta, saveSettings } from '../lib/storage.js';
 import { addDays, dayKey, formatDuration, rangeKeys } from '../lib/utils.js';
 import { backupStaleDays, getBackupState, hasBackupTarget, runAutoBackup, syncBackupTargets } from '../lib/backup.js';
 import { runScheduledReport } from '../lib/reportjob.js';
@@ -17,8 +17,10 @@ const HOURLY_MS = 60 * 60 * 1000;
 export async function runHourlyJobs({ force = false } = {}) {
   if (!force) {
     const meta = await getMeta();
-    if (Date.now() - (meta.lastHourlyJobs || 0) < HOURLY_MS - 30000) return;
+    // abs: a mark left by a clock that was ahead must not keep the jobs off until that date
+    if (Math.abs(Date.now() - (meta.lastHourlyJobs || 0)) < HOURLY_MS - 30000) return;
   }
+  await observeClock();
   await saveMeta({ lastHourlyJobs: Date.now() });
   await maybeAutoBackup();
   await maybeWeeklySummary();

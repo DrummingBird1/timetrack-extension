@@ -692,5 +692,10 @@
   "set.reportDownloadDesc": "Un archivo HTML con el resumen, para descargarlo cuando quieras",
   "welcome.tip3NoFolder": "💾 Haz una copia de vez en cuando: exporta un archivo o configura un servidor de copias en los ajustes",
   "site.more": "Más de Solvaris",
-  "support.title": "Apoya este proyecto"
+  "support.title": "Apoya este proyecto",
+  "retention.ask": "TimeTrack estaba configurado para borrar el historial de más de {n} días. No se borra nada hasta que elijas.",
+  "retention.clock": "Tu equipo dice que hoy es {d}, mucho después de la última vez que funcionó TimeTrack. El borrado del historial de más de {n} días está en pausa hasta que confirmes la fecha.",
+  "retention.keep": "Conservar todo (recomendado)",
+  "retention.continue": "Seguir borrando tras {n} días",
+  "retention.dateRight": "La fecha es correcta, seguir borrando"
 }

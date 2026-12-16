@@ -13,6 +13,7 @@ import { renderInsights } from './insights.js';
 import { wireCustomCompare } from './compare.js';
 import { wireDemo, updateDemoBanner } from './demo.js';
 import { wireProductNote, updateProductNote } from './productNote.js';
+import { wireRetentionNote, updateRetentionNote } from './retentionNote.js';
 import { wirePalette } from './palette.js';
 import { wireLiveRefresh } from './liveRefresh.js';
 import { renderDevicesNote } from './devices.js';
@@ -82,6 +83,7 @@ async function refresh() {
   renderCurrentTab();
   updateDemoBanner();
   updateProductNote();
+  updateRetentionNote();
   renderDevicesNote();
 }
 
@@ -168,6 +170,7 @@ async function init() {
   wireSites();
   wireDemo();
   wireProductNote();
+  wireRetentionNote();
   wirePalette();
   wireWelcome();
   wireCustomCompare();
@@ -192,6 +195,7 @@ async function init() {
   updateTrackState();
   updateDemoBanner();
   updateProductNote();
+  updateRetentionNote();
   renderDevicesNote();
   renderDataConsent();
   setInterval(updateTrackState, 30000);
