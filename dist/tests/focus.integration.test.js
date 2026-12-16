@@ -196,26 +196,31 @@ test('snooze: pauses blocking for a while, then blocking resumes', async () => {
   await storage.saveSettings({ focus: { blockDomains: [] } });
 });
 
+/** Let time pass with the worker looking in every minute, as its tick does (a silent gap is time asleep). */
+async function work(ms) {
+  for (let left = ms; left > 0; left -= 60_000) { clock += Math.min(left, 60_000); await send({ type: 'getFocus' }); }
+}
+
 test('history: finished and early-ended sessions are logged; trivial ones are not', async () => {
   await storage.clearFocusLog();
   await storage.saveSettings({ focus: { mode: 'block', blockDomains: [], defaultMinutes: 10, breakMinutes: 1, cycles: 2, strict: false } });
 
   await send({ type: 'startFocus' });
-  clock += 10 * 60_000 + 1000;                       // work #1 done → break
+  await work(10 * 60_000 + 1000);                     // work #1 done → break
   await send({ type: 'getFocus' });
   clock += 61_000;                                   // break done → work #2
   await send({ type: 'getFocus' });
-  clock += 4 * 60_000;                               // 4 minutes into work #2, then the user stops
+  await work(4 * 60_000);                               // 4 minutes into work #2, then the user stops
   await send({ type: 'stopFocus' });
 
   await send({ type: 'startFocus' });
   await send({ type: 'stopFocus' });                 // stopped immediately: noise, not logged
 
   await send({ type: 'startFocus', minutes: 5 });
-  clock += 5 * 60_000 + 1000;
+  await work(5 * 60_000 + 1000);
   await send({ type: 'getFocus' });                  // (cycles: 2 → break), finish everything
   clock += 61_000; await send({ type: 'getFocus' });
-  clock += 5 * 60_000 + 1000; await send({ type: 'getFocus' });
+  await work(5 * 60_000 + 1000); await send({ type: 'getFocus' });
 
   const log = await storage.getFocusLog();
   assert.equal(log.length, 2, 'two real sessions');

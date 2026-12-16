@@ -20,6 +20,9 @@ export const K = {
   sess: (key) => `ttt_sess_${key}`,
   FOCUS_LOG: 'ttt_focuslog',
   MIGRATION_BACKUP: 'ttt_migration_backup',   // the copy a running migration can fall back to
+  FOCUS: 'ttt_focus',             // the running focus session; survives a browser restart
+  PENDING: 'ttt_pending',         // loosened rules that wait (see ../commitment.js)
+  EXTENDED: 'ttt_extended',       // today's "5 more minutes": { day, used: { limit key: { times, allow } } }
   NOTIFIED: 'ttt_notified',       // limit notifications already sent
   SNOOZED: 'ttt_snoozed',         // storage.session: snoozed limit notifications
   BACKUP_STATE: 'ttt_backup_state',   // per-target backup records (see ../backup/state.js)

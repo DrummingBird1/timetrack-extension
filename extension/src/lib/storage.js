@@ -14,6 +14,7 @@ export * from './storage/combined.js';
 export { startSharing, exportShared, applyShared } from './storage/sharing.js';
 export * from './storage/logs.js';
 export * from './storage/retention.js';
+export * from './storage/pending.js';
 export * from './storage/maintenance.js';
 export * from './storage/transfer.js';
 export * from './storage/migrations.js';

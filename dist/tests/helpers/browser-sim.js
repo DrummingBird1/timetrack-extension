@@ -21,6 +21,17 @@ const event = () => { const fns = []; return { addListener: (f) => fns.push(f), 
 
 let wall = 0;
 let mono = 0;
+// The worker's longer timers run on the simulated clock; the short ones (settling promises) are real.
+const realSetTimeout = globalThis.setTimeout;
+const realClearTimeout = globalThis.clearTimeout;
+const timers = new Map();
+let timerId = 1e9;
+globalThis.setTimeout = /** @type {any} */ ((fn, ms = 0, ...args) => {
+  if (ms < 40) return realSetTimeout(fn, ms, ...args);
+  timers.set(++timerId, { fn: () => fn(...args), at: mono + ms });
+  return timerId;
+});
+globalThis.clearTimeout = /** @type {any} */ ((id) => { if (!timers.delete(id)) realClearTimeout(id); });
 Date.now = () => wall;
 performance.now = () => mono;
 
@@ -88,6 +99,7 @@ let copies = 0;
 /** Start a worker. A second call is a worker that was stopped and started again: nothing in memory survives. */
 export async function startWorker() {
   for (const e of Object.values(sim.events)) e.clear();
+  timers.clear();
   mono = 0;
   sim.lastInput -= 0;
   await import(`../../../extension/background.js?sim=${copies++}`);
@@ -125,8 +137,9 @@ export async function pass(seconds, { active = false, stepSeconds = 1 } = {}) {
     mono += stepSeconds * 1000;
     if (active) input();
     await reportIdle();
+    for (const [id, timer] of timers) if (mono >= timer.at) { timers.delete(id); timer.fn(); await settle(); }
     for (const alarm of sim.alarms.values()) {
-      if (Math.abs(wall - alarm.at) > 2 * DAY_MS) alarm.at = wall;         // the clock was moved
+      if (alarm.periodInMinutes && Math.abs(wall - alarm.at) > 2 * DAY_MS) alarm.at = wall;         // the clock was moved
       if (wall < alarm.at) continue;
       alarm.at = wall + (alarm.periodInMinutes || 1e9) * 60000;
       if (!alarm.periodInMinutes) sim.alarms.delete(alarm.name);
@@ -155,10 +168,17 @@ export async function focusWindow(focused) {
   await sim.events.focus.fire(focused ? 1 : -1);
   await settle();
 }
+/** The browser is closed and opened again after `seconds`: storage.session is gone, a new worker starts. */
+export async function restartBrowser(seconds) {
+  sim.session._store.clear();
+  wall += seconds * 1000;
+  await startWorker();
+}
 export async function lockScreen() { sim.locked = true; await reportIdle(); }
 
-export function send(type, extra = {}) {
-  return new Promise((resolve) => { sim.events.message.fire({ type, ...extra }, { id: 'sim' }, resolve); });
+/** A message from one of the extension's pages; `tab` is the tab it is in. */
+export function send(type, extra = {}, tab = undefined) {
+  return new Promise((resolve) => { sim.events.message.fire({ type, ...extra }, { id: 'sim', tab }, resolve); });
 }
 
 /** What is stored for a site on a day: { t, v, w, g }. */

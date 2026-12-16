@@ -2,7 +2,9 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
+import { canonicalJSON } from '../integrity.js';
 import { expire, stamp } from '../shared.js';
+import { dueAt, sameTarget, splitChange } from '../commitment.js';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
@@ -26,6 +28,11 @@ export const DEFAULT_SETTINGS = {
   tags: {},                      // tag name -> domains (a tag matches a domain and its subdomains)
   tagBudgets: {},                // tag name -> minutes/week (notifies at 80% and 100%)
   tagDailyLimits: {},            // tag name -> minutes/day (notifies at 80% and 100%)
+  limitActions: {},              // 'kind:name' of a limit -> 'block' (missing = only notify); see ../rules.js
+  limitExtensions: 2,            // how many times a day "5 more minutes" works, per limit
+  alwaysAllowed: [],             // domains the daily total never blocks
+  blockedHours: [],              // [{ days: [0-6], from: 'HH:MM', to: 'HH:MM', sites, categories, tags }]
+  lock: { delay: 'off' },        // loosening a rule waits: off | 10m | 1h | tomorrow
   notifyLimits: true,            // fire notifications when limits are hit
   weeklySummary: true,           // weekly digest notification
   reportFrequency: 'off',        // off | weekly | monthly: an HTML report written into the backup folder
@@ -112,23 +119,57 @@ export function withSettingsLock(fn) {
  * The one place settings are written. Once tag and category sharing has started, what this write
  * changes in them is recorded here too, in the same set(), so no edit path can miss it.
  * @param {any} next
- * @param {{ renamed?: { from: string, to: string } }} [hint]  a tag rename looks like delete + add without it
+ * With the rule lock on, what loosens a rule is kept back here, whichever page, import or shortcut asked.
+ * @param {{ renamed?: { from: string, to: string }, confirmed?: boolean }} [hint]  renamed: a tag rename looks
+ *   like delete + add without it. confirmed: the waiting time is over
  */
-export async function writeSettingsUnlocked(next, { renamed } = {}) {
-  const writes = { [K.SETTINGS]: next };
+export async function writeSettingsUnlocked(next, { renamed, confirmed = false } = {}) {
+  /** @type {Record<string, any>} */
+  const writes = {};
+  const before = await getSettings();
+  if (before.lock.delay !== 'off' && !confirmed) {
+    const split = splitChange(renamed ? renameTag(before, renamed) : before, deepMerge(DEFAULT_SETTINGS, next));
+    next = split.next;
+    if (split.later.length || split.tightened.length) writes[K.PENDING] = await queue(split, before.lock.delay);
+  }
+  writes[K.SETTINGS] = next;
   const stored = await chrome.storage.local.get([K.SHARED, K.META]);
   if (stored[K.SHARED]) {
-    const doc = stamp(stored[K.SHARED], await getSettings(), next, { by: stored[K.META]?.deviceId || '', renamed });
+    const doc = stamp(stored[K.SHARED], before, next, { by: stored[K.META]?.deviceId || '', renamed });
     if (doc !== stored[K.SHARED]) writes[K.SHARED] = expire(doc);
   }
   await chrome.storage.local.set(writes);
   return next;
 }
 
+/** The waiting list with this change in it. Asking again for what already waits doesn't start the wait over. */
+async function queue({ later, tightened }, delay, now = Date.now()) {
+  const waiting = (await chrome.storage.local.get(K.PENDING))[K.PENDING] || [];
+  const again = (change) => waiting.find((p) => sameTarget(p, change) && canonicalJSON(p.value ?? null) === canonicalJSON(change.value ?? null));
+  const kept = waiting.filter((p) => ![...later, ...tightened].some((change) => sameTarget(p, change)));
+  return [...kept, ...later.map((change) => again(change) || { ...change, id: crypto.randomUUID(), at: dueAt(delay, now) })];
+}
+
+/** Everything keyed by a tag's name, under its new name. `to` null: the tag is gone. */
+export function renameTag(settings, { from, to }) {
+  const next = { ...settings };
+  const move = (key, oldEntry, newEntry) => {
+    if (!Object.hasOwn(next[key] || {}, oldEntry)) return;
+    const { [oldEntry]: value, ...rest } = next[key];
+    next[key] = newEntry && !Object.hasOwn(rest, newEntry) ? { ...rest, [newEntry]: value } : rest;
+  };
+  for (const key of ['tags', ...TAG_NUMBERS]) move(key, from, to);
+  for (const kind of ['tag', 'tagday']) move('limitActions', `${kind}:${from}`, to && `${kind}:${to}`);
+  next.blockedHours = next.blockedHours
+    .map((rule) => ((rule.tags || []).includes(from) ? { ...rule, tags: [...new Set(rule.tags.map((t) => (t === from ? to : t)).filter(Boolean))] } : rule))
+    .filter((rule) => ['sites', 'categories', 'tags'].some((k) => rule[k]?.length));
+  return next;
+}
+
 /** The settings whose value is a list; edit them with updateSettingsList so no edit overwrites another. */
 export const LIST_SETTINGS = [
   'blacklist', 'pinnedSites', 'focus.blockCategories', 'focus.blockDomains',
-  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule',
+  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule', 'alwaysAllowed', 'blockedHours',
 ];
 
 /**
@@ -154,7 +195,7 @@ export function updateSettingsList(path, change) {
  * site-limit clearing before it was caught, so these two can no longer go through
  * saveSettings() at all: use setSettingsMapEntry / removeSettingsMapEntry.
  */
-export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits'];
+export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits', 'limitActions'];
 
 export async function saveSettings(patch) {
   const mapKey = MAP_SETTINGS.find((k) => patch && k in patch);
@@ -216,14 +257,12 @@ export function saveTag({ previousName, name, domains, weekly, daily }) {
     const current = await getSettings();
     const renamed = !!previousName && previousName !== name;
     if (renamed && Object.hasOwn(current.tags, name)) throw Object.assign(new Error('a tag with that name exists'), { code: 'TAG_EXISTS' });
-    const next = { ...current, tags: { ...current.tags } };
-    if (renamed) delete next.tags[previousName];
-    next.tags[name] = domains;
+    const next = renamed ? renameTag(current, { from: previousName, to: name }) : { ...current };
+    next.tags = { ...next.tags, [name]: domains };
     const wanted = { tagBudgets: weekly, tagDailyLimits: daily };
     for (const key of TAG_NUMBERS) {
-      const map = { ...current[key] };
-      const value = wanted[key] ?? map[previousName || name];
-      if (renamed) delete map[previousName];
+      const map = { ...next[key] };
+      const value = wanted[key] ?? map[name];
       if (value > 0) map[name] = value; else delete map[name];
       next[key] = map;
     }
@@ -233,13 +272,7 @@ export function saveTag({ previousName, name, domains, weekly, daily }) {
 
 export function removeTag(name) {
   return withSettingsLock(async () => {
-    const next = { ...(await getSettings()) };
-    for (const key of ['tags', ...TAG_NUMBERS]) {
-      const map = { ...next[key] };
-      delete map[name];
-      next[key] = map;
-    }
-    return writeSettingsUnlocked(next);
+    return writeSettingsUnlocked(renameTag(await getSettings(), { from: name, to: null }));
   });
 }
 

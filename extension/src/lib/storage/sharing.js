@@ -4,7 +4,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
-import { getSettings, withSettingsLock } from './settings.js';
+import { getSettings, renameTag, withSettingsLock } from './settings.js';
 import { getDeviceId } from './identity.js';
 import { canonicalJSON } from '../integrity.js';
 import { expire, initDoc, materialize, mergeDocs, renameTarget, sanitizeDoc } from '../shared.js';
@@ -39,17 +39,14 @@ export async function applyShared(raw, { now = Date.now() } = {}) {
     if (canonicalJSON(doc) === canonicalJSON(mine)) return { changed: false };
     const settings = await getSettings();
     const view = materialize(doc);
-    const next = { ...settings, categoryMap: view.categoryMap, tags: view.tags };
-    for (const key of ['tagBudgets', 'tagDailyLimits']) {
-      const map = { ...settings[key] };
-      for (const name of Object.keys(map)) {
-        if (Object.hasOwn(view.tags, name)) continue;
-        const target = renameTarget(doc, name);
-        if (target !== name && Object.hasOwn(view.tags, target) && !Object.hasOwn(map, target)) map[target] = map[name];
-        delete map[name];
-      }
-      next[key] = map;
+    // What this device set for a tag follows its new name, or goes with it.
+    let next = settings;
+    for (const name of Object.keys(settings.tags)) {
+      if (Object.hasOwn(view.tags, name)) continue;
+      const target = renameTarget(doc, name);
+      next = renameTag(next, { from: name, to: target !== name && Object.hasOwn(view.tags, target) ? target : null });
     }
+    next = { ...next, categoryMap: view.categoryMap, tags: view.tags };
     // Written directly: what was just received must not be stamped again as a change made here.
     await chrome.storage.local.set({ [K.SHARED]: doc, [K.SETTINGS]: next });
     return { changed: true };

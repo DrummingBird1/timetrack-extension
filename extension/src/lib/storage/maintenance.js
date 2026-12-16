@@ -68,7 +68,7 @@ export function clearAllData() {
     if (dayKeys.length) await chrome.storage.local.remove(dayKeys);
     await clearSessionsUnlocked();
     await clearRemoteUnlocked();
-    await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED, K.OPEN]);
+    await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED, K.OPEN, K.EXTENDED]);
     await chrome.storage.session?.remove(K.SNOOZED);
     await chrome.storage.local.set({ [K.INDEX]: [] });
 
@@ -162,7 +162,12 @@ async function renameDomainInSettings(oldDomain, newDomain) {
   for (const [tag, domains] of Object.entries(settings.tags || {})) {
     if (domains.includes(oldDomain)) await setSettingsMapEntry('tags', tag, rename(domains));
   }
-  for (const path of ['blacklist', 'pinnedSites', 'focus.blockDomains', 'focus.allowDomains']) {
+  if (settings.limitActions[`site:${oldDomain}`]) {
+    await setSettingsMapEntry('limitActions', `site:${newDomain}`, settings.limitActions[`site:${oldDomain}`]);
+    await removeSettingsMapEntry('limitActions', `site:${oldDomain}`);
+  }
+  await updateSettingsList('blockedHours', (list) => list.map((rule) => ((rule.sites || []).includes(oldDomain) ? { ...rule, sites: rename(rule.sites) } : rule)));
+  for (const path of ['blacklist', 'pinnedSites', 'alwaysAllowed', 'focus.blockDomains', 'focus.allowDomains']) {
     await updateSettingsList(path, (list) => (list.includes(oldDomain) ? rename(list) : list));
   }
 }

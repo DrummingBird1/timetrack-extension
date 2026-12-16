@@ -4,6 +4,7 @@
 import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
 import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
 import { limitProgress, limitsFor } from '../lib/stats.js';
+import { blocks } from '../lib/rules.js';
 import { setLang, t } from '../lib/i18n.js';
 
 const { NOTIFIED, SNOOZED } = K;
@@ -87,7 +88,9 @@ export async function checkLimits(settings, domain) {
       notifyLimit(key, t(`notif.${text}.title`), t(`notif.${text}.body`, textVars(limit)));
       await markNotified(key);
     };
-    if (limit.usedSeconds >= limit.limitSeconds) await fire(baseKey, reached);
+    if (limit.usedSeconds >= limit.limitSeconds) {
+      if (!blocks(settings, limit)) await fire(baseKey, reached);          // the block page says it better
+    }
     else if (limit.usedSeconds >= limit.limitSeconds * 0.8) await fire(`${baseKey}:80`, warning);
   }
 }

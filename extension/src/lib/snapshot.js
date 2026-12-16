@@ -9,6 +9,8 @@
 import { isTrackableHost, cleanTagName } from './utils.js';
 import { CATEGORY_DEFS } from './categories.js';
 import { withParts } from './record.js';
+import { isHoursRule } from './rules.js';
+import { LOCK_DELAYS } from './commitment.js';
 import { SUPPORTED_LANGS } from './i18n.js';
 
 const MAX_DAY_SECONDS = 100000;        // a day is 86,400 s (90,000 on a DST day); one domain can't exceed it
@@ -121,6 +123,15 @@ function cleanList(path, list) {
       .filter((s) => isObj(s) && Array.isArray(s.days) && s.days.length && s.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) && SCHEDULE_TIME.test(s.time) && isNum(s.minutes, 1440) && s.minutes > 0)
       .map((s) => ({ days: [...new Set(s.days)], time: s.time, minutes: s.minutes }));
   }
+  if (path === 'blockedHours') {
+    const texts = (value) => (Array.isArray(value) ? value : []);
+    return list.filter(isObj).map((r) => ({
+      days: r.days, from: r.from, to: r.to,
+      sites: texts(r.sites).filter(isTrackableHost),
+      categories: texts(r.categories).filter((c) => typeof c === 'string' && c in CATEGORY_DEFS),
+      tags: texts(r.tags).filter((t) => cleanTagName(t) === t && t),
+    })).filter(isHoursRule).slice(0, 50);
+  }
   if (/Categories$/.test(path)) return list.filter((c) => typeof c === 'string' && c in CATEGORY_DEFS);
   return list.filter((d) => isTrackableHost(d));
 }
@@ -130,6 +141,8 @@ function coerce(path, value, def) {
   if (path === 'language') return SUPPORTED_LANGS.includes(value) ? value : undefined;
   if (path === 'theme') return THEMES.includes(value) ? value : undefined;
   if (path === 'reportFrequency') return ['off', 'weekly', 'monthly'].includes(value) ? value : undefined;
+  if (path === 'lock.delay') return LOCK_DELAYS.includes(value) ? value : undefined;
+  if (path === 'limitExtensions') return Number.isInteger(value) && value >= 0 && value <= 20 ? value : undefined;
   if (path === 'focus.mode') return value === 'block' || value === 'allow' ? value : undefined;
   if (path === 'weekStart') return Number.isInteger(value) && value >= 0 && value <= 6 ? value : undefined;
   if (path === 'media.maxMinutes') return Number.isInteger(value) && value >= 0 && value <= 1440 ? value : undefined;
@@ -142,7 +155,8 @@ function coerce(path, value, def) {
     if (!isObj(value)) return undefined;
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (path === 'tagBudgets') { const name = cleanTagName(k); if (name && name === k && isNum(v, 10080) && v > 0) out[k] = v; }
+      if (path === 'limitActions') { if (/^(daily:|site:|cat:|tag:|tagday:)[^<>]{0,253}$/.test(k) && v === 'block') out[k] = v; }
+      else if (path === 'tagBudgets') { const name = cleanTagName(k); if (name && name === k && isNum(v, 10080) && v > 0) out[k] = v; }
       else if (path === 'tagDailyLimits') { const name = cleanTagName(k); if (name && name === k && isNum(v, 1440) && v > 0) out[k] = v; }
       else if (path === 'tags') {
         const name = cleanTagName(k);
