@@ -377,7 +377,8 @@ async function handleMessage(raw, tabId) {
         return focusView(focus);
       });
     case 'getBlock':
-      return blockView(tabId, await getSettings());
+      // First the session: the page asks at the very moment a phase ends, and the next one may block too.
+      return locked(async () => { await checkFocusExpiry(); return blockView(tabId, await getSettings()); });
     case 'extendLimit':
       return locked(async () => extendLimit(tabId, await getSettings()));
     case 'syncNow':

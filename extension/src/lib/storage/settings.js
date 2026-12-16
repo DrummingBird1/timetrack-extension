@@ -134,7 +134,7 @@ export async function writeSettingsUnlocked(next, { renamed, confirmed = false }
   if (before.lock.delay !== 'off' && !confirmed) {
     const split = splitChange(renamed ? renameTag(before, renamed) : before, deepMerge(DEFAULT_SETTINGS, next));
     next = split.next;
-    if (split.later.length || split.tightened.length) writes[K.PENDING] = await queue(split, before.lock.delay);
+    if (renamed || split.later.length || split.tightened.length) writes[K.PENDING] = await queue(split, before.lock.delay, renamed);
   }
   writes[K.SETTINGS] = next;
   const stored = await chrome.storage.local.get([K.SHARED, K.META]);
@@ -147,11 +147,22 @@ export async function writeSettingsUnlocked(next, { renamed, confirmed = false }
 }
 
 /** The waiting list with this change in it. Asking again for what already waits doesn't start the wait over. */
-async function queue({ later, tightened }, delay, now = Date.now()) {
-  const waiting = (await chrome.storage.local.get(K.PENDING))[K.PENDING] || [];
+async function queue({ later, tightened }, delay, renamed, now = Date.now()) {
+  const stored = (await chrome.storage.local.get(K.PENDING))[K.PENDING] || [];
+  const waiting = renamed ? stored.map((change) => renameInChange(change, renamed)) : stored;
   const again = (change) => waiting.find((p) => sameTarget(p, change) && canonicalJSON(p.value ?? null) === canonicalJSON(change.value ?? null));
   const kept = waiting.filter((p) => ![...later, ...tightened].some((change) => sameTarget(p, change)));
   return [...kept, ...later.map((change) => again(change) || { ...change, id: crypto.randomUUID(), at: dueAt(delay, now) })];
+}
+
+/** A waiting change that names a tag, under the tag's new name. */
+function renameInChange(change, { from, to }) {
+  if (['tags', ...TAG_NUMBERS].includes(change.path)) return change.entry === from ? { ...change, entry: to } : change;
+  const kind = change.path === 'limitActions' && ['tag', 'tagday'].find((k) => change.entry === `${k}:${from}`);
+  if (kind) return { ...change, entry: `${kind}:${to}` };
+  if (change.path !== 'blockedHours') return change;
+  const rename = (rule) => ({ ...rule, tags: (rule.tags || []).map((tag) => (tag === from ? to : tag)) });
+  return change.remove ? { ...change, remove: rename(change.remove) } : { ...change, add: rename(change.add) };
 }
 
 /** Everything keyed by a tag's name, under its new name. `to` null: the tag is gone. */

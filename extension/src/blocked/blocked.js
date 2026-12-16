@@ -14,7 +14,8 @@ let timer = null;
 // What the worker recorded for this tab when it redirected it here: the blocked site (d) and the page (u).
 // It is read from storage.session, never from the address bar, so nothing a link can put in this page's URL
 // decides where the tab goes. Missing (a restored tab after a browser restart, a page opened by hand) means
-// there is nowhere to send the tab back to.
+// there is nowhere to send the tab back to. A copy is kept as this history entry's state, which only this page
+// can set: after a browser restart the tab has a new id, and the state is how the page still knows its site.
 let target = null;
 
 async function loadTarget() {
@@ -22,8 +23,10 @@ async function loadTarget() {
     const tab = await chrome.tabs.getCurrent();
     if (!tab || tab.id == null) return null;
     const key = K.blocked(tab.id);
-    const got = await chrome.storage.session.get(key);
-    return got[key] || null;
+    const got = (await chrome.storage.session.get(key))[key];
+    if (got) history.replaceState(got, '');
+    else if (history.state?.d) await chrome.storage.session.set({ [key]: history.state });
+    return got || history.state?.d && history.state || null;
   } catch {
     return null;
   }

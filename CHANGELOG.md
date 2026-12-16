@@ -36,13 +36,15 @@ version simply don't show how their time was counted. No new permissions.
   chosen by hand, it no longer applies. A period you choose is still respected.
 - Time is saved every 30 seconds, so closing the browser loses little.
 - A running focus session survives closing the browser and an update of the browser.
-- "Keep counting while audio plays in the background" became the two settings above.
+- "Keep counting while audio plays in the background" is gone: watching in the window in front always counts, and
+  recording background listening starts off, because it covers every tab and not only the open one.
+- Chrome 120 or later is needed (it was 111), because time is saved every 30 seconds.
 - Comparison with the previous period appears only when there is history for all of it.
 
 ### Fixed
 - Time watching a video without touching the mouse was not counted.
-- Sleep, a closed browser and a computer clock that jumps are no longer counted as use, and a wrong clock can
-  no longer cause old days to be deleted.
+- Sleep, a closed browser and a computer clock that jumps are no longer counted as use. If you chose to delete old
+  days after a period, nothing is deleted while the clock seems to have jumped ahead by more than five weeks.
 - Going back and forth to the same site within half a minute is one visit, not several.
 
 ### Project

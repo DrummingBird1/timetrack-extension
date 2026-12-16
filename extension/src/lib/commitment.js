@@ -33,6 +33,10 @@ const VALUES = {
   notifyLimits: (b, a) => b && !a,
   strictCounting: (b, a) => !b && a,
   'media.watch': (b, a) => b && !a,
+  'media.maxMinutes': (b, a) => minutes(a) < minutes(b),              // 0 = never stop counting
+  idleSeconds: (b, a) => a < b,
+  weekStart: (b, a) => b !== a,                                       // a new week starts every weekly limit over
+  groupSubdomains: (b, a) => b !== a,                                 // a rule on a subdomain applies only without grouping
   dailyLimitMinutes: (b, a) => minutes(a) > minutes(b),
   limitExtensions: (b, a) => a > b,
   'focus.strict': (b, a) => b && !a,
@@ -56,7 +60,8 @@ const restrictedTag = (s, tag) => s.tagBudgets[tag] > 0 || s.tagDailyLimits[tag]
 
 /**
  * @typedef {{ path: string, entry?: string, value?: any, add?: any, remove?: any }} Change
- *   value: the new value (of the entry, when there is one; undefined deletes it). add / remove: one list item.
+ *   value: the new value (of the entry, when there is one; undefined deletes it).
+ *   add / remove: one list item (of the entry's list, when there is one).
  */
 
 /** @param {Change} a @param {Change} b  whether both change the same thing */
@@ -66,6 +71,9 @@ export const sameTarget = (a, b) => a.path === b.path && a.entry === b.entry
 /** Apply one change. */
 export function applyChange(settings, change) {
   const current = read(settings, change.path);
+  if (change.entry !== undefined && change.remove !== undefined) {     // one site of a tag; nothing to do if the tag is gone
+    return current[change.entry] ? write(settings, change.path, { ...current, [change.entry]: current[change.entry].filter((x) => x !== change.remove) }) : settings;
+  }
   if (change.add !== undefined) return current.some((x) => same(x, change.add)) ? settings : write(settings, change.path, [...current, change.add]);
   if (change.remove !== undefined) return write(settings, change.path, current.filter((x) => !same(x, change.remove)));
   if (change.entry === undefined) return write(settings, change.path, change.value);
@@ -128,7 +136,9 @@ export function splitChange(before, after) {
   for (const [tag, sites] of Object.entries(before.tags)) {
     const kept = after.tags[tag] || [];
     if (!restrictedTag(before, tag) || sites.every((site) => kept.includes(site))) continue;
-    hold({ path: 'tags', entry: tag, value: after.tags[tag] }, { path: 'tags', entry: tag, value: [...new Set([...sites, ...kept])] });
+    // Site by site, so that edits made to the tag while this waits are not undone by it.
+    const changes = after.tags[tag] ? sites.filter((site) => !kept.includes(site)).map((remove) => ({ path: 'tags', entry: tag, remove })) : [{ path: 'tags', entry: tag, value: undefined }];
+    for (const change of changes) hold(change, { path: 'tags', entry: tag, value: [...new Set([...sites, ...kept])] });
   }
   return { next, later, tightened };
 }

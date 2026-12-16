@@ -2,7 +2,7 @@
 // Part of the service worker; background.js owns the event wiring.
 
 import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
-import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
+import { coveredBy, dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
 import { limitProgress, limitsFor } from '../lib/stats.js';
 import { blocks } from '../lib/rules.js';
 import { setLang, t, categoryLabel } from '../lib/i18n.js';
@@ -89,7 +89,8 @@ export async function checkLimits(settings, domain) {
       await markNotified(key);
     };
     if (limit.usedSeconds >= limit.limitSeconds) {
-      if (!blocks(settings, limit)) await fire(baseKey, reached);          // the block page says it better
+      const closes = blocks(settings, limit) && !(limit.kind === 'daily' && coveredBy(settings.alwaysAllowed, domain));
+      if (!closes) await fire(baseKey, reached);                           // the block page says it better
     }
     else if (limit.usedSeconds >= limit.limitSeconds * 0.8) await fire(`${baseKey}:80`, warning);
   }

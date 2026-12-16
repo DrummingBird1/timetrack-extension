@@ -3,7 +3,7 @@
 import { cancelPending, getPending, removeSettingsMapEntry, saveSettings, setSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
 import { isHoursRule, limitKey } from '../lib/rules.js';
 import { canonicalJSON } from '../lib/integrity.js';
-import { clamp, esc, formatDuration, ruleCovers, weekdaysShort } from '../lib/utils.js';
+import { bucketDomain, clamp, esc, formatDuration, ruleCovers, weekdaysShort } from '../lib/utils.js';
 import { categoryOrder } from '../lib/categories.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
 import { $, actions, cleanDomain, send, setSettings, settings, toast, wireRemove } from './core.js';
@@ -60,10 +60,13 @@ function renderAllowed() {
   }
 }
 
+/** The name a site is counted under: with subdomains grouped, a rule on web.example.com would never match. */
+const trackedAs = (domain) => (domain && settings.groupSubdomains ? bucketDomain(domain) : domain);
+
 async function addAllowed() {
   const input = $('#allowedDomain');
   if (!input.value.trim()) return;
-  const domain = cleanDomain(input.value);
+  const domain = trackedAs(cleanDomain(input.value));
   if (!domain) { toast(t('toast.badDomain'), 'error'); return; }
   input.value = '';
   await save(updateSettingsList('alwaysAllowed', (list) => [...new Set([...list, domain])]));
@@ -112,7 +115,7 @@ async function addHours() {
   const days = [...$('#hoursDays').querySelectorAll('input:checked')].map((i) => Number(i.value));
   const what = $('#hoursWhat').value;
   const typed = $('#hoursSites').value.split(/[,\s]+/).filter(Boolean);
-  const sites = what === 'sites' ? typed.map(cleanDomain) : [];
+  const sites = what === 'sites' ? typed.map((d) => trackedAs(cleanDomain(d))) : [];
   if (sites.includes('')) { toast(t('toast.badDomain'), 'error'); return; }
   const rule = {
     days, from: $('#hoursFrom').value, to: $('#hoursTo').value, sites: [...new Set(sites)],
@@ -126,7 +129,8 @@ async function addHours() {
 
 // ---- the rule lock ----
 const PATH_LABELS = {
-  enabled: 'set.enabled', notifyLimits: 'set.notify', strictCounting: 'set.strict', 'media.watch': 'set.watch',
+  enabled: 'set.enabled', notifyLimits: 'set.notify', strictCounting: 'set.strict', 'media.watch': 'set.watch', 'media.maxMinutes': 'set.watchMax',
+  idleSeconds: 'set.idle', weekStart: 'set.weekStart', groupSubdomains: 'set.group',
   dailyLimitMinutes: 'set.dailyLimit', limitExtensions: 'set.extensions', 'focus.strict': 'set.focusStrict', 'focus.mode': 'set.focusMode',
   'lock.delay': 'set.lock', siteLimits: 'th.limit', categoryBudgets: 'set.budgets', tagBudgets: 'tags.budgetPh', tagDailyLimits: 'tags.dailyPh',
   limitActions: 'set.limitActions', 'focus.blockCategories': 'set.focusBlock', 'focus.blockDomains': 'set.focusBlockDomains',
@@ -139,11 +143,12 @@ function describe(change) {
   const item = change.add ?? change.remove;
   const isCategory = path.endsWith('Categories');
   const name = (x) => (typeof x === 'string' ? (isCategory ? categoryLabel(x) : x) : path === 'blockedHours' ? hoursText(x) : x.time);
-  const about = item !== undefined ? name(item) : ['categoryBudgets', 'customCategories'].includes(path) ? categoryLabel(entry)
+  const about = item !== undefined ? [entry, name(item)].filter(Boolean).join(': ') : ['categoryBudgets', 'customCategories'].includes(path) ? categoryLabel(entry)
     : path === 'limitActions' ? limitLabel({ kind: entry.slice(0, entry.indexOf(':')), name: entry.slice(entry.indexOf(':') + 1) }) : entry;
   const becomes = item !== undefined ? t(change.add !== undefined ? 'lock.added' : 'lock.removed')
-    : value === undefined || value === 0 ? t('lock.removed')
+    : value === undefined || (value === 0 && path !== 'weekStart') ? t('lock.removed')
       : typeof value === 'boolean' ? t(value ? 'lock.on' : 'lock.turnedOff')
+        : path === 'weekStart' ? weekdaysShort()[value]
         : path === 'lock.delay' ? t(`lock.${value}`) : path === 'focus.mode' ? t(`focusMode.${value}`) : path === 'categoryMap' ? categoryLabel(value) : Array.isArray(value) ? value.join(', ') : String(value);
   return [t(PATH_LABELS[path]), about, becomes].filter(Boolean).join(' · ');
 }

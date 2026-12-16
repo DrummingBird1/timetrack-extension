@@ -183,11 +183,18 @@ async function mergeDomainHistory(oldDomain, newDomain) {
   for (const key of idx) {
     const day = days[key];
     const oldRec = day && day.domains && day.domains[oldDomain];
-    if (!oldRec) continue;
-    const newRec = day.domains[newDomain] || { t: 0, v: 0 };
-    const nextDomains = { ...day.domains, [newDomain]: sumRecords(newRec, oldRec) };
-    delete nextDomains[oldDomain];
-    writes[K.day(key)] = { ...day, domains: nextDomains };
+    const oldSound = day?.bg?.[oldDomain];
+    if (!oldRec && !oldSound) continue;
+    const next = { ...day, domains: { ...day.domains } };
+    if (oldRec) {
+      next.domains[newDomain] = sumRecords(day.domains[newDomain] || { t: 0, v: 0 }, oldRec);
+      delete next.domains[oldDomain];
+    }
+    if (oldSound) {
+      next.bg = { ...day.bg, [newDomain]: (day.bg[newDomain] || 0) + oldSound };
+      delete next.bg[oldDomain];
+    }
+    writes[K.day(key)] = next;
     touched++;
     touchedKeys.push(key);
   }

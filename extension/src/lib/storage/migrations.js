@@ -32,11 +32,12 @@ const MIGRATIONS = [
     to: 6,
     run: async () => {
       const stored = (await chrome.storage.local.get(K.SETTINGS))[K.SETTINGS];
-      // "Count background audio" mixed sound from a window in the background into the totals. It is now
-      // recorded apart, and watching in the focused window counts for everyone, from the day noted here.
+      // "Count background audio" mixed sound from a window in the background into the totals. Watching in the
+      // focused window now counts for everyone, from the day noted here. The new background record covers every
+      // tab, which is more than that setting asked for, so it starts off for everyone.
       if (stored && 'countAudibleBackground' in stored) {
-        const { countAudibleBackground, ...rest } = stored;
-        await chrome.storage.local.set({ [K.SETTINGS]: { ...rest, media: { ...DEFAULT_SETTINGS.media, background: countAudibleBackground === true } } });
+        const { countAudibleBackground: _, ...rest } = stored;
+        await chrome.storage.local.set({ [K.SETTINGS]: { ...rest, media: { ...DEFAULT_SETTINGS.media } } });
       }
       const last = (await getLocalIndex()).at(-1);
       const now = Date.now();

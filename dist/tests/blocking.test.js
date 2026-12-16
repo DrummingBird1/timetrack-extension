@@ -180,10 +180,14 @@ test('every way around a rule waits, the lock itself included', async () => {
     'tag removed': () => storage.removeTag('Fun'),
     'strict off': () => storage.saveSettings({ focus: { strict: false } }),
     'focus site': () => storage.updateSettingsList('focus.blockDomains', () => []),
+    'another first day of the week': () => storage.saveSettings({ weekStart: 1 }),
+    'grouping changed': () => storage.saveSettings({ groupSubdomains: false }),
+    'watching stops sooner': () => storage.saveSettings({ media: { maxMinutes: 1 } }),
+    'idle sooner': () => storage.saveSettings({ idleSeconds: 15 }),
     'tracking off': () => storage.saveSettings({ enabled: false }),
     'settings restored from a file': () => storage.importSettingsOnly({ app: 'TimeTrack', days: {}, settings: { siteLimits: {}, blockedHours: [] } }),
   };
-  const guarded = ({ lock, siteLimits, limitActions, limitExtensions, blacklist, blockedHours, tagDailyLimits, focus, enabled }) => ({ lock, siteLimits, limitActions, limitExtensions, blacklist, blockedHours, tagDailyLimits, strict: focus.strict, sites: focus.blockDomains, enabled });
+  const guarded = ({ weekStart, groupSubdomains, media, idleSeconds, lock, siteLimits, limitActions, limitExtensions, blacklist, blockedHours, tagDailyLimits, focus, enabled }) => ({ weekStart, groupSubdomains, media, idleSeconds, lock, siteLimits, limitActions, limitExtensions, blacklist, blockedHours, tagDailyLimits, strict: focus.strict, sites: focus.blockDomains, enabled });
   for (const [name, attempt] of Object.entries(attempts)) {
     await start(rules);
     const before = guarded(await storage.getSettings());
@@ -213,4 +217,39 @@ test('without a lock nothing waits', async () => {
   await settle();
   assert.deepEqual((await storage.getSettings()).siteLimits, {});
   assert.deepEqual(await storage.getPending(), []);
+});
+
+test('a tag edited or renamed while a change to it waits keeps the edits', async () => {
+  await start({ lock: { delay: '10m' }, tags: { Fun: ['a.com', 'b.com'] }, tagDailyLimits: { Fun: 30 } });
+  await storage.saveTag({ name: 'Fun', domains: ['a.com'] });
+  await storage.saveTag({ name: 'Fun', domains: ['a.com', 'b.com', 'c.com'] });
+  await storage.setSettingsMapEntry('tagDailyLimits', 'Fun', 60);
+  await storage.saveTag({ previousName: 'Fun', name: 'Games', domains: ['a.com', 'b.com', 'c.com'] });
+  assert.equal((await storage.getPending()).length, 2);
+  await pass(660, { active: true });
+  const { tags, tagDailyLimits } = await storage.getSettings();
+  assert.deepEqual([tags, tagDailyLimits], [{ Games: ['a.com', 'c.com'] }, { Games: 60 }]);
+});
+
+test('a site the daily limit leaves open still gets the notice', async () => {
+  await start({ dailyLimitMinutes: 1, limitActions: { 'daily:': 'block' }, alwaysAllowed: ['example.com'] });
+  await use(2);
+  assert.ok(!blockedTab());
+  assert.equal(sim.notifications.length, 1);
+});
+
+test('the block page is not told to let go between two work phases without a break', async () => {
+  await start({ focus: { ...FOCUS, defaultMinutes: 5, breakMinutes: 0, cycles: 2 } });
+  await send('startFocus');
+  assert.ok(blockedTab());
+  sim.shiftClock(5 * 60_000 + 10);                            // the page's own clock is first; the worker's timer comes later
+  assert.equal((await view()).blocked, true);
+});
+
+test('merging two sites moves their background sound too', async () => {
+  await start();
+  const key = 'ttt_day_2026-05-30';
+  await sim.local.set({ [key]: { domains: {}, hours: new Array(24).fill(0), bg: { 'old.com': 40, 'new.com': 5 } }, ttt_index: ['2026-05-30'] });
+  await storage.mergeDomainAlias('old.com', 'new.com');
+  assert.deepEqual((await sim.local.get(key))[key].bg, { 'new.com': 45 });
 });

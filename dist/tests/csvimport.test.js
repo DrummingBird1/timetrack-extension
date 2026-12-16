@@ -117,3 +117,9 @@ test('localhost and IP addresses import (a TimeTrack export of them used to lose
   assert.equal(days['2026-03-05'].domains.localhost.t, 90);
   assert.equal(skipped, 2);
 });
+
+test('days written with dots put the day first, whatever the numbers', async () => {
+  const { parseDate } = await import('../../extension/src/lib/csvimport.js');
+  assert.equal(parseDate('05.03.2026')?.key, '2026-03-05');
+  assert.equal(parseDate('05/03/2026')?.key, '2026-05-03');
+});

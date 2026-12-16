@@ -2,7 +2,7 @@
 
 | Browser | Status | Effort |
 |---------|--------|--------|
-| **Chrome** (≥ 111) | ✅ Supported and tested (unit, integration and Puppeteer E2E against Chrome for Testing) | — |
+| **Chrome** (≥ 120) | ✅ Supported and tested (unit, integration and Puppeteer E2E against Chrome for Testing) | — |
 | **Microsoft Edge** | ✅ The E2E suite passes in real Edge (3.0.0, Windows, headless) — not yet used by hand | Submit the same zip to Edge Add-ons |
 | **Firefox** (≥ 140, desktop) | 🟡 On addons.mozilla.org since 2026-12-05 (2.1.0). 3.0.0: main flows checked in Firefox 153 (headless, Windows) | See below |
 | Safari | ⚪ Out of scope (needs an Xcode wrapper app and an Apple developer account) | — |

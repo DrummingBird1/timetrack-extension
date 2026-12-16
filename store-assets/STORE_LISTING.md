@@ -144,7 +144,8 @@ above and no required one (enforced by `dist/tests/package.test.js`). 2.1.1 and 
   achievement was reached; neither identifies the user. The first eight characters of that
   ID are part of the names of WebDAV and local-folder backup files.
   **Device sync** (optional, off by default): when the user connects their own devices, each writes
-  its per-day domain times and visit counts, tags, site categories, device name and random install ID
+  its per-day domain times and visit counts, how the time was counted, background listening if recorded, tags, site
+  categories (names, colors, scores), device name and random install ID
   to a place the user chose (their WebDAV server, a folder on their computer, or their Chrome sync
   storage) and reads what their other devices wrote there. It is encrypted when backup encryption is
   on; file names, sizes and times are visible either way. The developer receives nothing.

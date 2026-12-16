@@ -248,7 +248,8 @@ ignores messages from other senders). Adding a message means adding it to
 - **The rule lock**: `commitment.js` (pure) says whether a settings change loosens a rule. Loosening goes to
   `ttt_pending` (`storage/pending.js`) and is applied by the worker when due; tightening applies at once. It is
   enforced where settings are written, so a new way to loosen a rule must be known to `commitment.js`. Known gaps,
-  by choice: changes received from another device, and deleting a site's history (which clears its used time).
+  by choice: changes received from another device, and deleting a site's history or merging
+  it into another site (both take its used time away).
 
 ## Data model
 

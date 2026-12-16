@@ -105,3 +105,25 @@ test('a focus session outlives the service worker', async () => {
   await waitFor(() => tab.url() === site, { message: 'the page again' });
   await tab.close();
 });
+
+test('a restored block page still knows its site, and a subdomain is blocked as the site it is counted under', async () => {
+  await usedToday(700);
+  await raw({ siteLimits: { localhost: 10 }, limitActions: { 'site:localhost': 'block' } });
+  const tab = await visit();
+  await onBlockPage(tab);
+  await tab.waitForFunction(() => document.querySelector('#domain').textContent === 'localhost');
+  await ext.run(() => chrome.storage.session.clear());                    // what closing the browser does
+  await tab.reload();
+  await tab.waitForFunction(() => document.querySelector('#title').textContent === 'Time is up');
+  assert.equal(await text(tab, '#domain'), 'localhost');
+  await tab.close();
+
+  const dash = await ext.openPage('src/dashboard/dashboard.html');
+  await dash.click('[data-tab="settings"]');
+  await dash.waitForSelector('#allowedDomain');
+  await dash.$eval('#allowedDomain', (e) => { /** @type {any} */ (e).value = 'web.example.com'; });
+  await dash.$eval('#allowedAdd', (e) => /** @type {any} */ (e).click());
+  await waitFor(async () => (await ext.getSettings()).alwaysAllowed[0] === 'example.com');
+  await dash.close();
+  assert.deepEqual(ext.errors, []);
+});

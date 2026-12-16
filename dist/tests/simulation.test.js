@@ -28,7 +28,7 @@ test('the same with the old "count background audio" setting on (was 3540 s)', a
   await send('flush');
   near(stored(DAY).t, 3600, 2);
   const migrated = sim.local._store.get('ttt_settings');
-  assert.equal(migrated.media.background, true, 'it still listens in the background, apart from the total');
+  assert.equal(migrated.media.background, false, 'recording every tab with sound is more than that setting asked for');
   assert.ok(!('countAudibleBackground' in migrated));
 });
 

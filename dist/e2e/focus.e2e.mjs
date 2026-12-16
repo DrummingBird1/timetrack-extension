@@ -137,7 +137,7 @@ test('block page: "allow 10 minutes" pauses blocking; strict mode removes every 
   const tab = await ext.browser.newPage();
   await tab.goto(hostUrl(), { waitUntil: 'load' }).catch(() => {});
   await waitFor(() => tab.url().startsWith(blockedBase), { message: 'redirect to block page' });
-  await tab.waitForSelector('#snoozeBtn');
+  await tab.waitForSelector('#snoozeBtn:not([hidden])');           // the page fills itself in after asking the worker
   assert.equal(await tab.$eval('#snoozeBtn', (e) => e.hidden), false);
   assert.equal(await tab.$eval('#endBtn', (e) => e.hidden), false);
   assert.equal(await tab.$eval('#strictNote', (e) => e.hidden), true);

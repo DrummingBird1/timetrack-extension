@@ -70,7 +70,7 @@ export function fail(code, message) {
 
 const SLASHED = /^(\d{1,2})[/.](\d{1,2})[/.](\d{4})(?:[,\s]|$)/;
 
-/** Whether a file that writes days like 3/5/2026 puts the day first: only a number above 12 can tell. US order otherwise. */
+/** Whether a file that writes days like 3/5/2026 puts the day first: only a number above 12 can tell. US order otherwise. (3.5.2026 always does.) */
 export function isDayFirst(dates) {
   return dates.some((raw) => Number(SLASHED.exec(String(raw ?? '').trim())?.[1]) > 12);
 }
@@ -82,7 +82,7 @@ export function isDayFirst(dates) {
 export function parseDate(raw, dayFirst = false) {
   const slashed = SLASHED.exec(String(raw ?? '').trim());
   if (slashed) {
-    const [day, month] = dayFirst ? [slashed[1], slashed[2]] : [slashed[2], slashed[1]];
+    const [day, month] = dayFirst || slashed[0].includes('.') ? [slashed[1], slashed[2]] : [slashed[2], slashed[1]];
     const key = `${slashed[3]}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     return isDayKey(key) ? { key, hour: null } : null;
   }

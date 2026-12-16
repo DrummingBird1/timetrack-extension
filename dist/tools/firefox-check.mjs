@@ -223,7 +223,7 @@ try {
     });
   });
   const errors = await m.chrome(`return Services.console.getMessageArray().filter((x) => x instanceof Ci.nsIScriptError && !(x.flags & 1) && String(x.sourceName).includes(${JSON.stringify(UUID)})).map((x) => x.errorMessage + ' ' + x.sourceName + ':' + x.lineNumber);`);
-  await check('no errors from the extension in the browser log', () => { assert.deepEqual([...new Set(errors)].filter((e) => !/after context unloaded/.test(e)), []); });        // those come from the pages this check closes
+  await check('no errors from the extension in the browser log', () => { assert.deepEqual([...new Set(errors)].filter((e) => !/context (unloaded|is inactive)/.test(e)), []); });        // those come from the pages this check closes
   await m.send('Marionette:Quit', { flags: ['eForceQuit'] }).catch(() => {});
 } catch (e) { failed++; console.error(e); } finally {
   await Promise.race([gone, sleep(8000)]);
