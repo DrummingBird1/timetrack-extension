@@ -27,11 +27,14 @@ export async function waitFor(fn, { timeout = 8000, interval = 50, message = 'co
   }
 }
 
+/** TT_BROWSER runs the suite in another Chromium browser (the path of its executable, e.g. Microsoft Edge). `sound`: muted Chrome never reports a tab as audible. */
 /** `args` adds Chrome flags (e.g. --ignore-certificate-errors for a local HTTPS test server). `lang` sets the browser's own UI language (--lang), which is what picks the manifest's _locales folder. */
-export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir } = {}) {
+export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir, sound = false, executablePath = process.env.TT_BROWSER || undefined } = {}) {
   const browser = await puppeteer.launch({
     headless: true,
     pipe: true,
+    ...(executablePath ? { executablePath } : {}),
+    ...(sound ? { ignoreDefaultArgs: ['--mute-audio'] } : {}),
     enableExtensions: [extPath],
     ...(userDataDir ? { userDataDir } : {}),
     args: ['--no-sandbox', '--no-first-run', '--window-size=1400,900', ...(lang ? [`--lang=${lang}`] : []), ...args],

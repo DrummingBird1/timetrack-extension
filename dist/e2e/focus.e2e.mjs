@@ -107,7 +107,8 @@ test('tracking: the active tab domain is detected, and time is credited while th
   // session (common on CI and on a locked desktop) legitimately reports "locked" — the
   // engine must NOT count then, and tracking.integration.test.js covers crediting with a
   // controllable idle state — so only assert the credit when the browser says "active".
-  const idle = await ext.run(() => chrome.idle.queryState(15));
+  const { idleSeconds } = await ext.getSettings();
+  const idle = await ext.run((seconds) => chrome.idle.queryState(seconds), idleSeconds);      // the engine's own threshold
   if (idle !== 'active') {
     t.diagnostic(`chrome.idle reports "${idle}" here — verified detection only, skipped the crediting assertion`);
     assert.equal((await ext.message('getLive')).counting, false, 'must not count while the session is locked/idle');
