@@ -25,7 +25,7 @@ function iconFor(domain) {
 }
 
 async function applyLang() {
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   // The Theme setting: light/dark are explicit, auto (no attribute) follows the system.

@@ -83,7 +83,7 @@ export function runAutoBackup({ force = false } = {}) {
 
 async function runDue(force) {
   const settings = await getSettings();
-  await setLang(settings.language || 'he');   // the worker runs this on its own: status lines are translated
+  await setLang(settings.language || 'he', settings.customCategories);   // the worker runs this on its own: status lines are translated
   const b = settings.backup;
   const state = await syncBackupTargets(b);
   if (!hasBackupTarget(b)) return { ran: false, status: t('bk.noTargetSet') };

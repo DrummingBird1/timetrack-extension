@@ -1,7 +1,7 @@
 // Settings-tab list editors: focus categories/domains, never-track list, category mappings.
 import { setSettingsMapEntry, removeSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
 import { weekdaysShort, esc } from '../lib/utils.js';
-import { CATEGORY_DEFS, CATEGORY_ORDER, categoryDef } from '../lib/categories.js';
+import { categoryDef, categoryOrder, categoryTable } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send, cleanDomain, actions, wireRemove } from './core.js';
 import { confirmUntrack } from './blocking.js';
@@ -16,9 +16,9 @@ export function renderFocusCats(hostSel, settingKey) {
   const host = $(hostSel);
   host.innerHTML = '';
   const chosen = new Set(settings.focus[settingKey]);
-  for (const key of CATEGORY_ORDER) {
+  for (const key of categoryOrder(settings)) {
     if (key === 'other') continue;
-    const def = CATEGORY_DEFS[key];
+    const def = categoryDef(key, categoryTable(settings));
     const label = document.createElement('label');
     label.className = 'chip-check' + (chosen.has(key) ? ' on' : '');
     label.innerHTML = `<input type="checkbox" ${chosen.has(key) ? 'checked' : ''}>
@@ -98,7 +98,7 @@ export async function addBlacklist() {
 export function renderCategoryEditor() {
   const sel = $('#catSelect');
   sel.innerHTML = '';
-  for (const key of CATEGORY_ORDER) {
+  for (const key of categoryOrder(settings)) {
     const o = document.createElement('option');
     o.value = key; o.textContent = categoryLabel(key);
     sel.appendChild(o);
@@ -108,7 +108,7 @@ export function renderCategoryEditor() {
   const entries = Object.entries(settings.categoryMap);
   if (!entries.length) { list.innerHTML = `<span style="color:var(--text-faint);font-size:12.5px">${t('cat.none')}</span>`; return; }
   for (const [domain, cat] of entries) {
-    const def = categoryDef(cat);
+    const def = categoryDef(cat, categoryTable(settings));
     const chip = document.createElement('div');
     chip.className = 'cat-chip';
     chip.innerHTML = `<span class="dot" style="background:${def.color}"></span>

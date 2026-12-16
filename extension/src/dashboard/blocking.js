@@ -4,7 +4,7 @@ import { cancelPending, getPending, removeSettingsMapEntry, saveSettings, setSet
 import { isHoursRule, limitKey } from '../lib/rules.js';
 import { canonicalJSON } from '../lib/integrity.js';
 import { clamp, esc, formatDuration, ruleCovers, weekdaysShort } from '../lib/utils.js';
-import { CATEGORY_ORDER } from '../lib/categories.js';
+import { categoryOrder } from '../lib/categories.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
 import { $, actions, cleanDomain, send, setSettings, settings, toast, wireRemove } from './core.js';
 
@@ -92,7 +92,7 @@ function renderHours() {
   const what = $('#hoursWhat');
   const chosen = what.value;
   what.innerHTML = `<option value="sites">${esc(t('hours.sites'))}</option>`
-    + CATEGORY_ORDER.map((c) => `<option value="cat:${esc(c)}">${esc(categoryLabel(c))}</option>`).join('')
+    + categoryOrder(settings).map((c) => `<option value="cat:${esc(c)}">${esc(categoryLabel(c))}</option>`).join('')
     + Object.keys(settings.tags).map((tag) => `<option value="tag:${esc(tag)}"># ${esc(tag)}</option>`).join('');
   if ([...what.options].some((o) => o.value === chosen)) what.value = chosen;
   $('#hoursSites').classList.toggle('hidden', what.value !== 'sites');
@@ -131,7 +131,7 @@ const PATH_LABELS = {
   'lock.delay': 'set.lock', siteLimits: 'th.limit', categoryBudgets: 'set.budgets', tagBudgets: 'tags.budgetPh', tagDailyLimits: 'tags.dailyPh',
   limitActions: 'set.limitActions', 'focus.blockCategories': 'set.focusBlock', 'focus.blockDomains': 'set.focusBlockDomains',
   'focus.schedule': 'set.focusSchedule', blockedHours: 'set.hours', 'focus.allowCategories': 'set.focusAllow', 'focus.allowDomains': 'set.focusAllowDomains',
-  blacklist: 'set.blacklist', alwaysAllowed: 'set.alwaysAllowed', categoryMap: 'set.categories', tags: 'set.tags',
+  blacklist: 'set.blacklist', alwaysAllowed: 'set.alwaysAllowed', categoryMap: 'set.categories', customCategories: 'cat.own', tags: 'set.tags',
 };
 
 function describe(change) {
@@ -139,7 +139,7 @@ function describe(change) {
   const item = change.add ?? change.remove;
   const isCategory = path.endsWith('Categories');
   const name = (x) => (typeof x === 'string' ? (isCategory ? categoryLabel(x) : x) : path === 'blockedHours' ? hoursText(x) : x.time);
-  const about = item !== undefined ? name(item) : path === 'categoryBudgets' ? categoryLabel(entry)
+  const about = item !== undefined ? name(item) : ['categoryBudgets', 'customCategories'].includes(path) ? categoryLabel(entry)
     : path === 'limitActions' ? limitLabel({ kind: entry.slice(0, entry.indexOf(':')), name: entry.slice(entry.indexOf(':') + 1) }) : entry;
   const becomes = item !== undefined ? t(change.add !== undefined ? 'lock.added' : 'lock.removed')
     : value === undefined || value === 0 ? t('lock.removed')

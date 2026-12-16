@@ -7,7 +7,7 @@
 // commit throw).
 
 import { isTrackableHost, cleanTagName } from './utils.js';
-import { CATEGORY_DEFS } from './categories.js';
+import { cleanCategory, isCategoryKey, isCustomCategory, isScoreOverride, MAX_CUSTOM_CATEGORIES } from './categories.js';
 import { withParts } from './record.js';
 import { isHoursRule } from './rules.js';
 import { LOCK_DELAYS } from './commitment.js';
@@ -128,11 +128,11 @@ function cleanList(path, list) {
     return list.filter(isObj).map((r) => ({
       days: r.days, from: r.from, to: r.to,
       sites: texts(r.sites).filter(isTrackableHost),
-      categories: texts(r.categories).filter((c) => typeof c === 'string' && c in CATEGORY_DEFS),
+      categories: texts(r.categories).filter((c) => isCategoryKey(c)),
       tags: texts(r.tags).filter((t) => cleanTagName(t) === t && t),
     })).filter(isHoursRule).slice(0, 50);
   }
-  if (/Categories$/.test(path)) return list.filter((c) => typeof c === 'string' && c in CATEGORY_DEFS);
+  if (/Categories$/.test(path)) return list.filter((c) => isCategoryKey(c));
   return list.filter((d) => isTrackableHost(d));
 }
 
@@ -163,9 +163,14 @@ function coerce(path, value, def) {
         // Far above the editor's limit of 200: two devices' tags joined must survive a backup whole.
         if (name && name === k && Array.isArray(v)) out[k] = [...new Set(v.filter((d) => isTrackableHost(d)))].slice(0, 5000);
       }
-      else if (path === 'categoryBudgets') { if (k in CATEGORY_DEFS && isNum(v, 10080) && v > 0) out[k] = v; }
+      else if (path === 'categoryBudgets') { if (isCategoryKey(k) && isNum(v, 10080) && v > 0) out[k] = v; }
+      else if (path === 'customCategories') {
+        const category = isCustomCategory(k) && Object.keys(out).length < MAX_CUSTOM_CATEGORIES * 2 ? cleanCategory(v) : null;   // two devices' together
+        if (category) out[k] = category;
+      }
+      else if (path === 'scoreOverrides') { if (isScoreOverride(k, v)) out[k] = v; }
       else if (path === 'siteLimits') { if (isTrackableHost(k) && isNum(v, 1440) && v > 0) out[k] = v; }
-      else if (isTrackableHost(k) && typeof v === 'string' && v in CATEGORY_DEFS) out[k] = v;   // categoryMap
+      else if (isTrackableHost(k) && isCategoryKey(v)) out[k] = v;   // categoryMap
     }
     return out;
   }

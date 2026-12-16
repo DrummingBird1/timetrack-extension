@@ -2,7 +2,7 @@
 import { getSettings, mergeDomainAlias, getSessions, updateSettingsList } from '../lib/storage.js';
 import { parseDayKey, formatDuration, sum, esc, ruleCovers } from '../lib/utils.js';
 import { domainPeakHour, domainHourly, countedParts, firstLastVisit, sessionStats, SESSION_BUCKET_LABELS } from '../lib/stats.js';
-import { categorize, categoryDef } from '../lib/categories.js';
+import { categorize, categoryDef, categoryTable } from '../lib/categories.js';
 import { barChart } from '../lib/charts.js';
 import { countedBar } from './howCounted.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
@@ -10,6 +10,7 @@ import {
   $, settings, setSettings, cache, setAllCache, iconFor, cleanDomain, toast, send, closeModal, actions,
 } from './core.js';
 import { confirmUntrack } from './blocking.js';
+import { siteCategoryControls } from './categories.js';
 
 export function openSiteDetail(domain, source = cache) {
   const keys = source.keys;
@@ -23,8 +24,8 @@ export function openSiteDetail(domain, source = cache) {
   const peakH = domainPeakHour(days, domain);
   const hourly = domainHourly(days, domain);
   const how = countedBar(countedParts(days, domain));
-  const catKey = categorize(domain, settings.categoryMap);
-  const def = categoryDef(catKey);
+  const catKey = categorize(domain, categoryTable(settings));
+  const def = categoryDef(catKey, categoryTable(settings));
   const blocked = settings.blacklist.includes(domain);
   // A rule on the multi-product domain also covers this site; resuming it here would change nothing.
   const coveringRule = settings.blacklist.find((rule) => rule !== domain && ruleCovers(rule, domain));
@@ -47,6 +48,7 @@ export function openSiteDetail(domain, source = cache) {
       <div class="detail-stat"><div class="v">${fmtDay(last)}</div><div class="l">${t('detail.lastVisit')}</div></div>
     </div>
     <div class="detail-section-title">${t('detail.category')}: <span class="cat-text" style="--c:${def.color}">${categoryLabel(catKey)}</span></div>
+    <div class="detail-cat" id="detailCategory"></div>
     <div class="detail-section-title">${t('detail.timeline')}</div>
     <div id="detailChart" class="chart-box"></div>
     ${hourly ? `<div class="detail-section-title">${t('detail.hourly')}</div><div id="detailHourly" class="chart-box"></div>` : ''}
@@ -66,6 +68,7 @@ export function openSiteDetail(domain, source = cache) {
       </div>
     </div>`;
 
+  $('#detailCategory').append(...siteCategoryControls(domain, () => openSiteDetail(domain, source)));
   $('#siteModal').setAttribute('aria-label', domain);
   $('#siteModal').classList.remove('hidden');
   $('#modalClose').addEventListener('click', closeModal);

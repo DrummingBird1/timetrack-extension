@@ -342,7 +342,7 @@ export function syncNow({ force = false, confirmShrink = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
     if (!settings.merge.enabled) return { ran: false, ok: true, changed: false, channels: {} };
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     await startSharing();
     const out = await readOut();
     const channels = {};
@@ -413,7 +413,7 @@ export function previewSync(channels) {
   return exclusive(async () => {
     const saved = await getSettings();
     const settings = { ...saved, merge: { ...saved.merge, enabled: true, channels: { ...channels } } };
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const out = await readOut();
     const self = await getDeviceId();
     const former = new Set((await getMeta()).ancestors || []);
@@ -461,7 +461,7 @@ export function previewSync(channels) {
           Object.assign(row, numbers);
           for (const [domain, theirs] of Object.entries(view?.categoryMap || {})) {
             const mine = Object.hasOwn(settings.categoryMap, domain) ? settings.categoryMap[domain] : '';
-            if (mine && mine !== theirs) conflicts.set(domain, { domain, mine, theirs });
+            if (mine && mine !== theirs) conflicts.set(domain, { domain, mine, theirs, theirsName: view?.customCategories[theirs]?.name || '' });
           }
           for (const [name, domains] of Object.entries(view?.tags || {})) {
             if (!Object.hasOwn(settings.tags, name)) tagsAdded.add(name);
@@ -531,7 +531,7 @@ const allOk = (results) => Object.values(results).every((r) => r.ok);
 export function unpublish() {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     return withdraw(settings, enabledChannels(settings), { goodbye: true });
   });
 }
@@ -546,7 +546,7 @@ export function unpublish() {
 export function disconnect({ keepOthers = true, force = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const channels = await withdraw(settings, enabledChannels(settings), { goodbye: true });
     const ok = allOk(channels);
     if (!ok && !force) return { ok, disconnected: false, channels };
@@ -564,7 +564,7 @@ export function disconnect({ keepOthers = true, force = false } = {}) {
 export function leaveChannel(id, { force = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const last = !enabledChannels(settings).some((other) => other !== id);
     const channels = settings.merge.enabled ? await withdraw(settings, [id], { goodbye: last }) : {};
     const ok = allOk(channels);

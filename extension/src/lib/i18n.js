@@ -59,8 +59,11 @@ async function ensureLoaded(l) {
 /**
  * Switch the active language, loading its dictionary first. Unknown codes — and a
  * dictionary that fails to load — fall back to Hebrew, so the UI always has text.
+ * @param {string} l
+ * @param {Record<string, { name: string }>} [customCategories]  the person's own categories, for categoryLabel()
  */
-export async function setLang(l) {
+export async function setLang(l, customCategories) {
+  if (customCategories) setCategoryNames(customCategories);
   let next = LANG_META[l] ? l : FALLBACK;
   try {
     await ensureLoaded(next);
@@ -86,8 +89,16 @@ export function locale() {
   return (LANG_META[lang] || LANG_META[FALLBACK]).locale;
 }
 
+let ownCategories = /** @type {Record<string, { name: string }>} */ ({});
+/** The names of the person's own categories; every page and the worker pass them with the language. */
+export function setCategoryNames(customCategories) {
+  ownCategories = customCategories || {};
+}
+
+/** A category's name: the person's own as they wrote it, a built-in one translated, "other" for a deleted one. */
 export function categoryLabel(key) {
-  return t(`category.${key}`);
+  if (Object.hasOwn(ownCategories, key)) return ownCategories[key].name;
+  return t(`category.${/^c_/.test(key) ? 'other' : key}`);
 }
 
 export function t(key, vars) {

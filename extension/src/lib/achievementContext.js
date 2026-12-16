@@ -3,6 +3,7 @@
 // doesn't last (a goal streak) isn't missed; the dashboard announces what is new. The catalog and
 // its rules are pure and live in achievements.js.
 
+import { categoryTable } from './categories.js';
 import { getDays, getFocusLog, getIndex, getMeta, getSettings, updateMeta } from './storage.js';
 import { dayKey } from './utils.js';
 import { bestWeek, goalStreak, longestStreak, weeklyFocusScores } from './stats.js';
@@ -17,10 +18,10 @@ async function buildContext() {
   const goalSeconds = settings.dailyGoalMinutes * 60;
   const recent = new Set(idx.slice(-180));
   const recentDays = Object.fromEntries(Object.entries(days).filter(([k]) => recent.has(k)));
-  const weeks = weeklyFocusScores(days, { weekStart: settings.weekStart, weeks: 52, categoryMap: settings.categoryMap });
+  const weeks = weeklyFocusScores(days, { weekStart: settings.weekStart, weeks: 52, categoryMap: categoryTable(settings) });
   return {
     longestStreak: longestStreak(idx),
-    goalStreak: goalSeconds > 0 ? goalStreak(recentDays, goalSeconds, settings.categoryMap, dayKey()) : 0,
+    goalStreak: goalSeconds > 0 ? goalStreak(recentDays, goalSeconds, categoryTable(settings), dayKey()) : 0,
     totalSeconds,
     focusSessions: (await getFocusLog()).filter((s) => !s.endedEarly).length,
     bestWeekScore: bestWeek(weeks)?.score || 0,

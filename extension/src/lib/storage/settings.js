@@ -4,6 +4,8 @@
 import { K } from './keys.js';
 import { canonicalJSON } from '../integrity.js';
 import { expire, stamp } from '../shared.js';
+import { cleanCategory, MAX_CUSTOM_CATEGORIES, newCategoryId } from '../categories.js';
+import { cleanTagName } from '../utils.js';
 import { dueAt, sameTarget, splitChange } from '../commitment.js';
 
 export const DEFAULT_SETTINGS = {
@@ -38,6 +40,8 @@ export const DEFAULT_SETTINGS = {
   reportFrequency: 'off',        // off | weekly | monthly: an HTML report written into the backup folder
   backupWarnDays: 7,             // warn when a configured backup hasn't succeeded for this many days (0 = off)
   categoryMap: {},               // domain -> category override
+  customCategories: {},          // the person's own categories: 'c_<8 hex>' -> { name, color, score }
+  scoreOverrides: {},            // 'cat:<category>' or 'site:<domain>' -> -1 | 0 | 1 for the focus score
   blacklist: [],                 // domains never tracked
   pinnedSites: [],                // domains pinned to the top of the Sites table
   realFavicons: false,           // use Chrome's local _favicon icons (opt-in perm)
@@ -166,6 +170,24 @@ export function renameTag(settings, { from, to }) {
   return next;
 }
 
+/** Everything that mentions one of the person's own categories, without it. Its sites go back to the default. */
+export function dropCategory(settings, id) {
+  const without = (map, key) => { const { [key]: _, ...rest } = map; return rest; };
+  const keep = (list) => (list || []).filter((c) => c !== id);
+  return {
+    ...settings,
+    customCategories: without(settings.customCategories, id),
+    categoryMap: Object.fromEntries(Object.entries(settings.categoryMap).filter(([, c]) => c !== id)),
+    categoryBudgets: without(settings.categoryBudgets, id),
+    scoreOverrides: without(settings.scoreOverrides, `cat:${id}`),
+    limitActions: without(settings.limitActions, `cat:${id}`),
+    focus: { ...settings.focus, blockCategories: keep(settings.focus.blockCategories), allowCategories: keep(settings.focus.allowCategories) },
+    blockedHours: settings.blockedHours
+      .map((rule) => ((rule.categories || []).includes(id) ? { ...rule, categories: keep(rule.categories) } : rule))
+      .filter((rule) => ['sites', 'categories', 'tags'].some((k) => rule[k]?.length)),
+  };
+}
+
 /** The settings whose value is a list; edit them with updateSettingsList so no edit overwrites another. */
 export const LIST_SETTINGS = [
   'blacklist', 'pinnedSites', 'focus.blockCategories', 'focus.blockDomains',
@@ -195,7 +217,7 @@ export function updateSettingsList(path, change) {
  * site-limit clearing before it was caught, so these two can no longer go through
  * saveSettings() at all: use setSettingsMapEntry / removeSettingsMapEntry.
  */
-export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits', 'limitActions'];
+export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits', 'limitActions', 'customCategories', 'scoreOverrides'];
 
 export async function saveSettings(patch) {
   const mapKey = MAP_SETTINGS.find((k) => patch && k in patch);
@@ -276,3 +298,27 @@ export function removeTag(name) {
   });
 }
 
+// ---- the person's own categories ----
+
+/**
+ * Create one (no id) or change one. Throws { code: 'BAD_CATEGORY' } for a name, colour or score that can't be
+ * stored, 'CATEGORY_EXISTS' when another has that name, 'TOO_MANY' at the limit.
+ * @param {{ id?: string, name: string, color: string, score: number }} category
+ */
+export function saveCategory({ id, name, color, score }) {
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const own = current.customCategories;
+    const clean = cleanCategory({ name: cleanTagName(name), color, score });
+    const fail = (code) => { throw Object.assign(new Error(`category not saved: ${code}`), { code }); };
+    if (!clean || (id && !Object.hasOwn(own, id))) fail('BAD_CATEGORY');
+    if (Object.entries(own).some(([other, c]) => other !== id && c.name.toLowerCase() === clean.name.toLowerCase())) fail('CATEGORY_EXISTS');
+    if (!id && Object.keys(own).length >= MAX_CUSTOM_CATEGORIES) fail('TOO_MANY');
+    return writeSettingsUnlocked({ ...current, customCategories: { ...own, [id || newCategoryId()]: clean } });
+  });
+}
+
+/** Delete one of the person's own categories with every rule and choice that mentions it. */
+export function removeCategory(id) {
+  return withSettingsLock(async () => writeSettingsUnlocked(dropCategory(await getSettings(), id)));
+}

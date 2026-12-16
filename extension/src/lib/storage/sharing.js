@@ -4,7 +4,7 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
-import { getSettings, renameTag, withSettingsLock } from './settings.js';
+import { dropCategory, getSettings, renameTag, withSettingsLock } from './settings.js';
 import { getDeviceId } from './identity.js';
 import { canonicalJSON } from '../integrity.js';
 import { expire, initDoc, materialize, mergeDocs, renameTarget, sanitizeDoc } from '../shared.js';
@@ -46,7 +46,8 @@ export async function applyShared(raw, { now = Date.now() } = {}) {
       const target = renameTarget(doc, name);
       next = renameTag(next, { from: name, to: target !== name && Object.hasOwn(view.tags, target) ? target : null });
     }
-    next = { ...next, categoryMap: view.categoryMap, tags: view.tags };
+    for (const id of Object.keys(settings.customCategories)) if (!Object.hasOwn(view.customCategories, id)) next = dropCategory(next, id);
+    next = { ...next, ...view };
     // Written directly: what was just received must not be stamped again as a change made here.
     await chrome.storage.local.set({ [K.SHARED]: doc, [K.SETTINGS]: next });
     return { changed: true };

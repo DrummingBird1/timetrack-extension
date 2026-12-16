@@ -5,7 +5,7 @@ import {
   totalTime, topSites, byCategory, focusScore, dailyTotals,
   activeDaysCount, currentStreak, goalStreak, trend, generateInsights, smartInsights, usualForWeekday,
 } from '../lib/stats.js';
-import { categorize, categoryDef } from '../lib/categories.js';
+import { categorize, categoryDef, categoryTable } from '../lib/categories.js';
 import { barChart, donutChart } from '../lib/charts.js';
 import { t, locale, categoryLabel } from '../lib/i18n.js';
 import { $, settings, currentRange, cache, rangeLabel, iconFor, statCard, ICONS } from './core.js';
@@ -37,12 +37,12 @@ export async function renderOverview() {
     ? t('card.usual', { v: formatDuration(usual.seconds), d: weekdaysFull(settings.language)[new Date().getDay()] })
     : '';
 
-  const cats = byCategory(agg, settings.categoryMap);
+  const cats = byCategory(agg, categoryTable(settings));
   const score = focusScore(cats);
   const idx = await getIndex();
   const streak = currentStreak(idx, dayKey());
   const goalSeconds = settings.dailyGoalMinutes * 60;
-  const goalDays = goalSeconds > 0 ? goalStreak(await getDays(idx.slice(-180)), goalSeconds, settings.categoryMap, dayKey()) : null;
+  const goalDays = goalSeconds > 0 ? goalStreak(await getDays(idx.slice(-180)), goalSeconds, categoryTable(settings), dayKey()) : null;
 
   $('#summaryCards').innerHTML = [
     statCard({ icon: ICONS.clock, val: formatDuration(todayTotal), lbl: t('card.today'), note: esc(usualNote) }),
@@ -88,7 +88,7 @@ async function renderInsightsPanel() {
   const thisKeys = rangeKeys(7);
   const lastKeys = rangeKeys(7, addDays(parseDayKey(thisKeys[0]), -1));
   const [tw, lw] = await Promise.all([getDays(thisKeys), getDays(lastKeys)]);
-  const items = [...generateInsights(tw, lw, settings.categoryMap), ...smartInsights(tw, lw, { categoryMap: settings.categoryMap, tags: settings.tags })].slice(0, 6);
+  const items = [...generateInsights(tw, lw, categoryTable(settings)), ...smartInsights(tw, lw, { categoryMap: categoryTable(settings), tags: settings.tags })].slice(0, 6);
   const host = $('#insightsPanel');
   host.innerHTML = '';
   if (!items.length) { host.innerHTML = `<div class="empty">${t('insight.none')}</div>`; return; }
@@ -109,8 +109,8 @@ function renderTopList(host, list, total) {
   if (!list.length) { host.innerHTML = `<div class="empty">${t('empty.range')}</div>`; return; }
   const max = list[0].t || 1;
   for (const s of list) {
-    const catKey = categorize(s.domain, settings.categoryMap);
-    const def = categoryDef(catKey);
+    const catKey = categorize(s.domain, categoryTable(settings));
+    const def = categoryDef(catKey, categoryTable(settings));
     const row = document.createElement('div');
     row.className = 'tl-row';
     row.innerHTML = `

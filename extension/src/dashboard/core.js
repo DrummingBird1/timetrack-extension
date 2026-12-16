@@ -2,8 +2,7 @@
 import { getIndex, getDays } from '../lib/storage.js';
 import { aggregateDomains } from '../lib/stats.js';
 import { dayKey, rangeKeys, keysBetween, favicon, cleanDomain } from '../lib/utils.js';
-import { CATEGORY_DEFS } from '../lib/categories.js';
-import { t, locale } from '../lib/i18n.js';
+import { t, locale, setCategoryNames } from '../lib/i18n.js';
 import { sendMessage } from '../lib/messages.js';
 import { hasFaviconApi } from '../lib/platform.js';
 
@@ -20,7 +19,7 @@ export let currentTab = 'overview';
 export let cache = { keys: [], days: {}, agg: {} };
 export let siteAllHistory = false;       // Sites tab: aggregate the whole index, not just the range
 export let allCache = null;              // lazily-built full-history cache; invalidated on data changes
-export const setSettings = (v) => { settings = v; };
+export const setSettings = (v) => { settings = v; setCategoryNames(v?.customCategories); };
 export const setCurrentRange = (v) => { currentRange = v; };
 export const setCurrentTab = (v) => { currentTab = v; };
 export const setSiteAllHistory = (v) => { siteAllHistory = v; };
@@ -64,10 +63,10 @@ export async function sitesSource() {
 }
 
 export function productiveTime(cats) {
-  return cats.filter((c) => CATEGORY_DEFS[c.key]?.score > 0).reduce((a, c) => a + c.t, 0);
+  return cats.reduce((a, c) => a + c.good, 0);
 }
 export function distractingTime(cats) {
-  return cats.filter((c) => CATEGORY_DEFS[c.key]?.score < 0).reduce((a, c) => a + c.t, 0);
+  return cats.reduce((a, c) => a + c.bad, 0);
 }
 
 // ---------------- data loading ----------------

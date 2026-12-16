@@ -450,6 +450,7 @@ async function startFocusSession(minutesArg) {
     allowCategories: f.allowCategories || [],
     allowDomains: f.allowDomains || [],
     categoryMap: settings.categoryMap,       // moving a site to another category doesn't open it mid-session
+    customCategories: settings.customCategories,
     strict: !!f.strict,
     pausedUntil: 0,
     startedAt: Date.now(),

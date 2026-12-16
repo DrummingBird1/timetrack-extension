@@ -7,11 +7,12 @@
 // the rows that happen to be in the DOM.
 import { setSettingsMapEntries, removeSettingsMapEntries, setSettingsMapEntry, removeSettingsMapEntry, updateSettingsList } from '../lib/storage.js';
 import { formatDuration, esc, ruleCovers } from '../lib/utils.js';
-import { categorize, categoryDef, CATEGORY_ORDER } from '../lib/categories.js';
+import { categorize, categoryDef, categoryOrder, categoryTable } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, sitesSource, iconFor, toast, send } from './core.js';
 import { confirmUntrack } from './blocking.js';
 import { openSiteDetail } from './siteDetail.js';
+import { renderQueue } from './categories.js';
 
 const PIN_ICON = '<svg viewBox="0 0 24 24"><path d="M16 3l5 5-3.5 3.5L19 14l-1.5 1.5L14 12l-3 3 1 4-1.5 1.5L6 16l-4.5 4.5L0 19 4.5 14.5 1 11l1.5-1.5 4 1 3-3-3.5-3.5L8 2l5.5 5.5L16 3z"/></svg>';
 export const SITES_CHUNK = 150;
@@ -22,8 +23,8 @@ const selected = new Set();
 let observer = null;
 
 function buildRow(s) {
-  const catKey = categorize(s.domain, settings.categoryMap);
-  const def = categoryDef(catKey);
+  const catKey = categorize(s.domain, categoryTable(settings));
+  const def = categoryDef(catKey, categoryTable(settings));
   const pct = ((s.t / view.total) * 100).toFixed(1);
   const limit = settings.siteLimits[s.domain] || '';
   // A limit on the multi-product domain applies here too; show it as the empty field's hint.
@@ -92,12 +93,13 @@ export async function renderSites() {
   appendChunk();
   updateBulkBar();
   renderBulkCategoryOptions();
+  renderQueue(src);
 }
 
 function renderBulkCategoryOptions() {
   const select = $('#bulkCategory');
   select.innerHTML = `<option value="">${t('bulk.setCategory')}</option>`;
-  for (const key of CATEGORY_ORDER) {
+  for (const key of categoryOrder(settings)) {
     const option = document.createElement('option');
     option.value = key;
     option.textContent = categoryLabel(key);

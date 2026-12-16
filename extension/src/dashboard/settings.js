@@ -17,6 +17,7 @@ import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
 import { renderDav, wireDav } from './davVersions.js';
 import { renderBlocking, wireBlocking } from './blocking.js';
 import { renderDevices, wireDevices } from './devices.js';
+import { renderOwnCategories, wireCategories } from './categories.js';
 import { startRestoreFlow, exportData, exportCsv, handleImport, handleVerify, handleCsvImport, undoReplace } from './dataio.js';
 
 // ---------------- SETTINGS ----------------
@@ -63,6 +64,7 @@ export function fillSettingsForm() {
   renderBackupStatus();
   renderUndoReplace();
   renderStorageInfo();
+  renderOwnCategories();
   renderCategoryEditor();
   renderBudgetEditor();
   renderTagEditor();
@@ -146,6 +148,7 @@ async function withdrawBeforeClearing() {
 
 export function wireSettings() {
   wireServerAccess();
+  wireCategories();
   wireBlocking();
   const bindSwitch = (id, key, after) => $(id).addEventListener('change', async (e) => {
     await persist({ [key]: e.target.checked }); after?.();

@@ -449,7 +449,7 @@ test('the preview says what each device would bring, and changes nothing', async
   assert.deepEqual(preview.peers, [{
     id: await a.id(), name: 'Desk', state: 'new', days: 2, from: dayAgo(3), to: TODAY, seconds: 774, sharedRecords: 1, error: '',
   }]);
-  assert.deepEqual(preview.categoryConflicts, [{ domain: 'a.com', mine: 'social', theirs: 'news' }]);
+  assert.deepEqual(preview.categoryConflicts, [{ domain: 'a.com', mine: 'social', theirs: 'news', theirsName: '' }]);
   assert.deepEqual(preview.tagsCombined, ['Work']);
   assert.deepEqual(preview.tagsAdded, []);
   assert.equal(await stored(b), before, 'nothing was stored');

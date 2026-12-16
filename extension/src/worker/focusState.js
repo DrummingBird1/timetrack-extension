@@ -1,7 +1,7 @@
 // Focus-session state helpers: load/save, "is blocking live", "is this domain blocked", and the popup view.
 // Part of the service worker; background.js owns the event wiring.
 
-import { categorize } from '../lib/categories.js';
+import { categorize, categoryTable } from '../lib/categories.js';
 import { coveredBy } from '../lib/utils.js';
 import { K } from '../lib/storage.js';
 import { sessionLive } from '../lib/focus.js';
@@ -26,7 +26,8 @@ export function blockingLive(focus) {
 }
 export function isBlocked(domain, settings, focus) {
   if (!domain || !blockingLive(focus)) return false;
-  const category = categorize(domain, focus.categoryMap || settings.categoryMap);   // as it was when the session started
+  // As they were when the session started. A session begun by an older version holds no categories of one's own.
+  const category = categorize(domain, categoryTable({ categoryMap: focus.categoryMap || settings.categoryMap, customCategories: focus.customCategories || settings.customCategories }));
   if (focus.mode === 'allow') {
     if (coveredBy(focus.allowDomains, domain)) return false;
     return !(focus.allowCategories || []).includes(category);   // allow-list: block everything not explicitly allowed

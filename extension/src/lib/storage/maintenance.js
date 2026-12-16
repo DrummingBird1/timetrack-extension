@@ -162,9 +162,11 @@ async function renameDomainInSettings(oldDomain, newDomain) {
   for (const [tag, domains] of Object.entries(settings.tags || {})) {
     if (domains.includes(oldDomain)) await setSettingsMapEntry('tags', tag, rename(domains));
   }
-  if (settings.limitActions[`site:${oldDomain}`]) {
-    await setSettingsMapEntry('limitActions', `site:${newDomain}`, settings.limitActions[`site:${oldDomain}`]);
-    await removeSettingsMapEntry('limitActions', `site:${oldDomain}`);
+  for (const mapKey of ['limitActions', 'scoreOverrides']) {
+    const [was, is] = [`site:${oldDomain}`, `site:${newDomain}`];
+    if (!Object.hasOwn(settings[mapKey], was)) continue;
+    if (!Object.hasOwn(settings[mapKey], is)) await setSettingsMapEntry(mapKey, is, settings[mapKey][was]);
+    await removeSettingsMapEntry(mapKey, was);
   }
   await updateSettingsList('blockedHours', (list) => list.map((rule) => ((rule.sites || []).includes(oldDomain) ? { ...rule, sites: rename(rule.sites) } : rule)));
   for (const path of ['blacklist', 'pinnedSites', 'alwaysAllowed', 'focus.blockDomains', 'focus.allowDomains']) {

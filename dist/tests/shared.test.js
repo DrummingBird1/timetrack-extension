@@ -17,7 +17,7 @@ const B = 'bbbbbbbb-0000-4000-8000-000000000002';
 const C = 'cccccccc-0000-4000-8000-000000000003';
 
 // ------------------------------------------------------------ the pure rules
-const settings = (categoryMap = {}, tags = {}) => ({ categoryMap, tags });
+const settings = (categoryMap = {}, tags = {}) => ({ categoryMap, tags, customCategories: {}, scoreOverrides: {} });
 const view = (doc) => shared.materialize(doc);
 /** A change made on a device: from its current view to `next`. */
 const change = (doc, next, by, now, hint) => shared.stamp(doc, view(doc), next, { by, now, ...hint });
@@ -59,9 +59,9 @@ test('the newest change wins, per category and per tag member', () => {
 test('a deletion beats an older value, and a later addition beats the deletion', () => {
   const start = base();
   const removed = change(start, settings({}, {}), A, NOW);
-  assert.deepEqual(converge(start, removed), { categoryMap: {}, tags: {} });
+  assert.deepEqual(converge(start, removed), settings());
   const back = change(removed, settings({ 'a.com': 'social' }, { Work: ['z.com'] }), B, NOW + 1000);
-  assert.deepEqual(converge(start, removed, back), { categoryMap: { 'a.com': 'social' }, tags: { Work: ['z.com'] } },
+  assert.deepEqual(converge(start, removed, back), settings({ 'a.com': 'social' }, { Work: ['z.com'] }),
     'a tag made again holds only what it was made with');
 });
 
@@ -131,7 +131,7 @@ test('hostile documents are reduced to what is valid', () => {
     members: { Fine: { 'good.com': { on: true, at: 1, by: A }, 'bad host': { on: true, at: 1, by: A } }, '<b>': { 'a.com': { on: true, at: 1, by: A } } },
     clock: 'soon',
   });
-  assert.deepEqual(view(clean), { categoryMap: { 'good.com': 'news' }, tags: { Fine: ['good.com'] } });
+  assert.deepEqual(view(clean), settings({ 'good.com': 'news' }, { Fine: ['good.com'] }));
   assert.equal(clean.tags.Gone.to, undefined);
   assert.equal(shared.sanitizeDoc(null), null);
   assert.equal(shared.sanitizeDoc({ cats: 'x' }), null);

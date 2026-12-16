@@ -1,4 +1,5 @@
 // Period comparison panels on the Overview: this week vs last week, and any two ranges.
+import { categoryTable } from '../lib/categories.js';
 import { getDays } from '../lib/storage.js';
 import { dayKey, parseDayKey, addDays, startOfWeek, keysBetween, rangeKeys, formatDuration, esc } from '../lib/utils.js';
 import { aggregateDomains, totalTime, byCategory, focusScore, siteChanges } from '../lib/stats.js';
@@ -14,8 +15,8 @@ export async function renderCompare() {
   const lwTotal = totalTime(lw);
   if (!twTotal && !lwTotal) { host.innerHTML = `<div class="empty">${t('compare.noData')}</div>`; return; }
 
-  const twCats = byCategory(aggregateDomains(tw), settings.categoryMap);
-  const lwCats = byCategory(aggregateDomains(lw), settings.categoryMap);
+  const twCats = byCategory(aggregateDomains(tw), categoryTable(settings));
+  const lwCats = byCategory(aggregateDomains(lw), categoryTable(settings));
   const twProd = productiveTime(twCats);
   const lwProd = productiveTime(lwCats);
   const twScore = focusScore(twCats) || 0;
@@ -72,8 +73,8 @@ export async function runCustomCompare() {
   const [daysA, daysB] = await Promise.all([loadRangeDays(fromA, toA), loadRangeDays(fromB, toB)]);
   const aggA = aggregateDomains(daysA);
   const aggB = aggregateDomains(daysB);
-  const catsA = byCategory(aggA, settings.categoryMap);
-  const catsB = byCategory(aggB, settings.categoryMap);
+  const catsA = byCategory(aggA, categoryTable(settings));
+  const catsB = byCategory(aggB, categoryTable(settings));
   const tags = [t('compare.rangeA'), t('compare.rangeB')];
 
   host.innerHTML = '';

@@ -30,7 +30,7 @@ function applyTheme() {
 }
 
 async function applyLanguage() {
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   localize(document);

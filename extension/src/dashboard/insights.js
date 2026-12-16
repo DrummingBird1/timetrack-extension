@@ -1,4 +1,5 @@
 // Insights tab: hour/day heatmap, hourly distribution, category breakdown.
+import { categoryTable } from '../lib/categories.js';
 import { getDays, getFocusLog } from '../lib/storage.js';
 import { formatDuration, weekdaysShort, rangeKeys, parseDayKey } from '../lib/utils.js';
 import { hourlyDistribution, busiestHour, byCategory, focusScore, weekHourHeatmap, weeklyFocusScores, bestWeek, focusLogStats } from '../lib/stats.js';
@@ -14,7 +15,7 @@ export async function renderInsights() {
   const { days, agg } = cache;
   const dist = hourlyDistribution(days);
   const peak = busiestHour(dist);
-  const cats = byCategory(agg, settings.categoryMap);
+  const cats = byCategory(agg, categoryTable(settings));
   const score = focusScore(cats);
 
   $('#insightCards').innerHTML = [
@@ -56,7 +57,7 @@ const TREND_WEEKS = 12;
 /** Weekly focus score for the last 12 weeks (independent of the range picker), with the best week called out. */
 async function renderFocusTrend() {
   const keys = rangeKeys(TREND_WEEKS * 7 + 6);
-  const weeks = weeklyFocusScores(await getDays(keys), { weekStart: settings.weekStart, weeks: TREND_WEEKS, categoryMap: settings.categoryMap });
+  const weeks = weeklyFocusScores(await getDays(keys), { weekStart: settings.weekStart, weeks: TREND_WEEKS, categoryMap: categoryTable(settings) });
   const best = bestWeek(weeks);
   const host = $('#focusTrendChart');
   if (!best) {

@@ -97,7 +97,7 @@ async function show() {
 
 async function main() {
   const settings = await getSettings();
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   if (settings.theme === 'light' || settings.theme === 'dark') document.documentElement.dataset.theme = settings.theme;

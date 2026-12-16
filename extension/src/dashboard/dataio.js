@@ -4,7 +4,7 @@ import { verifySnapshot, filterSnapshotRange, checksumState } from '../lib/integ
 import { restoreFromSync, peekSync, listDavVersions, peekDavVersion } from '../lib/backup.js';
 import { isEncrypted, decryptJSON } from '../lib/crypto.js';
 import { dayKey, parseDayKey, formatDuration } from '../lib/utils.js';
-import { categorize } from '../lib/categories.js';
+import { categorize, categoryTable } from '../lib/categories.js';
 import { parseUsageCsv } from '../lib/csvimport.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, settings, setSettings, cache, setAllCache, toast, actions, send } from './core.js';
@@ -231,7 +231,7 @@ export async function exportCsv(currentViewOnly) {
     const day = days[key];
     if (!day) continue;
     for (const [domain, rec] of Object.entries(day.domains)) {
-      rows.push([key, domain, categorize(domain, settings.categoryMap),
+      rows.push([key, domain, categorize(domain, categoryTable(settings)),
         Math.round(rec.t), (rec.t / 60).toFixed(1), rec.v]);
     }
   }

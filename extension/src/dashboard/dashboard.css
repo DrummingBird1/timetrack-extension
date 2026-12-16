@@ -306,6 +306,24 @@ input[type="time"] { color-scheme: dark; }
 .switch input:checked + .switch-track .switch-thumb { inset-inline-start: 21px; background: #fff; }
 
 /* Category editor */
+.own-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px 22px; }
+.own-cat { display: flex; align-items: center; gap: 9px; min-height: 38px; }
+.own-cat .dot, .queue-row .dot { width: 11px; height: 11px; border-radius: 3px; background: var(--c); flex: none; }
+.own-cat-name, .own-cat input[type="text"] { flex: 1; min-width: 0; font-size: 13.5px; }
+.score-select { flex: none; }
+input[type="color"] { width: 38px; height: 36px; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; cursor: pointer; flex: none; }
+.cat-add input[type="color"] { flex: none; min-width: 0; }
+.own-cat-new { margin: 6px 0 0; }
+.detail-cat { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+#queuePanel { margin-bottom: 18px; }
+.queue-row { padding: 12px 0; border-top: 1px solid var(--border); }
+.queue-row:first-child { border-top: none; }
+.queue-row .site-cell { margin-bottom: 8px; }
+.queue-row button.chip-check { font-family: inherit; color: var(--text-dim); }
+.queue-row button.chip-check:hover { color: var(--text); }
+.queue-row button.chip-check.on { color: var(--accent-text); }
+.own-cat-mine { grid-column: 1 / -1; }
+.queue-time { color: var(--text-dim); font-size: 12.5px; margin-inline-start: auto; }
 .cat-add { display: flex; gap: 9px; margin-bottom: 16px; flex-wrap: wrap; }
 .cat-add input { flex: 1; min-width: 180px; }
 .cat-list { display: flex; flex-wrap: wrap; gap: 8px; }

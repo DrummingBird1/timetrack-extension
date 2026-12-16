@@ -3,7 +3,7 @@
 import { getDays, setSettingsMapEntry, removeSettingsMapEntry } from '../lib/storage.js';
 import { startOfWeek, keysBetween, formatDuration, esc } from '../lib/utils.js';
 import { budgetStatus, tagBudgetStatus } from '../lib/stats.js';
-import { CATEGORY_ORDER, categoryDef } from '../lib/categories.js';
+import { categoryDef, categoryOrder, categoryTable } from '../lib/categories.js';
 import { t, categoryLabel } from '../lib/i18n.js';
 import { $, settings, setSettings, toast, send } from './core.js';
 
@@ -12,7 +12,7 @@ export function renderBudgetEditor() {
   const select = $('#budgetCat');
   const previous = select.value;
   select.innerHTML = '';
-  for (const key of CATEGORY_ORDER) {
+  for (const key of categoryOrder(settings)) {
     const option = document.createElement('option');
     option.value = key;
     option.textContent = categoryLabel(key);
@@ -30,7 +30,7 @@ export function renderBudgetEditor() {
   for (const [key, minutes] of entries) {
     const chip = document.createElement('div');
     chip.className = 'cat-chip';
-    chip.innerHTML = `<span class="dot" style="background:${categoryDef(key).color}"></span>
+    chip.innerHTML = `<span class="dot" style="background:${categoryDef(key, categoryTable(settings)).color}"></span>
       <span>${categoryLabel(key)} · ${formatDuration(minutes * 60)}</span>
       <span class="x" role="button" tabindex="0" aria-label="${t('btn.remove')}">✕</span>`;
     const remove = async () => {
@@ -68,7 +68,7 @@ export async function renderBudgetPanel() {
   const host = $('#budgetPanel');
   host.innerHTML = '';
   const rows = [
-    ...budgetStatus(days, settings.categoryMap, budgets).map((s) => ({ ...s, label: categoryLabel(s.key), color: categoryDef(s.key).color })),
+    ...budgetStatus(days, categoryTable(settings), budgets).map((s) => ({ ...s, label: categoryLabel(s.key), color: categoryDef(s.key, categoryTable(settings)).color })),
     ...tagBudgetStatus(days, settings.tags || {}, tagBudgets).map((s) => ({ ...s, label: `# ${esc(s.key)}`, color: 'var(--accent)' })),
   ].sort((a, b) => b.pct - a.pct);
   for (const s of rows) {

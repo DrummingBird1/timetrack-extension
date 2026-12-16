@@ -182,6 +182,12 @@
           <button class="btn ghost" id="bulkUnpin" data-i18n="sites.unpin">בטל הצמדה</button>
           <button class="btn ghost" id="bulkClear" data-i18n="bulk.clear">נקה בחירה</button>
         </div>
+        <div class="panel hidden" id="queuePanel">
+          <div class="panel-head"><h3 data-i18n="queue.title">אתרים לא מסווגים</h3><span class="panel-hint" id="queueCount"></span></div>
+          <p class="set-desc" id="queueEffect"></p>
+          <div id="queueList"></div>
+          <p class="set-desc" data-i18n="queue.keys">כשאתר מסומן, המקשים 1 עד 9 בוחרים קטגוריה.</p>
+        </div>
         <div class="table-wrap">
           <table class="data-table" id="sitesTable">
             <thead>
@@ -685,7 +691,19 @@
 
           <div class="panel grow-2">
             <div class="panel-head"><h3 data-i18n="set.categories">קטגוריות אתרים</h3><span class="panel-hint" data-i18n="set.categoriesHint">שנה סיווג של אתרים לחישוב ציון פוקוס</span></div>
-            <div class="cat-editor">
+            <div class="field-block">
+              <div class="set-label" data-i18n="cat.own">הקטגוריות והציון שלהן</div>
+              <div class="set-desc" data-i18n="cat.ownDesc">הציון קובע איך הזמן נספר בציון הפוקוס.</div>
+              <div id="ownCats" class="own-cats"></div>
+              <div class="cat-add own-cat-new">
+                <input type="color" id="newCatColor" value="#e879f9" data-i18n-aria="cat.color" />
+                <input type="text" id="newCatName" maxlength="30" data-i18n-ph="cat.namePh" placeholder="שם לקטגוריה חדשה" />
+                <select id="newCatScore" data-i18n-aria="cat.score"></select>
+                <button class="btn" id="newCatAdd" data-i18n="btn.add">הוסף</button>
+              </div>
+            </div>
+            <div class="cat-editor field-block">
+              <div class="set-label" data-i18n="cat.sites">אתרים שסיווגת</div>
               <div class="cat-add">
                 <input type="text" id="catDomain" data-i18n-ph="cat.domainPh" placeholder="דומיין (לדוגמה: example.com)" />
                 <select id="catSelect" data-i18n-aria="set.categories"></select>

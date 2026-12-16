@@ -1,7 +1,7 @@
 // Category definitions + default domain classification used by the analytics
 // engine. Users can override any mapping from the dashboard settings.
 
-import { registrableDomain } from './utils.js';
+import { cleanTagName, isTrackableHost, registrableDomain } from './utils.js';
 
 // `score`: +1 productive, 0 neutral, -1 distracting — feeds the focus score.
 export const CATEGORY_DEFS = {
@@ -244,20 +244,114 @@ export const DEFAULT_DOMAIN_CATEGORY = {
   'watch.it': 'entertainment',
 };
 
-/**
- * Resolve a domain to a category. Order: user override → exact default →
- * registrable-domain default → "other".
- */
-export function categorize(domain, userMap = {}) {
-  if (!domain) return 'other';
-  if (userMap[domain]) return userMap[domain];
-  if (DEFAULT_DOMAIN_CATEGORY[domain]) return DEFAULT_DOMAIN_CATEGORY[domain];
-  const reg = registrableDomain(domain);
-  if (userMap[reg]) return userMap[reg];
-  if (DEFAULT_DOMAIN_CATEGORY[reg]) return DEFAULT_DOMAIN_CATEGORY[reg];
-  return 'other';
+// ---- one person's categories: the built-in ones, their own, and their scores ----
+
+const CUSTOM_ID = /^c_[0-9a-f]{8}$/;
+export const isCustomCategory = (key) => typeof key === 'string' && CUSTOM_ID.test(key);
+/** A key that can name a category. One of the person's own may since have been deleted: the table ignores it then. */
+export const isCategoryKey = (key) => typeof key === 'string' && (Object.hasOwn(CATEGORY_DEFS, key) || CUSTOM_ID.test(key));
+export const newCategoryId = () => `c_${crypto.randomUUID().slice(0, 8)}`;
+export const MAX_CUSTOM_CATEGORIES = 30;
+
+const isScore = (v) => v === -1 || v === 0 || v === 1;
+
+/** A stored or received category of the person's own → a clean one, or null. */
+export function cleanCategory(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = cleanTagName(raw.name);
+  if (!name || name !== raw.name || !/^#[0-9a-f]{6}$/i.test(raw.color) || !isScore(raw.score)) return null;
+  return { name, color: raw.color, score: raw.score };
 }
 
-export function categoryDef(key) {
-  return CATEGORY_DEFS[key] || CATEGORY_DEFS.other;
+/** Whether this entry belongs in settings.scoreOverrides ('cat:social' or 'site:example.com' → -1 | 0 | 1). */
+export function isScoreOverride(key, value) {
+  const at = String(key).indexOf(':');
+  const [kind, name] = [String(key).slice(0, at), String(key).slice(at + 1)];
+  return isScore(value) && (kind === 'cat' ? isCategoryKey(name) : kind === 'site' && isTrackableHost(name));
+}
+
+/** What `categorize` and the statistics work with. Make one with categoryTable(). */
+class CategoryTable {
+  constructor(map, defs, scores) {
+    this.map = map;
+    this.defs = defs;
+    this.scores = scores;
+  }
+}
+
+/**
+ * The categories in force for these settings.
+ * @param {{ categoryMap?: Record<string, string>, customCategories?: Record<string, any>, scoreOverrides?: Record<string, number> }} [settings]
+ */
+export function categoryTable({ categoryMap = {}, customCategories = {}, scoreOverrides = {} } = {}) {
+  /** @type {Record<string, { color: string, score: number, name?: string }>} */
+  const defs = {};
+  for (const [key, def] of [...Object.entries(CATEGORY_DEFS), ...Object.entries(customCategories)]) {
+    defs[key] = Object.hasOwn(scoreOverrides, `cat:${key}`) ? { ...def, score: scoreOverrides[`cat:${key}`] } : def;
+  }
+  return new CategoryTable(categoryMap, defs, scoreOverrides);
+}
+
+/** A table as it is; a bare domain → category map stands for "the built-in categories with these changes". */
+const asTable = (cats) => (cats instanceof CategoryTable ? cats : categoryTable({ categoryMap: cats }));
+
+/** Every category to offer in a list: the built-in ones, the person's own by name, and "other" last. */
+export function categoryOrder({ customCategories = {} } = {}) {
+  const own = Object.keys(customCategories).sort((a, b) => customCategories[a].name.localeCompare(customCategories[b].name));
+  return [...CATEGORY_ORDER.slice(0, -1), ...own, 'other'];
+}
+
+/**
+ * Resolve a domain to a category. Order: user override → exact default →
+ * registrable-domain override and default → "other". An override that names a deleted category is ignored.
+ * @param {string} domain
+ * @param {Record<string, string> | CategoryTable} [cats]
+ */
+export function categorize(domain, cats = {}) {
+  if (!domain) return 'other';
+  const { map, defs } = asTable(cats);
+  const find = (d) => (Object.hasOwn(map, d) && Object.hasOwn(defs, map[d]) ? map[d]
+    : Object.hasOwn(DEFAULT_DOMAIN_CATEGORY, d) ? DEFAULT_DOMAIN_CATEGORY[d] : '');
+  return find(domain) || find(registrableDomain(domain)) || 'other';
+}
+
+/** Colour and score of a category; "other" for one that no longer exists. */
+export function categoryDef(key, cats = {}) {
+  const { defs } = asTable(cats);
+  return Object.hasOwn(defs, key) ? defs[key] : defs.other;
+}
+
+/** +1, 0 or -1 for a site: its own score when it has one, else its category's. */
+export function siteScore(domain, cats = {}) {
+  const table = asTable(cats);
+  for (const d of [domain, registrableDomain(domain)]) {
+    if (Object.hasOwn(table.scores, `site:${d}`)) return table.scores[`site:${d}`];
+  }
+  return categoryDef(categorize(domain, table), table).score;
+}
+
+/** Whether nobody has said what this site is: no built-in category and no choice, not even "other". */
+export function isUncategorized(domain, cats = {}) {
+  const { map } = asTable(cats);
+  return categorize(domain, cats) === 'other' && ![domain, registrableDomain(domain)].some((d) => map[d] === 'other');
+}
+
+// Words in a site's name that usually say what it is, in the six interface languages (Latin spelling).
+// They only make a suggestion to confirm; nothing is classified by them.
+const HINTS = /** @type {Array<[string, RegExp]>} */ ([
+  ['finance', /^(bank|banco|banque|banca|bankas|pay|finance|finanzas|credit|insurance|seguros|invest|trading|tax|bourse)|(bank|pay|finance|credit)$/],
+  ['news', /^(news|noticias|novosti|diario|akhbar)|(news|times|daily|post|herald|gazette|tribune|noticias|novosti)$/],
+  ['shopping', /^(shop|store|tienda|boutique|market|mercado|magazin)|(shop|store|tienda|boutique|market|outlet|deals)$/],
+  ['reference', /^(wiki|docs?|learn|academy|academia|university|universidad|universite|school|tutorial|course|library|dictionary)|(wiki|pedia|docs|academy|university|school|tutorials?|courses?|library|dictionary)$/],
+  ['communication', /^(mail|webmail|chat|meet|messenger)$|(mail|chat|messenger)$/],
+  ['entertainment', /^(game|games|juegos|jeux|igry|play|movie|movies|film|films|anime|manga|music|radio|stream)|(games?|gaming|movies?|films?|anime|manga|music|radio|tv|streams?)$/],
+]);
+
+/** A category to suggest for an unknown site, from its ending and the words in its name; '' when nothing fits. */
+export function suggestCategory(domain) {
+  const reg = registrableDomain(domain);
+  if (/\.(edu|ac|gov|gob|gouv|mil)(\.[a-z]{2})?$/.test(`.${reg}`) || /\.(edu|ac|gov|gob|gouv)(\.[a-z]{2})$/.test(domain)) return 'reference';
+  const words = reg.split('.')[0].split('-');
+  for (const [category, pattern] of HINTS) if (words.some((w) => pattern.test(w))) return category;
+  return '';
 }

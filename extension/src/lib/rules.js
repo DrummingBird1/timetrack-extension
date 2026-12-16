@@ -1,7 +1,7 @@
 // What may not be opened right now, apart from a focus session: limits that block, and blocked hours.
 // Pure (no chrome, no DOM).
 
-import { categorize } from './categories.js';
+import { categorize, categoryTable } from './categories.js';
 import { domainInTag, limitProgress } from './stats.js';
 import { addDays, coveredBy, startOfWeek } from './utils.js';
 
@@ -58,7 +58,7 @@ export function nextWindowStart(rules, now) {
 }
 
 const applies = (rule, domain, settings) => coveredBy(rule.sites, domain)
-  || (rule.categories || []).includes(categorize(domain, settings.categoryMap))
+  || (rule.categories || []).includes(categorize(domain, categoryTable(settings)))
   || (rule.tags || []).some((tag) => (settings.tags?.[tag] || []).some((entry) => domainInTag(domain, entry)));
 
 /**

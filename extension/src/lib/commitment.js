@@ -2,7 +2,7 @@
 // Pure (no chrome, no DOM). It is a pause for thought and nothing more: an extension can't stop anyone
 // from switching it off, from using another browser or from changing the computer's clock.
 
-import { categorize } from './categories.js';
+import { categorize, categoryTable } from './categories.js';
 
 export const LOCK_DELAYS = ['off', '10m', '1h', 'tomorrow'];
 
@@ -111,10 +111,15 @@ export function splitChange(before, after) {
     for (const x of fresh) if (guarded) tightened.push({ path, remove: x }); else hold({ path, add: x }, { path, remove: x });
   }
 
-  // Moving a site out of a category or a tag that restricts it.
+  // Deleting a category that restricts its sites, then moving a site out of a category or a tag that does.
+  for (const [id, category] of Object.entries(before.customCategories)) {
+    if (Object.hasOwn(after.customCategories, id) || !restrictedCategory(before, id)) continue;
+    hold({ path: 'customCategories', entry: id, value: undefined }, { path: 'customCategories', entry: id, value: category });
+  }
   const allowing = before.focus.mode === 'allow' ? before.focus.allowCategories : [];
+  const [tableBefore, tableAfter] = [categoryTable(before), categoryTable({ ...after, customCategories: next.customCategories })];
   for (const entry of new Set([...Object.keys(before.categoryMap), ...Object.keys(after.categoryMap)])) {
-    const [was, is] = [categorize(entry, before.categoryMap), categorize(entry, after.categoryMap)];
+    const [was, is] = [categorize(entry, tableBefore), categorize(entry, tableAfter)];
     if (was === is) continue;
     if (restrictedCategory(before, was) || (allowing.includes(is) && !allowing.includes(was))) {
       hold({ path: 'categoryMap', entry, value: after.categoryMap[entry] }, { path: 'categoryMap', entry, value: before.categoryMap[entry] });
