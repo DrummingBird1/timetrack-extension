@@ -11,6 +11,7 @@ import { prunableDays, removeDaysUnlocked } from './maintenance.js';
 import { OLD_DEFAULT_RETENTION } from './retention.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
+import { maxBackground, maxRecords } from '../record.js';
 import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
 
 /**
@@ -262,25 +263,19 @@ export function summarizeSnapshot(snapshot) {
   };
 }
 
-function mergeDh(a = {}, b = {}) {
-  const out = { ...a };
-  for (const [h, v] of Object.entries(b)) out[h] = Math.max(out[h] || 0, v || 0);
-  return Object.keys(out).length ? out : undefined;
-}
-
 /** Returns { day, changed } — changed counts domains whose merged value grew. */
 function mergeDay(a, b) {
+  /** @type {{ domains: any, hours: number[], bg?: Record<string, number> }} */
   const out = { domains: { ...a.domains }, hours: (a.hours || new Array(24).fill(0)).slice() };
   let changed = 0;
   for (const [domain, rec] of Object.entries(b.domains || {})) {
     const cur = Object.hasOwn(out.domains, domain) ? out.domains[domain] : { t: 0, v: 0 };
-    const merged = { t: Math.max(cur.t, rec.t || 0), v: Math.max(cur.v, rec.v || 0) };
-    const dh = mergeDh(cur.dh, rec.dh);
-    if (dh) merged.dh = dh;
+    const merged = maxRecords(cur, rec);
     if (merged.t !== cur.t || merged.v !== cur.v) changed++;
     out.domains[domain] = merged;
   }
   const bh = b.hours || [];
   for (let i = 0; i < 24; i++) out.hours[i] = Math.max(out.hours[i] || 0, bh[i] || 0);
+  if (a.bg || b.bg) out.bg = maxBackground(a.bg, b.bg);
   return { day: out, changed };
 }

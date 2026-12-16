@@ -4,6 +4,7 @@
 import { K, SCHEMA_VERSION } from './keys.js';
 import { getLocalIndex, getMeta, saveMetaUnlocked } from './days.js';
 import { withDataLock } from './lock.js';
+import { DEFAULT_SETTINGS } from './settings.js';
 import { OLD_DEFAULT_RETENTION } from './retention.js';
 import { dayKey, parseDayKey } from '../utils.js';
 
@@ -31,9 +32,16 @@ const MIGRATIONS = [
     to: 6,
     run: async () => {
       const stored = (await chrome.storage.local.get(K.SETTINGS))[K.SETTINGS];
+      // "Count background audio" mixed sound from a window in the background into the totals. It is now
+      // recorded apart, and watching in the focused window counts for everyone, from the day noted here.
+      if (stored && 'countAudibleBackground' in stored) {
+        const { countAudibleBackground, ...rest } = stored;
+        await chrome.storage.local.set({ [K.SETTINGS]: { ...rest, media: { ...DEFAULT_SETTINGS.media, background: countAudibleBackground === true } } });
+      }
       const last = (await getLocalIndex()).at(-1);
       const now = Date.now();
       await saveMetaUnlocked({
+        ...(last ? { mediaCountedFrom: dayKey() } : {}),
         lastSeenAt: last ? Math.min(now, parseDayKey(last).getTime() + 86400000) : now,
         ...(stored?.retentionDays === OLD_DEFAULT_RETENTION ? { retentionAsk: true } : {}),
       });

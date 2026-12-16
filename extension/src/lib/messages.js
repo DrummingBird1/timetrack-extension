@@ -7,6 +7,9 @@
  * @typedef {object} LiveView
  * @property {boolean} enabled
  * @property {boolean} counting
+ * @property {'active' | 'watching' | 'none'} mode
+ * @property {string} reason        why nothing is counted ('' while counting)
+ * @property {number} idleSeconds
  * @property {string | null} currentDomain
  * @property {number} liveSeconds
  * @property {{ domains: Record<string, { t: number, v: number, dh?: Record<string, number> }>, hours: number[] }} today

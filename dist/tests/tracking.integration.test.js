@@ -1,6 +1,6 @@
 // Drives the REAL background.js tracking engine against a mocked browser:
 // tabs/windows/idle/alarms + a controllable clock. Verifies that active time is
-// actually accumulated, that the segment cap protects against dormancy, and that
+// actually accumulated, that a long silence isn't credited, and that
 // idle pauses counting.
 
 import { test, before } from 'node:test';
@@ -14,6 +14,7 @@ noon.setHours(12, 0, 0, 0);
 let clock = noon.getTime();
 const realNow = Date.now;
 Date.now = () => clock;
+performance.now = () => clock - noon.getTime();      // the engine measures with the monotonic clock
 
 let mockBytesInUse = 0; // controllable per-test for the storage-quota-warning tests
 
@@ -108,13 +109,12 @@ test('counts active time on the focused, non-idle tab', async () => {
   assert.ok(t >= 58 && t <= 62, `expected ~60s, got ${t}`);
 });
 
-test('segment cap limits a single commit to 120s (dormancy guard)', async () => {
+test('ten minutes with no sign of life add at most half a minute (dormancy guard)', async () => {
   const base = youtubeSeconds();
   clock += 10 * 60_000;               // pretend 10 minutes elapsed with no heartbeat
   await send({ type: 'flush' });
   const added = youtubeSeconds() - base;
-  assert.ok(added <= 121, `cap breached: added ${added}s`);
-  assert.ok(added >= 100, `expected ~120s credited, got ${added}`);
+  assert.ok(added > 0 && added <= 30, `added ${added}s`);
 });
 
 test('going idle pauses counting', async () => {

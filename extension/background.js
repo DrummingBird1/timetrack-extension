@@ -1,13 +1,12 @@
-// TimeTrack service worker — the time-tracking engine.
+// TimeTrack service worker: it reads the browser, and the engine (src/lib/engine.js) decides what counts.
 //
-// It keeps a single "current segment" (which domain is being watched and since
-// when). On any relevant browser event it commits the elapsed time of the
-// previous segment, then re-evaluates what should be tracked now. Counting only
-// happens while the window is focused, the user is not idle, and the domain is
-// trackable. State survives SW restarts via chrome.storage.session.
+// On any relevant browser event, and on a 30-second tick, refresh() hands the engine what the browser
+// says now, stores what it credits together with the segment it opened (ttt_open), and then checks
+// limits and focus sessions. Nothing here keeps time in memory: the worker can be stopped at any moment.
 
-import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, observeClock, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
+import { getSettings, saveSettings, commitSegment, getOpenSegment, addFocusLog, getDay, observeClock, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
+import { TICK_SECONDS, openSeconds, readState, step } from './src/lib/engine.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
@@ -16,13 +15,9 @@ import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/not
 import { runHourlyJobs } from './src/worker/jobs.js';
 import { blockingLive, focusView, isBlocked, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
 
-const SESSION_STATE = 'ttt_state';
+const ALIVE = 'ttt_alive';              // storage.session: gone when the browser was closed
 const TICK_ALARM = 'ttt_tick';
 const BACKUP_ALARM = 'ttt_backup';
-// The worker is ephemeral: it cold-starts on most ticks, so a segment is
-// normally committed within ~60s. We cap the credit per commit so a long
-// dormancy (laptop sleep, browser closed) can't be mistaken for active time.
-const MAX_SEGMENT_SECONDS = 120;
 
 // ---- tiny mutex so overlapping events never double-commit a segment ----
 // Focus-session changes go through it too, so two callers can't end the same phase twice.
@@ -36,24 +31,32 @@ function locked(fn) {
   return run;
 }
 
-// ---- session state ----
-let state = null;
-let statePromise = null;
-// Single-flight: two events arriving together on a cold start (an unlock fires idle and window
-// focus at once) must share ONE state object, or the second load replaces the first one's edits.
-function loadState() {
-  if (state) return Promise.resolve(state);
-  statePromise ||= chrome.storage.session.get(SESSION_STATE).then((r) => {
-    state ||= r[SESSION_STATE] || {
-      domain: null, since: 0, counting: false, lastDomain: null,
-      focused: true, idle: false, audible: false,
-    };
-    return state;
-  }).catch((e) => { statePromise = null; throw e; });
-  return statePromise;
+// ---- what the browser says about the person ----
+// Kept only while this worker lives; a cold start and every tick ask again, so a missed event can't last.
+/** @type {{ focused: boolean, idle: 'active' | 'idle' | 'locked' } | null} */
+let signals = null;
+async function readSignals(settings) {
+  let focused = true;
+  /** @type {any} */
+  let idle = 'active';
+  try { focused = !!(await chrome.windows.getLastFocused())?.focused; } catch { /* no window: keep the default */ }
+  try { idle = await chrome.idle.queryState(Math.max(15, settings.idleSeconds | 0)); } catch { /* keep the default */ }
+  return { focused, idle };
 }
-async function saveState() {
-  await chrome.storage.session.set({ [SESSION_STATE]: state });
+
+// performance.now() restarts with every worker, so a reading is only comparable within one run.
+const BOOT = crypto.randomUUID();
+/** @param {boolean} [restarted] */
+const readClock = (restarted = false) => ({ now: Date.now(), mono: performance.now(), boot: BOOT, restarted });
+
+let sessionChecked = false;
+/** True once, on the first step after the browser was closed: that time was not browsing. */
+async function browserRestarted() {
+  if (sessionChecked) return false;
+  const known = (await chrome.storage.session.get(ALIVE))[ALIVE];
+  if (!known) await chrome.storage.session.set({ [ALIVE]: true });
+  sessionChecked = true;
+  return !known;
 }
 
 const BLOCK_PAGE = chrome.runtime.getURL('src/blocked/blocked.html');
@@ -160,58 +163,42 @@ async function queryActive(settings) {
   }
 }
 
-function shouldCount(settings, st, info) {
-  if (!settings.enabled) return false;
-  if (!info.domain) return false;
-  if (coveredBy(settings.blacklist, info.domain)) return false;
-  const active = st.focused && !st.idle;
-  if (active) return true;
-  // Background audio keeps counting only if the user opted in.
-  if (settings.countAudibleBackground && info.audible) return true;
-  return false;
+/** Sites of other tabs that play sound, for background listening. Same exclusions as any other time. */
+async function queryListening(settings) {
+  if (!settings.media.background) return [];
+  try {
+    const tabs = await chrome.tabs.query({ audible: true });
+    return tabs.filter((tab) => !tab.incognito)
+      .map((tab) => domainFromUrl(tab.url || '', settings.groupSubdomains))
+      .filter((domain) => domain && !coveredBy(settings.blacklist, domain));
+  } catch {
+    return [];
+  }
 }
 
-/** Commit the open segment, then start a fresh one for the current context. */
-async function refresh() {
+/**
+ * Commit the open segment and open the next one for what the browser shows now.
+ * @param {{ ask?: boolean }} [opts]  ask: read focus and idle again instead of trusting the last event
+ */
+async function refresh({ ask = false } = {}) {
   return locked(async () => {
     const settings = await getSettings();
-    const st = await loadState();
-    const now = Date.now();
-
-    // 1) Commit elapsed time for the segment that was open. Capped so a missed
-    //    heartbeat (sleep/dormancy) credits at most MAX_SEGMENT_SECONDS.
-    if (st.counting && st.domain && st.since) {
-      const elapsed = Math.min((now - st.since) / 1000, MAX_SEGMENT_SECONDS);
-      if (elapsed >= 1) {
-        const when = new Date(st.since);
-        await addTime({ dateKey: dayKey(when), domain: st.domain, seconds: elapsed, hour: when.getHours() });
-        if (settings.sessionLog) {
-          const startSec = when.getHours() * 3600 + when.getMinutes() * 60 + when.getSeconds();
-          await recordSession({ dateKey: dayKey(when), domain: st.domain, startSec, seconds: elapsed });
-        }
-      }
-    }
-
-    // 2) Figure out the new context.
+    if (ask || !signals) signals = await readSignals(settings);
     const info = await queryActive(settings);
-    const counting = shouldCount(settings, st, info);
+    const { state, commit } = step(readState(await getOpenSegment()), {
+      enabled: settings.enabled,
+      domain: info.domain,
+      excluded: !!info.domain && coveredBy(settings.blacklist, info.domain),
+      audible: info.audible,
+      background: await queryListening(settings),
+      ...signals,
+    }, readClock(await browserRestarted()), settings);
+    await commitSegment(commit, state, { sessionLog: settings.sessionLog });
 
-    if (counting && info.domain && info.domain !== st.lastDomain) {
-      await addVisit(dayKey(new Date(now)), info.domain);
-      st.lastDomain = info.domain;
-    }
-
-    st.domain = info.domain;
-    st.audible = info.audible;
-    st.counting = counting;
-    st.since = now;
-    await saveState();
-
-    // 3) Limits / goals / focus expiry.
     await checkLimits(settings, info.domain);
     await checkFocusExpiry();
     await checkFocusSchedule(settings);
-    updateBadge(settings, counting);
+    updateBadge(settings, state.mode !== 'none');
   });
 }
 
@@ -260,22 +247,20 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 });
 
 chrome.windows.onFocusChanged.addListener(async (winId) => {
-  const st = await loadState();
-  st.focused = winId !== chrome.windows.WINDOW_ID_NONE;
-  await saveState();
+  signals ||= await readSignals(await getSettings());
+  signals = { ...signals, focused: winId !== chrome.windows.WINDOW_ID_NONE };
   refresh();
 });
 
 chrome.idle.onStateChanged.addListener(async (newState) => {
-  const st = await loadState();
-  st.idle = newState !== 'active';
-  await saveState();
+  signals ||= await readSignals(await getSettings());
+  signals = { ...signals, idle: newState };
   refresh();
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === TICK_ALARM) {
-    await refresh(); // periodic commit so long sessions aren't lost
+    await refresh({ ask: true }); // periodic commit so long sessions aren't lost
     await runHourlyJobs();   // the worker cold-starts on most ticks, so the 60-minute alarm alone can't be relied on
     await syncDevices();
   } else if (alarm.name === BACKUP_ALARM) {
@@ -298,10 +283,10 @@ async function syncDevices(run = maybeSync) {
 }
 
 // An alarm that already exists is left alone: chrome.alarms.create() with the same name restarts
-// its countdown, and init() runs on every worker start (most ticks).
+// its countdown, and init() runs on every worker start (most ticks). One with another period is replaced.
 async function ensureAlarm(name, periodInMinutes) {
   try {
-    if (await chrome.alarms.get(name)) return;
+    if ((await chrome.alarms.get(name))?.periodInMinutes === periodInMinutes) return;
   } catch { /* fall through and create it */ }
   chrome.alarms.create(name, { periodInMinutes });
 }
@@ -318,30 +303,13 @@ async function runInit() {
   await migrate();
   await syncBackupTargets((await getSettings()).backup);
   await applyIdleInterval();
-  const st = await loadState();
-  // Re-sync focus/idle on startup.
-  try {
-    const win = await chrome.windows.getLastFocused();
-    st.focused = !!win && win.focused;
-  } catch { st.focused = true; }
-  try {
-    const idleState = await chrome.idle.queryState(Math.max(15, (await getSettings()).idleSeconds | 0));
-    st.idle = idleState !== 'active';
-  } catch { st.idle = false; }
-  // NOTE: do NOT reset st.since here. init() re-runs on every cold start, and
-  // the open segment's elapsed time (since the last commit) must be credited by
-  // the refresh() below — not discarded. A first-ever run has since=0 and
-  // counting=false, so nothing is committed then.
-  if (!st.since) st.since = Date.now();
-  await saveState();
-
-  await ensureAlarm(TICK_ALARM, 1);
+  await ensureAlarm(TICK_ALARM, TICK_SECONDS / 60);
   await ensureAlarm(BACKUP_ALARM, 60);
 
   const settings = await getSettings();
   await observeClock();                    // before deleting anything: a clock that jumped must not decide what is old
   await pruneOld(settings.retentionDays);
-  refresh();
+  refresh({ ask: true });
 }
 
 chrome.runtime.onStartup.addListener(init);
@@ -368,23 +336,18 @@ async function handleMessage(raw) {
   if (!msg) return { ok: false, unknown: true };
   switch (msg.type) {
     case 'getLive': {
-      // Read-only: report the current segment without committing. Time is
-      // committed by browser events and the 1-minute tick, so periodic polling
-      // from the popup/dashboard no longer amplifies storage writes. Live seconds
-      // are bounded by the same cap we use for crediting, so a long dormancy
-      // can't show an inflated counter.
-      const st = await loadState();
+      // Read-only: it reports the open segment without committing it, so a page that polls writes nothing.
+      const open = readState(await getOpenSegment());
       const settings = await getSettings();
       const today = await getDay(dayKey());
-      let live = 0;
-      if (st.counting && st.domain && st.since) {
-        live = Math.min((Date.now() - st.since) / 1000, MAX_SEGMENT_SECONDS);
-      }
       return {
         enabled: settings.enabled,
-        counting: st.counting,
-        currentDomain: st.domain,
-        liveSeconds: live,
+        counting: open.mode !== 'none',
+        mode: open.mode,
+        reason: open.reason,
+        idleSeconds: settings.idleSeconds,
+        currentDomain: open.domain,
+        liveSeconds: openSeconds(open, readClock()),
         today: today || { domains: {}, hours: new Array(24).fill(0) },
       };
     }

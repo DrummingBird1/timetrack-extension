@@ -35,15 +35,26 @@ export const contentHash = (value) => sha256Hex(canonicalJSON(value));
 // Seconds travel rounded to tenths: far finer than anyone reads, and much smaller.
 const tenths = (n) => Math.round((n || 0) * 10) / 10;
 
-/** A day record in its compact form: { d: { domain: [seconds, visits, hours?] }, h: [24] }. */
+/**
+ * A day record in its compact form: { d: { domain: [seconds, visits, hours?, parts?] }, h: [24], b? }.
+ * `parts` ([watched, unsure]) and `b` (background sound) are newer than the format: 2.1 ignores them.
+ */
 export function toWire(day) {
+  /** @type {Record<string, any[]>} */
   const d = {};
   for (const [domain, rec] of Object.entries(day.domains || {})) {
+    /** @type {any[]} */
     const entry = [tenths(rec.t), rec.v || 0];
     if (rec.dh) entry.push(Object.fromEntries(Object.entries(rec.dh).map(([h, s]) => [h, tenths(s)])));
+    if (rec.w || rec.g) {
+      if (!rec.dh) entry.push(0);
+      entry.push([tenths(rec.w), tenths(rec.g)]);
+    }
     d[domain] = entry;
   }
-  return { d, h: Array.from({ length: 24 }, (_, i) => tenths(day.hours?.[i])) };
+  const wire = { d, h: Array.from({ length: 24 }, (_, i) => tenths(day.hours?.[i])) };
+  if (day.bg) wire.b = Object.fromEntries(Object.entries(day.bg).map(([site, s]) => [site, tenths(s)]));
+  return wire;
 }
 
 /** Back to the shape of a day record. The values are checked again when applied (cleanDay). */
@@ -51,9 +62,9 @@ export function fromWire(wire, seq) {
   const domains = {};
   for (const [domain, entry] of Object.entries(wire?.d || {})) {
     if (!Array.isArray(entry)) continue;
-    domains[domain] = { t: entry[0], v: entry[1], ...(entry[2] ? { dh: entry[2] } : {}) };
+    domains[domain] = { t: entry[0], v: entry[1], ...(entry[2] ? { dh: entry[2] } : {}), ...(Array.isArray(entry[3]) ? { w: entry[3][0], g: entry[3][1] } : {}) };
   }
-  return { domains, hours: wire?.h, seq };
+  return { domains, hours: wire?.h, ...(wire?.b ? { bg: wire.b } : {}), seq };
 }
 
 /**

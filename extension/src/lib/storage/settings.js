@@ -9,7 +9,12 @@ export const DEFAULT_SETTINGS = {
   theme: 'auto',                 // auto | dark | light
   language: 'he',                // he | en (UI language)
   idleSeconds: 60,               // pause tracking after this much inactivity
-  countAudibleBackground: false, // keep counting if the tab is playing audio
+  media: {
+    watch: true,                 // count a focused page that plays sound although nobody touches the computer
+    maxMinutes: 180,             // stop after this long without input (0 = never)
+    background: false,           // also record sound from other tabs, apart from every total
+  },
+  strictCounting: false,         // leave out the last stretch before going idle (display and limits)
   groupSubdomains: true,         // foo.example.com -> example.com
   weekStart: 0,                  // 0 = Sunday, 1 = Monday
   retentionDays: 0,              // auto-delete data older than this (0 = keep everything)

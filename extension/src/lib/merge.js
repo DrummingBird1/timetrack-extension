@@ -7,6 +7,7 @@
 // record) that two devices share exactly is counted once.
 
 import { canonicalJSON } from './integrity.js';
+import { sumBackground, withParts } from './record.js';
 
 // Devices exchange seconds rounded to tenths; compare everything that way.
 const tenths = (n) => Math.round((n || 0) * 10) / 10;
@@ -90,19 +91,27 @@ export function combineDay(local, remotes) {
       }
     }
 
-    const sum = { t: 0, v: 0 };
+    const sum = { t: 0, v: 0, w: 0, g: 0 };
     const dh = {};
     for (const { record } of kept) {
       sum.t += record.t || 0;
       sum.v += record.v || 0;
+      sum.w += record.w || 0;
+      sum.g += record.g || 0;
       for (const [h, s] of Object.entries(record.dh || {})) if (s > 0) dh[h] = (dh[h] || 0) + s;
     }
-    domains[name] = Object.keys(dh).length ? { ...sum, dh } : sum;
+    domains[name] = withParts({ t: sum.t, v: sum.v, ...(Object.keys(dh).length ? { dh } : {}) }, sum.w, sum.g);
   }
 
   const hours = new Array(24).fill(0);
   sources.forEach((day, source) => {
     for (let h = 0; h < 24; h++) hours[h] += Math.max(0, (day.hours?.[h] || 0) - removed[source][h]);
   });
-  return { domains, hours };
+  // Background sound, with a value two devices share exactly counted once, as above.
+  let bg = {};
+  for (const day of sources) {
+    const own = Object.entries(day.bg || {}).filter(([site, s]) => !(hasFraction(s) && tenths(bg[site]) === tenths(s)));
+    bg = sumBackground(bg, Object.fromEntries(own));
+  }
+  return { domains, hours, ...(Object.keys(bg).length ? { bg } : {}) };
 }

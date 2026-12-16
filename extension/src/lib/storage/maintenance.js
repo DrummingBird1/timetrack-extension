@@ -8,6 +8,7 @@ import { addAliasUnlocked, clearRemoteUnlocked, pruneRemoteUnlocked } from './re
 import { clearSessionsUnlocked, getSessions } from './logs.js';
 import { withDataLock } from './lock.js';
 import { retentionState } from './retention.js';
+import { sumRecords } from '../record.js';
 import { dayKey } from '../utils.js';
 
 /** The days (from `index`) that a retention of `retentionDays` would delete. 0 or less keeps everything. */
@@ -67,7 +68,7 @@ export function clearAllData() {
     if (dayKeys.length) await chrome.storage.local.remove(dayKeys);
     await clearSessionsUnlocked();
     await clearRemoteUnlocked();
-    await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED]);
+    await chrome.storage.local.remove([K.FOCUS_LOG, K.PREV, K.MIGRATION_BACKUP, K.NOTIFIED, K.OPEN]);
     await chrome.storage.session?.remove(K.SNOOZED);
     await chrome.storage.local.set({ [K.INDEX]: [] });
 
@@ -99,7 +100,7 @@ export async function storageFootprint() {
 
 /**
  * Combine one domain's entire history into another (e.g. a site rebranded) and
- * remove the old domain. Sums t/v/dh per day (these are two distinct domains
+ * remove the old domain. Sums the records per day (these are two distinct domains
  * being combined, not a duplicate re-import of the same data — max-merging like
  * importAll would silently drop whichever domain has less time). Also migrates
  * categoryMap/siteLimits/tags/blacklist/pins/focus lists that reference the old
@@ -127,10 +128,7 @@ async function mergeDomainHistory(oldDomain, newDomain) {
     const oldRec = day && day.domains && day.domains[oldDomain];
     if (!oldRec) continue;
     const newRec = day.domains[newDomain] || { t: 0, v: 0 };
-    const merged = { t: (newRec.t || 0) + (oldRec.t || 0), v: (newRec.v || 0) + (oldRec.v || 0) };
-    const dh = sumDh(newRec.dh, oldRec.dh);
-    if (dh) merged.dh = dh;
-    const nextDomains = { ...day.domains, [newDomain]: merged };
+    const nextDomains = { ...day.domains, [newDomain]: sumRecords(newRec, oldRec) };
     delete nextDomains[oldDomain];
     writes[K.day(key)] = { ...day, domains: nextDomains };
     touched++;
@@ -167,11 +165,4 @@ async function renameDomainInSettings(oldDomain, newDomain) {
   for (const path of ['blacklist', 'pinnedSites', 'focus.blockDomains', 'focus.allowDomains']) {
     await updateSettingsList(path, (list) => (list.includes(oldDomain) ? rename(list) : list));
   }
-}
-
-/** Sum (not max) two per-domain hourly maps — used when combining distinct domains. */
-function sumDh(a = {}, b = {}) {
-  const out = { ...a };
-  for (const [h, v] of Object.entries(b)) out[h] = (out[h] || 0) + (v || 0);
-  return Object.keys(out).length ? out : undefined;
 }

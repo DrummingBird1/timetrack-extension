@@ -5,11 +5,13 @@
 // Both are additive — old records need no rewrite.
 // v5: other devices' days may be cached beside this device's (ttt_remote_*), and backups carry them
 // in a `remote` section. This device's own records are unchanged.
-// v6: retention is off unless chosen, and held back while the date is in doubt (retention.js).
+// v6: retention is off unless chosen, and held back while the date is in doubt (retention.js). Records may
+// say how their time was counted (`w`, `g`, day `bg`: ../record.js); older ones simply don't.
 export const SCHEMA_VERSION = 6;
 
 export const K = {
   SETTINGS: 'ttt_settings',
+  OPEN: 'ttt_open',               // the segment being measured (see ../engine.js); never exported
   INDEX: 'ttt_index',
   META: 'ttt_meta',
   PREV: 'ttt_prev_snapshot',      // one-step undo for a replace import (see savePreReplaceSnapshot)

@@ -43,13 +43,18 @@ async function recordSessionUnlocked({ dateKey, domain, startSec, seconds }) {
   if (!domain || !(seconds > 0)) return;
   const key = K.sess(dateKey);
   const list = (await chrome.storage.local.get(key))[key] || [];
+  await chrome.storage.local.set({ [key]: appendSession(list, { domain, startSec, seconds }) });
+}
+
+/** `list` with this stretch added to its last visit, or as a new one. */
+export function appendSession(list, { domain, startSec, seconds }) {
   const last = list[list.length - 1];
   if (last && last[0] === domain && startSec - (last[1] + last[2]) <= SESSION_GAP_SECONDS && startSec >= last[1]) {
     last[2] = Math.max(last[2], Math.round(startSec + seconds - last[1]));
   } else {
     list.push([domain, Math.round(startSec), Math.round(seconds)]);
   }
-  await chrome.storage.local.set({ [key]: list });
+  return list;
 }
 
 /** Session logs for the given day keys; days that have none are absent from the result. */

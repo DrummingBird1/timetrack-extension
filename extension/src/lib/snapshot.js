@@ -8,6 +8,7 @@
 
 import { isTrackableHost, cleanTagName } from './utils.js';
 import { CATEGORY_DEFS } from './categories.js';
+import { withParts } from './record.js';
 import { SUPPORTED_LANGS } from './i18n.js';
 
 const MAX_DAY_SECONDS = 100000;        // a day is 86,400 s (90,000 on a DST day); one domain can't exceed it
@@ -62,11 +63,15 @@ export function cleanDay(raw) {
   let dropped = 0;
   for (const [domain, rec] of Object.entries(raw.domains)) {
     if (!isTrackableHost(domain) || !isObj(rec) || !isNum(rec.t, MAX_DAY_SECONDS)) { dropped++; continue; }
-    const out = { t: rec.t, v: isNum(rec.v, 1e6) ? rec.v : 0 };
+    /** @type {any} */
+    let out = { t: rec.t, v: isNum(rec.v, 1e6) ? rec.v : 0 };
     if (isObj(rec.dh)) {
       const dh = {};
       for (const [hour, secs] of Object.entries(rec.dh)) if (/^(?:\d|1\d|2[0-3])$/.test(hour) && isNum(secs, MAX_HOUR_SECONDS)) dh[hour] = secs;
       if (Object.keys(dh).length) out.dh = dh;
+    }
+    if (isNum(rec.w, MAX_DAY_SECONDS) || isNum(rec.g, MAX_DAY_SECONDS)) {
+      out = withParts(out, isNum(rec.w, MAX_DAY_SECONDS) ? rec.w : 0, isNum(rec.g, MAX_DAY_SECONDS) ? rec.g : 0);
     }
     domains[domain] = out;
   }
@@ -78,7 +83,9 @@ export function cleanDay(raw) {
     hours = new Array(24).fill(0);
     for (const rec of Object.values(domains)) for (const [h, s] of Object.entries(rec.dh || {})) hours[Number(h)] += s;
   }
-  return { day: { domains, hours }, dropped };
+  const bg = {};
+  if (isObj(raw.bg)) for (const [site, secs] of Object.entries(raw.bg)) if (isTrackableHost(site) && isNum(secs, MAX_DAY_SECONDS)) bg[site] = secs;
+  return { day: { domains, hours, ...(Object.keys(bg).length ? { bg } : {}) }, dropped };
 }
 
 function cleanSessions(raw, validDays) {
@@ -125,6 +132,7 @@ function coerce(path, value, def) {
   if (path === 'reportFrequency') return ['off', 'weekly', 'monthly'].includes(value) ? value : undefined;
   if (path === 'focus.mode') return value === 'block' || value === 'allow' ? value : undefined;
   if (path === 'weekStart') return Number.isInteger(value) && value >= 0 && value <= 6 ? value : undefined;
+  if (path === 'media.maxMinutes') return Number.isInteger(value) && value >= 0 && value <= 1440 ? value : undefined;
   if (path === 'retentionDays') return value === 0 || (Number.isInteger(value) && value >= 7 && value <= 3650) ? value : undefined;
   if (typeof def === 'boolean') return typeof value === 'boolean' ? value : undefined;
   if (typeof def === 'number') return isNum(value, 1e6) ? value : undefined;
@@ -147,7 +155,7 @@ function coerce(path, value, def) {
     }
     return out;
   }
-  if (isObj(def)) {                                              // the focus sub-object
+  if (isObj(def)) {                                              // the focus and media sub-objects
     if (!isObj(value)) return undefined;
     const out = {};
     for (const [k, d] of Object.entries(def)) {
