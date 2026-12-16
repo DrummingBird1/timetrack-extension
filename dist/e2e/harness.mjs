@@ -144,7 +144,9 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir,
     async close() { await browser.close(); },
   };
 
-  // The extension opens a welcome tab on first install; it is noise for tests.
+  // The extension opens a welcome tab on first install; it is noise for tests. It also marks the moment the
+  // install step has saved its language: a test that saves settings earlier could have them overwritten.
+  await browser.waitForTarget((t) => t.url().includes('#welcome'), { timeout: 5000 }).catch(() => {});
   for (const p of await browser.pages()) {
     if (p.url().includes('#welcome')) await p.close();
   }
