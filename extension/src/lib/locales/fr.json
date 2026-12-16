@@ -804,5 +804,8 @@
   "confirm.deleteSite": "Supprimer tout ce qui est enregistré sur {d} sur cet appareil ? Les sauvegardes existantes le contiendront encore et le temps des autres appareils est conservé.",
   "detail.deleted": "L'historique a été supprimé sur {n} jours. Vous pouvez annuler tant que cette fenêtre est ouverte.",
   "detail.undoDelete": "Annuler la suppression",
-  "detail.restored": "Historique de {d} restauré"
+  "detail.restored": "Historique de {d} restauré",
+  "rate.text": "TimeTrack vous est utile ? Une note dans la boutique aide les autres à le trouver. Nous ne demandons qu'une fois.",
+  "rate.yes": "Noter dans la boutique",
+  "rate.no": "Non merci"
 }

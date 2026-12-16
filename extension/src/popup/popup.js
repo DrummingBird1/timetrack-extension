@@ -1,4 +1,4 @@
-import { getDays, getPending, getSettings, updateSettingsList } from '../lib/storage.js';
+import { getDays, getLocalIndex, getMeta, getPending, getSettings, saveMeta, updateSettingsList } from '../lib/storage.js';
 import {
   rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy, ruleCovers,
 } from '../lib/utils.js';
@@ -7,6 +7,7 @@ import { barChart } from '../lib/charts.js';
 import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
 import { hasFaviconApi } from '../lib/platform.js';
+import { ratingUrl, shouldAskRating } from '../lib/rating.js';
 import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
 /** @type {(id: string) => any} */
@@ -245,6 +246,20 @@ $('openDashboard').addEventListener('click', () => {
   window.close();
 });
 
+/** Ask for a rating once. Either button is a final answer. */
+async function renderRating() {
+  const url = ratingUrl({ id: chrome.runtime.id, manifest: chrome.runtime.getManifest() });
+  if (!shouldAskRating({ meta: await getMeta(), index: await getLocalIndex(), url })) return;
+  const answer = async (open) => {
+    $('rateCard').classList.add('hidden');
+    await saveMeta({ ratingAnswered: Date.now() });
+    if (open) { await chrome.tabs.create({ url }); window.close(); }
+  };
+  $('rateYes').addEventListener('click', () => answer(true));
+  $('rateNo').addEventListener('click', () => answer(false));
+  $('rateCard').classList.remove('hidden');
+}
+
 // If real favicons were enabled but the optional `favicon` permission was later
 // revoked from Chrome, fall back to generated avatars so icons never break.
 async function ensureFaviconPermission() {
@@ -261,6 +276,7 @@ async function init() {
   await applyLang();
   await render();
   await renderFocus();
+  await renderRating();
 }
 
 init();

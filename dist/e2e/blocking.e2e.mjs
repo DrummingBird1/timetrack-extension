@@ -67,7 +67,7 @@ test('blocked hours: added on the screen, they close an open tab; removing them 
   await onBlockPage(tab);
   await waitFor(async () => (await text(tab, '#title').catch(() => '')) === 'Closed for now');
   assert.match(await text(dash, '#hoursList'), /localhost · every day/);
-  await dash.click('#hoursList .x');
+  await dash.$eval('#hoursList .x', (b) => /** @type {any} */ (b).click());      // the list may be redrawn right now
   await waitFor(() => tab.url() === site, { message: 'the page again' });
   await tab.close(); await dash.close();
   assert.deepEqual(ext.errors, []);

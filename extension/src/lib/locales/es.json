@@ -804,5 +804,8 @@
   "confirm.deleteSite": "¿Borrar todo lo registrado sobre {d} en este dispositivo? Las copias existentes lo seguirán conteniendo y el tiempo de otros dispositivos se conserva.",
   "detail.deleted": "Se borró el historial de {n} días. Puedes deshacerlo hasta que cierres esta ventana.",
   "detail.undoDelete": "Deshacer",
-  "detail.restored": "Historial de {d} restaurado"
+  "detail.restored": "Historial de {d} restaurado",
+  "rate.text": "¿Te resulta útil TimeTrack? Una valoración en la tienda ayuda a otros a encontrarlo. Solo preguntamos una vez.",
+  "rate.yes": "Valorar en la tienda",
+  "rate.no": "No, gracias"
 }

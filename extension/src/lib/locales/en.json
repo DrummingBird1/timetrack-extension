@@ -804,5 +804,8 @@
   "confirm.deleteSite": "Delete everything recorded about {d} on this device? Existing backups will still contain it, and time from other devices stays.",
   "detail.deleted": "The history was deleted from {n} days. You can undo this until you close this window.",
   "detail.undoDelete": "Undo",
-  "detail.restored": "History of {d} restored"
+  "detail.restored": "History of {d} restored",
+  "rate.text": "Is TimeTrack useful to you? A rating in the store helps others find it. We ask only once.",
+  "rate.yes": "Rate in the store",
+  "rate.no": "No, thanks"
 }
