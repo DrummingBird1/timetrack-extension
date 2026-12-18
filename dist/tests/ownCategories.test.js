@@ -135,3 +135,15 @@ test('the queue holds only sites nobody has decided on; suggestions come from th
     ['acme.com', ''], ['ac.com', ''],
   ]) assert.equal(cat.suggestCategory(domain), expected, domain);
 });
+
+test('with the rule lock on, a loosening received from another device waits like one made here', async () => {
+  await storage.saveSettings({ lock: { delay: '1h' } });
+  await storage.saveTag({ name: 'Games', domains: ['game.com', 'play.com'], weekly: 0, daily: 30 });
+  await storage.updateSettingsList('blockedHours', () => [{ days: [0, 1, 2, 3, 4, 5, 6], from: '09:00', to: '17:00', sites: [], categories: [], tags: ['Games'] }]);
+  await storage.startSharing();
+  const far = 1e13;
+  await storage.applyShared({ cats: {}, tags: { Games: { on: true, at: far, by: '' } }, members: { Games: { 'play.com': { on: false, at: far, by: '' } } }, clock: far });
+  const s = await storage.getSettings();
+  assert.deepEqual([...s.tags.Games].sort(), ['game.com', 'play.com'], 'play.com stays in the tag for now');
+  assert.ok((await storage.getPending()).some((p) => p.path === 'tags' && p.entry === 'Games'), 'and the change waits');
+});

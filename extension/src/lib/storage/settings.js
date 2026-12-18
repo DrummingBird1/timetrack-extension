@@ -147,7 +147,7 @@ export async function writeSettingsUnlocked(next, { renamed, confirmed = false }
 }
 
 /** The waiting list with this change in it. Asking again for what already waits doesn't start the wait over. */
-async function queue({ later, tightened }, delay, renamed, now = Date.now()) {
+export async function queue({ later, tightened }, delay, renamed, now = Date.now()) {
   const stored = (await chrome.storage.local.get(K.PENDING))[K.PENDING] || [];
   const waiting = renamed ? stored.map((change) => renameInChange(change, renamed)) : stored;
   const again = (change) => waiting.find((p) => sameTarget(p, change) && canonicalJSON(p.value ?? null) === canonicalJSON(change.value ?? null));
