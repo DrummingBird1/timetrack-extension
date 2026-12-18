@@ -12,6 +12,7 @@ all, copy, paste.
 | `description-ru.txt` | Russian | edited by hand |
 | `description-es.txt` | Spanish | edited by hand |
 | `description-fr.txt` | French | edited by hand |
+| `firefox/description-<lang>.txt` | the same six, for Firefox (AMO) | edited by hand |
 
 Only the long description is pasted by hand. The title and the short summary come from the
 package itself (`extension/_locales/<lang>/messages.json`), and the screenshots are in
@@ -19,5 +20,9 @@ package itself (`extension/_locales/<lang>/messages.json`), and the screenshots 
 
 English is the primary text: it is written in the "Detailed description" section of `../STORE_LISTING.md`,
 and `node dist/tools/listing-text.mjs` turns it into `description-en.txt`. The other five files follow the
-same structure (an intro, then the same titled `■` sections with `•` bullets); `dist/tests/docs.test.js`
-checks that, and that `description-en.txt` is not stale.
+same structure: one opening line, sections titled with an emoji and made of `•` bullets, then Privacy,
+"New in <version>" and the Links block. Edge Add-ons takes the same files as Chrome. Firefox has its own set in
+`firefox/`, because some features differ there. `dist/tests/docs.test.js` checks, for both sets, that every
+`_locales` language has a file, that the structure matches English, that every link is there and that there is
+no Markdown, and that `description-en.txt` is not stale. The store form fields (website, support, privacy) are
+listed in `../STORE_LISTING.md`.

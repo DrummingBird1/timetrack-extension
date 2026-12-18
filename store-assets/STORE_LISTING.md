@@ -21,9 +21,16 @@ confirmed [live in the Store](https://chromewebstore.google.com/detail/icdbdpbai
   offers languages that exist under `extension/_locales/`, and each one needs its own
   detailed description (below). Screenshots can be localized per language too:
   `screenshots/he/*` for Hebrew, `screenshots/en/*` for the others.
-- **Website / support:** https://github.com/DrummingBird1/timetrack-extension
-- **Privacy policy URL:** https://drummingbird1.github.io/timetrack-extension/ ✅ **live**
-  (hosted on GitHub Pages; contains no personal data). It must be redeployed
+- **Publisher:** Solvaris.
+- **Form fields** (the same addresses are in the Links block of every description):
+
+  | Field | Chrome Web Store | Edge Add-ons | Firefox (AMO) | Address |
+  |-------|------------------|--------------|---------------|---------|
+  | Website | Store listing → Homepage URL | Properties → Website URL | Homepage | https://solvaris-website.pages.dev/projects/timetrack/ |
+  | Support | Store listing → Support URL | Properties → Support contact | Support website | https://github.com/DrummingBird1/timetrack-extension/issues |
+  | Privacy policy | Privacy → Privacy policy URL | Properties → Privacy policy URL | Privacy policy (the text, see `FIREFOX_LISTING.md`) | https://drummingbird1.github.io/timetrack-extension/#privacy |
+
+  The privacy page is hosted on GitHub Pages and holds no personal data. It must be redeployed
   (merge to `main` → `pages.yml`) so it matches the current policy text before you submit.
 
 ### Short description (≤132 chars)
@@ -41,24 +48,27 @@ language's summary is 60-132 characters.
 Plain text: the Store's description box has no Markdown. English is written here and is the primary text;
 `listing-text/description-en.txt` is generated from it with `node dist/tools/listing-text.mjs`, and
 `docs.test.js` fails if it goes stale. Every other language is its own plain-text file by language code,
-`listing-text/description-<lang>.txt` (`he`, `ar`, `ru`, `es`, `fr`), edited by hand and kept to the same
-structure (an intro, then the same titled sections and bullets); the test checks that.
+`listing-text/description-<lang>.txt` (`he`, `ar`, `ru`, `es`, `fr`), translated in full and kept to the same
+structure: one opening line, sections titled with an emoji and made of `•` bullets, then Privacy, "New in
+<version>" and the Links block (the Solvaris page, the Solvaris site, the privacy policy, support, Ko-fi, Buy Me
+a Coffee and Patreon). The same text is pasted into Edge Add-ons. Firefox has its own set in
+`listing-text/firefox/`. `docs.test.js` checks the structure, the links and that there is no Markdown.
 
 **English**
 
-> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, to a place you control.
+> TimeTrack shows where your time online really goes, for anyone who wants to spend it better. It works on your device, with no account, and nothing leaves it unless you turn on a backup or sync to a place you control.
 >
-> ■ TRACKING & INSIGHTS
+> ⏱️ TRACKING & INSIGHTS
 > • Time you can trust: the site in front of you counts while you use it, and also while you watch or listen without touching anything. A locked screen, a sleeping computer and a window behind others don't count
 > • Every total shows how it was counted: active, watching or unsure. Strict counting leaves the unsure part out
 > • Smart categories for about a thousand popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
 > • Categories of your own, with a name, colour and score, and a short list of sites without a category that you sort with one click
 > • Weekday × hour heatmap, plain-language insights (late-night use, new sites, your most productive hour) and a comparison of any two date ranges
 > • Year and all-time views by month, a map of the last 12 months, and deleting one site's history with Undo
-> • Per-site drill-down with daily and hourly timelines, and an optional visit log
+> • Per-site details with daily and hourly timelines, and an optional visit log
 > • A Sites tab built for big histories: search everything, pin sites, merge a renamed site, and categorize, limit or untrack many at once
 >
-> ■ GOALS & FOCUS
+> 🎯 GOALS & FOCUS
 > • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
 > • Choose what a limit does: only notify, or close the site until it resets, with a few "5 more minutes" a day if you allow them
 > • Blocked hours for sites, categories or tags, also past midnight
@@ -67,32 +77,49 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedule sessions, use strict mode or take a 10-minute pass
 > • Achievements for streaks, focus sessions and more, kept on your device only
 >
-> ■ MAKE IT YOURS
+> 🧩 MAKE IT YOURS
 > • Tags: group sites your own way (Work, Study…) with a time-by-tag view, daily limits and weekly budgets; rename or edit them any time
 > • Command palette (Ctrl/Cmd+K): jump to any screen or site, or run an action from the keyboard
 > • Weekly or monthly HTML reports, saved to a folder you choose or downloaded on demand
 >
-> ■ YOUR COMPUTERS TOGETHER
-> • Optional sync between your own computers, off by default: through your WebDAV folder, a folder that Dropbox, Drive or a similar service keeps in step, or Google sync
+> 💻 YOUR COMPUTERS TOGETHER
+> • Optional sync between your own computers, off by default: through your WebDAV server, a folder that Dropbox, Drive or a similar service keeps in step, or your browser's sync (your Google account in Chrome)
 > • Time, tags and categories appear together, and limits, budgets and goals count the total
 > • See what each computer would bring before you connect; stop or remove one at any time, or disconnect and delete this computer's files from the shared place
 > • History that two computers share, such as the same backup restored on both, is counted once; sync follows your backup encryption
-> • Google sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
+> • Browser sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
 >
-> ■ BACKUP & YOUR DATA
-> • Back up to your Google account, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
-> • Verify a backup without restoring it, preview a cloud or server restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
+> 💾 BACKUP & YOUR DATA
+> • Back up to your browser's sync storage, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
+> • Verify a backup without restoring it, preview a restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
 > • Import history files from other trackers (common JSON and CSV exports, including RescueTime-style files) and see what is in them first; export JSON or CSV any time
 >
-> ■ PRIVATE BY DESIGN
-> • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally, so no domain you visit leaves your device
-> • No required access to any website; access to your own backup server is optional and asked for only when you press its button
-> • Your history is kept until you delete it, or for a period you choose
->
-> ■ FOR EVERYONE
+> 🌍 FOR EVERYONE
 > • Six languages with live switching: Hebrew, English, Arabic, Russian, Spanish, French (right-to-left supported)
 > • Light and dark themes, keyboard shortcuts, keyboard and screen-reader accessibility, and a short first-run setup
 > • Built with the help of AI and reviewed by the developer
+>
+> 🔒 PRIVACY
+> • Your history stays on your device. No account, no analytics, no remote code, no third-party trackers
+> • Site icons are drawn on your device, so no site you visit is sent anywhere
+> • No required access to any website; access to your own backup server is optional and asked for only when you press its button
+> • Your history is kept until you delete it, or for a period you choose. The full policy is linked below
+>
+> ✨ NEW IN 3.0.0
+> • Watching counts: video or sound in the window you use counts even when you don't touch anything, and every total shows how it was counted
+> • Limits can close a site, with blocked hours and an optional rule lock
+> • Categories of your own, a year view and a map of the last 12 months
+> • Import history from other trackers, and a "What's new" page after every update
+> • History is kept until you delete it, and time is saved every 30 seconds
+>
+> 🔗 LINKS
+> • TimeTrack on the Solvaris site: https://solvaris-website.pages.dev/projects/timetrack/
+> • Solvaris: https://solvaris-website.pages.dev/
+> • Privacy policy: https://drummingbird1.github.io/timetrack-extension/#privacy
+> • Help and bug reports: https://github.com/DrummingBird1/timetrack-extension/issues
+> • Support the project on Ko-fi: https://ko-fi.com/solvaris1
+> • Buy Me a Coffee: https://buymeacoffee.com/solvaris
+> • Patreon: https://www.patreon.com/c/Solvaris
 
 ---
 

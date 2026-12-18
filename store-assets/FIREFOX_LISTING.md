@@ -2,52 +2,21 @@
 
 For TimeTrack 3.0.0. What was and wasn't checked in a real Firefox is in
 [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md). The package is `dist/timetrack-firefox-v3.0.0.zip` (`node dist/build-firefox.mjs`).
-Name and summary come from the package (`_locales`). The texts below are English only; the Chrome
-descriptions in `listing-text/` name folders and Google sync, so don't paste them here.
+Name and summary come from the package (`_locales`). The descriptions are in `listing-text/firefox/`, one per
+language; the Chrome ones in `listing-text/` name folders and Google sync, so don't paste them here.
 
 - **Add-on ID:** `timetrack@drummingbird1.github.io`
 - **Compatibility:** Firefox 140 or later, desktop only (leave Android off).
-- **Homepage / support:** https://github.com/DrummingBird1/timetrack-extension
+- **Homepage:** https://solvaris-website.pages.dev/projects/timetrack/
+- **Support website:** https://github.com/DrummingBird1/timetrack-extension/issues
 - **Privacy policy:** AMO asks for the text itself; use the section below.
 
 ## Description
 
-> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, and allow it in Firefox.
->
-> ■ TRACKING & INSIGHTS
-> • Time you can trust: the site in front of you counts while you use it, and also while you watch or listen without touching anything. A locked screen and a sleeping computer don't count
-> • Every total shows how it was counted: active, watching or unsure
-> • Smart categories for hundreds of popular sites, all editable, categories of your own, and a 0–100 focus score with a weekly trend
-> • A year view by month, a map of the last 12 months, and deleting one site's history with Undo
-> • Weekday × hour heatmap, plain-language insights and a comparison of any two date ranges
-> • Per-site drill-down with daily and hourly timelines, and an optional visit log
-> • Search, pin, merge, categorize, limit or untrack many sites at once
->
-> ■ GOALS & FOCUS
-> • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
-> • Choose what a limit does: only notify, or close the site until it resets, with a few "5 more minutes" a day if you allow them
-> • Blocked hours for sites, categories or tags, and an optional rule lock: loosening a rule waits 10 minutes, an hour or until tomorrow. You can always remove the extension
-> • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedules, strict mode and a 10-minute pass
->
-> ■ MAKE IT YOURS
-> • Tags, a command palette (Ctrl/Cmd+K), achievements, and downloadable HTML summary reports
->
-> ■ YOUR COMPUTERS TOGETHER
-> • Optional sync between your own computers, off by default, through your WebDAV server or Firefox Sync
-> • Limits, budgets and goals count the total; history two computers share is counted once
-> • Firefox Sync has little room: only recent days are synced there, and the cloud backup then keeps less
->
-> ■ BACKUP & YOUR DATA
-> • Scheduled backup to Firefox Sync, your own HTTPS server or a WebDAV server with version history, with optional AES-256 encryption
-> • Verify and preview backups, undo a replace, import history files from other trackers (common JSON and CSV layouts), export JSON or CSV any time
->
-> ■ PRIVATE BY DESIGN
-> • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally
-> • No required access to any website; access to your own backup server is optional
->
-> ■ FOR EVERYONE
-> • Six languages (Hebrew, English, Arabic, Russian, Spanish, French), right-to-left support, light and dark themes, keyboard and screen-reader accessibility
-> • Built with the help of AI and reviewed by the developer
+Paste `listing-text/firefox/description-<lang>.txt` for each language (English is the default; add Hebrew, Arabic,
+Russian, Spanish and French). It is plain text: AMO keeps the line breaks and makes the addresses links, so it needs no
+HTML. Same structure as the Chrome text: one opening line, emoji-titled sections of `•` bullets, Privacy, "New in
+<version>" and the Links block. `docs.test.js` checks the structure, the links and that there is no Markdown.
 
 ## Data collection (declared in the manifest)
 

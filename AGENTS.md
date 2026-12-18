@@ -124,10 +124,12 @@ which only resolves once the file exists on `main`.
 
 0. **Iron rule — descriptions.** The extension's descriptions are always the most up-to-date account of what
    it offers, and are formatted and ordered: the short descriptions (`extension/_locales/*/messages.json`, ≤132
-   characters), the detailed ones (English in `store-assets/STORE_LISTING.md`: an intro, then titled "■"
-   sections of one-line "•" bullets; regenerate `listing-text/description-en.txt` with
-   `node dist/tools/listing-text.mjs`; the other five languages are hand-edited
-   `listing-text/description-<lang>.txt` files with the same structure), the six READMEs' feature lists and
+   characters), the detailed ones (English in `store-assets/STORE_LISTING.md`: one opening line, then sections
+   titled with an emoji and made of one-line "•" bullets, then Privacy, "New in <version>" (3-5 lines) and the
+   Links block: the Solvaris page and site, the privacy policy, support, Ko-fi, Buy Me a Coffee and Patreon;
+   regenerate `listing-text/description-en.txt` with `node dist/tools/listing-text.mjs`; the other five
+   languages are full translations in `listing-text/description-<lang>.txt`, and Firefox has its own six in
+   `listing-text/firefox/`), the six READMEs' feature lists and
    the site copy. Before every release re-read them against what the extension now
    does, fix what is stale, then bump the `descriptions-reviewed-for` marker in `STORE_LISTING.md`;
    `docs.test.js` fails until the marker equals the manifest version and the descriptions keep their shape.
