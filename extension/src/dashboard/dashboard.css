@@ -538,3 +538,10 @@ input[type="color"] { width: 38px; height: 36px; padding: 3px; background: var(-
 .tl-cat, .cat-pill { background: color-mix(in srgb, var(--c) 14%, transparent); color: color-mix(in srgb, var(--c) 45%, var(--text)); }
 .cat-text { color: color-mix(in srgb, var(--c) 45%, var(--text)); font-weight: 600; }
 .support-more { margin-top: 10px; }
+
+/* Windows high contrast drops backgrounds, which is all a switch shows: draw its state with system colours. */
+@media (forced-colors: active) {
+  .switch-thumb { forced-color-adjust: none; background: CanvasText; }
+  .switch input:checked + .switch-track { forced-color-adjust: none; background: Highlight; border: 1px solid Highlight; }
+  .switch input:checked + .switch-track .switch-thumb { background: HighlightText; }
+}

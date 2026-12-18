@@ -206,3 +206,10 @@ body {
 
 /* Totals that include other devices say so */
 .devices-note { margin: 6px 14px 8px; font-size: 11px; line-height: 1.45; color: var(--text-dim); }
+
+/* Windows high contrast drops backgrounds, which is all a switch shows: draw its state with system colours. */
+@media (forced-colors: active) {
+  .switch-thumb { forced-color-adjust: none; background: CanvasText; }
+  .switch input:checked + .switch-track { forced-color-adjust: none; background: Highlight; border: 1px solid Highlight; }
+  .switch input:checked + .switch-track .switch-thumb { background: HighlightText; }
+}
