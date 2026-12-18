@@ -12,7 +12,7 @@ import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
-import { isUpdate } from './src/lib/releaseNotes.js';
+import { isUpdate, nextUpdateNote } from './src/lib/releaseNotes.js';
 import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
 import { runHourlyJobs } from './src/worker/jobs.js';
 import { focusView, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
@@ -305,7 +305,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   // closed. A reload of the same version (development) is not an update.
   const version = chrome.runtime.getManifest().version;
   if (isUpdate(details, version)) {
-    await saveMeta({ updateNote: { version, from: details.previousVersion, at: Date.now() } });
+    await saveMeta({ updateNote: nextUpdateNote((await getMeta()).updateNote, details.previousVersion, version, Date.now()) });
     chrome.tabs.create({ url: chrome.runtime.getURL('src/whatsnew/whatsnew.html') });
   }
   await init();

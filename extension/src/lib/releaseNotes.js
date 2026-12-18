@@ -35,8 +35,18 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-/** Whether an onInstalled event is a real update: a reload of the same version (development) is not. */
-export const isUpdate = (details, current) => details?.reason === 'update' && !!details.previousVersion && details.previousVersion !== current;
+/** Whether an onInstalled event is a real update: a reload of the same version (development) and a downgrade are not. */
+export const isUpdate = (details, current) =>
+  details?.reason === 'update' && !!details.previousVersion && compareVersions(details.previousVersion, current) < 0;
+
+/**
+ * The popup card's record after an update. A patch with no notes of its own shows the same notes again, so a card
+ * the person closed for them stays closed.
+ */
+export function nextUpdateNote(previous, from, version, at) {
+  const same = !!previous?.closed && releaseFor(from) !== null && releaseFor(from) === releaseFor(version);
+  return { version, from, at, ...(same ? { closed: true } : {}) };
+}
 
 /** The summary card stays in the popup after an update until it is closed. */
 export const showUpdateCard = (note, current) => !!note && note.version === current && !note.closed;

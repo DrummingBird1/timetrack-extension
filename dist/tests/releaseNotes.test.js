@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { freshStart, settle, sim } from './helpers/browser-sim.js';
-import { RELEASES, SUPPORT_LINKS, compareVersions, isUpdate, releaseFor, showUpdateCard, siteUrl } from '../../extension/src/lib/releaseNotes.js';
+import { RELEASES, SUPPORT_LINKS, compareVersions, isUpdate, nextUpdateNote, releaseFor, showUpdateCard, siteUrl } from '../../extension/src/lib/releaseNotes.js';
 import { SUPPORTED_LANGS } from '../../extension/src/lib/i18n.js';
 
 const root = new URL('../../', import.meta.url);
@@ -32,6 +32,12 @@ test('only a real update counts, and the summary stays until it is closed', () =
   assert.equal(isUpdate({ reason: 'update', previousVersion: '2.1.1' }, '3.0.0'), true);
   assert.equal(isUpdate({ reason: 'update', previousVersion: '3.0.0' }, '3.0.0'), false, 'a reload during development');
   assert.equal(isUpdate({ reason: 'install' }, '3.0.0'), false);
+  assert.equal(isUpdate({ reason: 'update', previousVersion: '3.0.1' }, '3.0.0'), false, 'a downgrade');
+  // A patch without notes of its own shows the same notes: a card closed for them stays closed.
+  assert.deepEqual(nextUpdateNote({ version: '3.0.0', closed: true }, '3.0.0', '3.0.1', 5), { version: '3.0.1', from: '3.0.0', at: 5, closed: true });
+  assert.deepEqual(nextUpdateNote({ version: '3.0.0' }, '3.0.0', '3.0.1', 5), { version: '3.0.1', from: '3.0.0', at: 5 });
+  assert.deepEqual(nextUpdateNote({ version: '2.1.1', closed: true }, '2.1.1', '3.0.0', 5), { version: '3.0.0', from: '2.1.1', at: 5 }, 'new notes show again');
+  assert.deepEqual(nextUpdateNote(undefined, '2.1.1', '3.0.0', 5), { version: '3.0.0', from: '2.1.1', at: 5 });
   assert.equal(isUpdate({ reason: 'chrome_update', previousVersion: '2.1.1' }, '3.0.0'), false);
   assert.equal(showUpdateCard({ version: '3.0.0' }, '3.0.0'), true);
   assert.equal(showUpdateCard({ version: '3.0.0', closed: true }, '3.0.0'), false);
