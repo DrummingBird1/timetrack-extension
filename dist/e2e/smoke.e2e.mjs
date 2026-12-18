@@ -46,7 +46,7 @@ test('popup renders on an empty profile without errors', async () => {
   const popup = await ext.openPage('src/popup/popup.html');
   await popup.waitForSelector('#todayTotal');
   assert.ok((await popup.$eval('#todayTotal', (e) => e.textContent)).length > 0);
-  assert.ok(await popup.$('#weekChart svg'), 'weekly chart rendered');
+  assert.ok(await popup.waitForSelector('#weekChart svg', { timeout: 10_000 }).catch(() => null), 'weekly chart rendered');
   assert.deepEqual(ext.errors, []);
   await popup.close();
 });

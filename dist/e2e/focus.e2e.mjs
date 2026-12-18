@@ -12,6 +12,8 @@ after(async () => { await ext?.close(); await server?.close(); });
 beforeEach(async () => { await ext.reset(); });
 
 const hostUrl = () => `http://localhost:${server.port}/`;
+// Puppeteer sometimes never settles close() for a tab that has just navigated by itself; the tab is gone either way.
+const closeTab = (tab) => Promise.race([tab.close(), sleep(5000)]);
 
 test('popup: a focus session can be started and ended', async () => {
   const popup = await ext.openPage('src/popup/popup.html');
@@ -64,7 +66,8 @@ test('focus mode (block list): a blocked domain is redirected to the block page,
 
   await tab.click('#endBtn');
   await waitFor(async () => (await ext.message('getFocus')).active === false, { message: 'session ended from the block page' });
-  await tab.close();
+  await waitFor(() => tab.url().startsWith(hostUrl()), { message: 'the tab goes back to the site' });
+  await closeTab(tab);
 });
 
 test('focus mode (allow list): only allowed domains get through', async () => {
