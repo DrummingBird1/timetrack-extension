@@ -76,7 +76,7 @@ test('a locked screen and another window never count', () => {
 
 test('an excluded site is not even kept in the open segment', () => {
   const r = run().at(0, { excluded: true, domain: 'secret.com' });
-  assert.ok(!JSON.stringify(r.state).includes('secret.com'));
+  assert.doesNotMatch(JSON.stringify(r.state), /secret\.com/);
 });
 
 test('the stretch before going idle is marked, up to the idle threshold', () => {

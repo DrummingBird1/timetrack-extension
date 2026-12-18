@@ -180,7 +180,7 @@ try {
   });
 
   await check('the background page is stopped and the next event continues the count', async () => {
-    const stopped = await m.chrome(`const ext = WebExtensionPolicy.getByID(${JSON.stringify(ID)}).extension; return ext.terminateBackground({ ignoreDevToolsAttached: true, disableResetIdleForTest: true }).then(() => ext.backgroundState);`);
+    const stopped = await m.chrome(`const ext = WebExtensionPolicy.getByID(arguments[0]).extension; return ext.terminateBackground({ ignoreDevToolsAttached: true, disableResetIdleForTest: true }).then(() => ext.backgroundState);`, [ID]);
     const before = (await inProbe(() => call('getLocalDay', dayKey()))).domains['video.test'].t;
     const from = performance.now();
     await sleep(40000);
@@ -237,7 +237,7 @@ try {
       assert.equal(total((await call('exportAll')).days) >= total(snap.days), true);
     });
   });
-  const errors = await m.chrome(`return Services.console.getMessageArray().filter((x) => x instanceof Ci.nsIScriptError && !(x.flags & 1) && String(x.sourceName).includes(${JSON.stringify(UUID)})).map((x) => x.errorMessage + ' ' + x.sourceName + ':' + x.lineNumber);`);
+  const errors = await m.chrome(`return Services.console.getMessageArray().filter((x) => x instanceof Ci.nsIScriptError && !(x.flags & 1) && String(x.sourceName).includes(arguments[0])).map((x) => x.errorMessage + ' ' + x.sourceName + ':' + x.lineNumber);`, [UUID]);
   await check('no errors from the extension in the browser log', () => { assert.deepEqual([...new Set(errors)].filter((e) => !/context (unloaded|is inactive)/.test(e)), []); });        // those come from the pages this check closes
   await m.send('Marionette:Quit', { flags: ['eForceQuit'] }).catch(() => {});
 } catch (e) { failed++; console.error(e); } finally {

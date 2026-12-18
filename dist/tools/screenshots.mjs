@@ -115,7 +115,7 @@ try {
     const target = await ext.browser.waitForTarget((x) => x.url().endsWith('/src/blocked/blocked.html'));
     const block = await target.page();
     await block.setViewport(SIZE);
-    await block.waitForFunction(() => document.querySelector('#msg').textContent.includes('youtube.com'));
+    await block.waitForFunction(() => /\byoutube\.com\b/.test(document.querySelector('#msg').textContent));
     await pause(900);
     await shot(block, '05-time-limit.jpg');
     await block.close();

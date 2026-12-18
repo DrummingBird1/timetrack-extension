@@ -223,9 +223,21 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   refresh();
 });
 
+// WINDOW_ID_NONE alone does not mean the browser lost focus: Linux window managers send it around a switch
+// between two Chrome windows (before or after the new window's id), and headless Chrome on Linux sends nothing
+// after it. So ask Chrome, now and once more when the switch has settled.
+const FOCUS_SETTLE_MS = 1000;
+/** @type {any} */
+let focusRecheck;
 chrome.windows.onFocusChanged.addListener(async (winId) => {
   signals ||= await readSignals(await getSettings());
-  signals = { ...signals, focused: winId !== chrome.windows.WINDOW_ID_NONE };
+  let focused = true;
+  if (winId === chrome.windows.WINDOW_ID_NONE) {
+    try { focused = !!(await chrome.windows.getLastFocused())?.focused; } catch { focused = false; }
+    clearTimeout(focusRecheck);
+    focusRecheck = setTimeout(() => { refresh({ ask: true }).catch(() => {}); }, FOCUS_SETTLE_MS);
+  }
+  signals = { ...signals, focused };
   refresh();
 });
 

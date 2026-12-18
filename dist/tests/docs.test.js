@@ -155,7 +155,7 @@ for (const store of ['chrome', 'firefox']) {
     assert.ok(reference.sections.length >= 6, 'the English description should have at least six sections');
     const titles = reference.sections.map((lines) => lines[0]);
     assert.match(titles.at(-3), /^🔒 /, 'third from the end: the Privacy section');
-    assert.match(titles.at(-2), new RegExp(`^✨ .*${manifestVersion().replace(/\./g, '\\.')}`), 'second from the end: "New in <current version>"');
+    assert.ok(titles.at(-2).startsWith('✨ ') && titles.at(-2).includes(manifestVersion()), 'second from the end: "New in <current version>"');
     assert.match(titles.at(-1), /^🔗 /, 'last: the Links section');
     const news = reference.sections.at(-2).length - 1;
     assert.ok(news >= 3 && news <= 5, `"New in" has 3 to 5 lines, not ${news}`);

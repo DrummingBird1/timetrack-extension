@@ -157,6 +157,21 @@ test('a window in the background stops counting, and its sound is recorded apart
   near(sim.local._store.get(`ttt_day_${DAY}`).bg['example.com'], 300, 2);
 });
 
+// Linux window managers send WINDOW_ID_NONE around a switch between two Chrome windows, before or after the
+// new window's id, and headless Chrome on Linux sends nothing more. The browser still has a window in front.
+for (const [name, events] of [['the new window, then none', [2, -1]], ['none, and nothing after it', [-1]]]) {
+  test(`switching to another Chrome window keeps counting: ${name} (was 0 s until the next tick)`, async () => {
+    await freshStart(NOON);
+    sim.tab.audible = true;
+    await send('flush');
+    for (const id of events) await sim.events.focus.fire(id);
+    await settle();
+    await pass(10);
+    await send('flush');
+    near(stored(DAY).t, 10, 1.5);
+  });
+}
+
 test('a muted tab is not watching, and its sound is not recorded from the background', async () => {
   // Chrome keeps `audible` true for a tab the person muted; nothing can be heard there.
   await freshStart(NOON, settings({ media: { background: true } }));
