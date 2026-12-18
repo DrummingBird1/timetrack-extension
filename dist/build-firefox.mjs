@@ -29,6 +29,7 @@ const ROOT = join(DIST, "..");
 const EXT = join(ROOT, "extension");
 const GECKO_ID = "timetrack@drummingbird1.github.io"; // proposed id, not registered on AMO yet
 const GECKO_MIN_VERSION = "140.0"; // data_collection_permissions needs Firefox 140
+const GECKO_ANDROID_MIN_VERSION = "142.0"; // ...and Firefox for Android 142 (addons-linter checks it)
 const GECKO_DATA_COLLECTION = { required: ["none"], optional: ["browsingActivity", "authenticationInfo"] };
 const SKIP = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
@@ -127,6 +128,7 @@ export function firefoxManifest(m) {
   for (const war of f.web_accessible_resources || []) delete war.use_dynamic_url; // Chrome-only key
   f.browser_specific_settings = {
     gecko: { id: GECKO_ID, strict_min_version: GECKO_MIN_VERSION, data_collection_permissions: GECKO_DATA_COLLECTION },
+    gecko_android: { strict_min_version: GECKO_ANDROID_MIN_VERSION },
   };
   return f;
 }

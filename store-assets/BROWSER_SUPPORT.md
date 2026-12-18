@@ -97,8 +97,10 @@ The computer was in use, so most of that time was "active"; a page watched with 
 - Removing the permission in the add-on manager (tested through the API only).
 - The E2E suite does not run in Firefox.
 
-`addons-linter` 10.16.0 on 2.1.0 (not repeated for 3.0.0): 0 errors, 48 warnings: 47 "unsafe assignment to innerHTML" (stored strings are escaped
-with `utils.esc()`, see `AGENTS.md`) and 1 about a manifest key and Firefox for Android, which isn't targeted.
+`addons-linter` (a dev dependency in `dist/`; `pnpm exec addons-linter timetrack-firefox-v<version>.zip`) 10.18.0 on 3.0.0:
+0 errors, 57 warnings, all "unsafe assignment to innerHTML": stored strings are escaped with `utils.esc()` (see
+`AGENTS.md`, and the hostile-strings tests in `safety.e2e.mjs`). The manifest sets the Firefox for Android minimum to
+142, which `data_collection_permissions` needs there.
 
 ## Recommendation
 
