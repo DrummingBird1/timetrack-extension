@@ -173,6 +173,22 @@ test('strict mode: a work phase cannot be ended or snoozed; a break can be ended
   await storage.saveSettings({ focus: { strict: false } });
 });
 
+test('strict mode: a break that ended while nobody looked is work again, so stopping is refused', async () => {
+  await storage.saveSettings({ focus: { mode: 'block', defaultMinutes: 10, breakMinutes: 1, cycles: 2, strict: true } });
+  await send({ type: 'startFocus' });
+  clock += 10 * 60_000 + 1000;                       // work #1 ends → break
+  assert.equal((await send({ type: 'getFocus' })).phase, 'break');
+  clock += 60_000 + 2000;                            // the break ended 2 s ago; nothing has looked since
+  const stop = await send({ type: 'stopFocus' });
+  assert.equal(stop.refused, true, 'work #2 is under way, and strict');
+  const f = await send({ type: 'getFocus' });
+  assert.equal(f.active, true);
+  assert.equal(f.phase, 'work');
+  clock += 11 * 60_000;                              // work #2 ends: the session is done
+  assert.equal((await send({ type: 'getFocus' })).active, false);
+  await storage.saveSettings({ focus: { strict: false } });
+});
+
 test('snooze: pauses blocking for a while, then blocking resumes', async () => {
   await storage.saveSettings({ focus: { mode: 'block', blockDomains: ['facebook.com'], blockCategories: [], defaultMinutes: 60, cycles: 1, strict: false } });
   tabsList = [{ id: 1, url: 'https://facebook.com/feed' }];

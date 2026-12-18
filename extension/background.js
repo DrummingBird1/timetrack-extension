@@ -371,7 +371,7 @@ async function handleMessage(raw, tabId) {
       return locked(() => startFocusSession(msg.minutes));
     case 'stopFocus':
       return locked(async () => {
-        const focus = await loadFocus();
+        const focus = await checkFocusExpiry();   // a phase that ended while the worker slept moves on first
         if (strictNow(focus)) return { active: true, refused: true };
         if (sessionLive(focus)) await logFocusSession(focus);
         focus.active = false;
@@ -441,7 +441,7 @@ async function checkFocusSchedule(settings) {
 
 async function startFocusSession(minutesArg) {
   const settings = await getSettings();
-  const running = await loadFocus();
+  const running = await checkFocusExpiry();
   if (strictNow(running)) return { ...focusView(running), refused: true };
   if (sessionLive(running)) await logFocusSession(running);
   const f = settings.focus;
@@ -477,7 +477,7 @@ async function startFocusSession(minutesArg) {
 
 // ---- keyboard shortcuts (chrome.commands) ----
 async function toggleFocusByCommand() {
-  const focus = await loadFocus();
+  const focus = await checkFocusExpiry();
   if (!sessionLive(focus)) { await startFocusSession(); return; }
   await setLang((await getSettings()).language || 'he');
   if (strictNow(focus)) {
