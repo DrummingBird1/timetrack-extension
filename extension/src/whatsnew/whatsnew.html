@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeTrack</title>
+  <link rel="stylesheet" href="whatsnew.css" />
+</head>
+<body>
+  <main class="card">
+    <img class="mark" src="../brand-mark.svg" alt="" width="56" height="56" />
+    <p class="kicker" id="kicker"></p>
+    <h1 id="title"></h1>
+    <p class="from" id="from" hidden></p>
+    <section id="added" hidden><h2 data-i18n="wn.added">חדש</h2><ul></ul></section>
+    <section id="changed" hidden><h2 data-i18n="wn.changed">השתנה</h2><ul></ul></section>
+    <section id="fixed" hidden><h2 data-i18n="wn.fixed">תוקן</h2><ul></ul></section>
+    <p class="links">
+      <a id="history" target="_blank" rel="noopener noreferrer" data-i18n="wn.history">היסטוריית הגרסאות המלאה</a>
+      <button class="link-btn" id="openDashboard" data-i18n="popup.openDashboard">פתח לוח בקרה מלא</button>
+    </p>
+    <footer class="support">
+      <h2 data-i18n="support.title">תמכו בפרויקט</h2>
+      <p class="support-links" id="supportLinks"></p>
+    </footer>
+  </main>
+  <script type="module" src="whatsnew.js"></script>
+</body>
+</html>

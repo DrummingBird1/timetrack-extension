@@ -108,6 +108,7 @@ export async function renderDevices() {
   for (const [id, box] of CHANNELS) $(`${box}Status`).textContent = merge.enabled ? channelLine(id, status.channels[id], names) : '';
   $('#devShrink').classList.toggle('hidden', !merge.enabled || !Object.values(status.channels).some((c) => c.error === 'SYNC_SHRINK'));
   renderPeers(status);
+  $('#devCatsOld').classList.toggle('hidden', !status.peers.length || !Object.keys(settings.customCategories).length);
 }
 
 // ---------------- doing things ----------------
@@ -205,7 +206,7 @@ function previewBody(preview) {
   if (preview.peers.length) parts.push(`<ul class="device-list">${preview.peers.map(previewPeer).join('')}</ul>`);
   else if (Object.values(preview.channels).some((c) => c.ok)) parts.push(`<p class="set-desc">${t('devices.previewNone')}</p>`);
   if (preview.categoryConflicts.length) {
-    const rows = preview.categoryConflicts.map((c) => t('devices.conflictRow', { site: c.domain, mine: categoryLabel(c.mine), theirs: categoryLabel(c.theirs) }));
+    const rows = preview.categoryConflicts.map((c) => t('devices.conflictRow', { site: c.domain, mine: categoryLabel(c.mine), theirs: c.theirsName || categoryLabel(c.theirs) }));
     parts.push(`<p class="set-desc">${t('devices.conflictCats')}</p><ul class="device-conflicts">${shortList(rows).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
   }
   if (preview.tagsCombined.length) parts.push(`<p class="set-desc">${esc(t('devices.tagsCombined', { list: shortList(preview.tagsCombined).join(', ') }))}</p>`);

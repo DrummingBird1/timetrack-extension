@@ -4,7 +4,5 @@ node_modules/
 *.zip
 .claude/
 
-# Store screenshots: only he/en are committed; the other languages are generated on demand
-store-assets/screenshots/*/
-!store-assets/screenshots/he/
-!store-assets/screenshots/en/
+# Older versions' packages and assets, in archive/<version>/ (the few files from before this rule stay tracked)
+archive/

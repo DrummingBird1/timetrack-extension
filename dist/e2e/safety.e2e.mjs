@@ -261,3 +261,28 @@ test('a service-worker restart does not restart the 60-minute backup alarm', asy
   const after = await alarms();
   assert.equal(after.ttt_backup, before.ttt_backup, 'its countdown was not restarted by the new worker');
 });
+
+test('deleting old history waits for an answer, and a wrong date is asked about', async () => {
+  const old = dayKey(addDays(new Date(), -400));
+  const recent = dayKey(addDays(new Date(), -1));
+  await ext.seed({ app: 'TimeTrack', version: 5, days: { [old]: mkDay({ 'a.example.com': { t: 60, v: 1 } }), [recent]: mkDay({ 'a.example.com': { t: 60, v: 1 } }) } });
+  await ext.saveSettings({ language: 'en', retentionDays: 365 });
+  const meta = (patch) => ext.run(async (url, p) => { await (await import(url)).saveMeta(p); }, `${ext.base}src/lib/storage.js`, patch);
+  await meta({ retentionAsk: true });
+  await ext.run(() => chrome.runtime.sendMessage({ type: 'prune' }));
+  assert.equal((await dayData()).idx.length, 2, 'nothing goes before the answer');
+
+  await openDashboard();
+  await page.waitForSelector('#retentionNote:not(.hidden)');
+  await page.click('#retentionContinue');                  // the harness accepts the confirmation
+  await page.waitForSelector('#retentionNote.hidden');
+  await waitFor(async () => (await dayData()).idx.length === 1, { message: 'the old day goes once the person chose that' });
+
+  await meta({ lastSeenAt: Date.now() - 60 * 86400000 });
+  await openDashboard();
+  await page.waitForSelector('#retentionNote:not(.hidden)');
+  assert.match(await page.$eval('#retentionNoteText', (e) => e.textContent), new RegExp(String(new Date().getFullYear())));
+  await page.click('#retentionContinue');
+  await page.waitForSelector('#retentionNote.hidden');
+  await ext.saveSettings({ retentionDays: 0 });
+});

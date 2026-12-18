@@ -9,6 +9,7 @@ import { getLocalDays, getLocalIndex } from './days.js';
 import { getMergeState } from './remote.js';
 import { prunableDays } from './maintenance.js';
 import { combineDay } from '../merge.js';
+import { strictDay, sumRecords } from '../record.js';
 
 /** Days that have data from this device or another one, sorted. */
 export async function getIndex() {
@@ -30,14 +31,20 @@ function renamed(record, aliases) {
     const name = Object.hasOwn(aliases, domain) ? aliases[domain] : domain;
     const into = domains[name];
     if (!into) { domains[name] = rec; continue; }
-    const dh = { ...into.dh };
-    for (const [h, s] of Object.entries(rec.dh || {})) dh[h] = (dh[h] || 0) + s;
-    domains[name] = { t: into.t + rec.t, v: (into.v || 0) + (rec.v || 0), ...(Object.keys(dh).length ? { dh } : {}) };
+    domains[name] = sumRecords(into, rec);
   }
   return { ...record, domains };
 }
 
+/** Strict counting is a way of looking at history, so it is applied here and never stored. */
 export async function getDays(keys) {
+  const days = await combinedDays(keys);
+  const settings = (await chrome.storage.local.get(K.SETTINGS))[K.SETTINGS];
+  if (!settings?.strictCounting) return days;
+  return Object.fromEntries(Object.entries(days).map(([key, day]) => [key, strictDay(day)]));
+}
+
+async function combinedDays(keys) {
   const local = await getLocalDays(keys);
   const { remoteIndex, aliases } = await getMergeState();
   const wanted = keys.filter((key) => remoteIndex[key]);

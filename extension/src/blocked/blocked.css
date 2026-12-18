@@ -7,11 +7,13 @@
   --accent: #6366f1;
   --accent-2: #8b5cf6;
   --danger: #ef4444;
+  --accent-text: #a5a8ff;    /* readable as text, unlike --accent and --danger */
+  --danger-text: #fca5a5;
 }
-:root[data-theme="light"] { --bg: #f3f4f9; --surface: #fff; --border: #e3e5ee; --text: #1a1a2b; --text-dim: #5f6178; }
+:root[data-theme="light"] { --bg: #f3f4f9; --surface: #fff; --border: #e3e5ee; --text: #1a1a2b; --text-dim: #5f6178; --accent-text: #4338ca; --danger-text: #b91c1c; }
 /* "auto" follows the system; an explicit Light/Dark setting (data-theme) wins over it. */
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme]) { --bg: #f3f4f9; --surface: #fff; --border: #e3e5ee; --text: #1a1a2b; --text-dim: #5f6178; }
+  :root:not([data-theme]) { --bg: #f3f4f9; --surface: #fff; --border: #e3e5ee; --text: #1a1a2b; --text-dim: #5f6178; --accent-text: #4338ca; --danger-text: #b91c1c; }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -32,7 +34,7 @@ body {
 h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
 .domain {
   display: inline-block; margin: 14px 0 6px; font-size: 15px; font-weight: 600;
-  color: var(--accent); background: rgba(99, 102, 241, 0.12);
+  color: var(--accent-text); background: rgba(99, 102, 241, 0.12);
   padding: 6px 16px; border-radius: 20px;
 }
 .msg { color: var(--text-dim); font-size: 14.5px; line-height: 1.6; margin-top: 6px; }
@@ -44,14 +46,14 @@ h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
 .timer-label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
-.actions { display: flex; gap: 10px; justify-content: center; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .btn {
   border: 1px solid var(--border); background: none; cursor: pointer;
   color: var(--text); font-family: inherit; font-size: 14px; font-weight: 600;
   padding: 12px 22px; border-radius: 12px; transition: 0.15s;
 }
-.btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
-.btn.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--danger); }
-.btn.danger:hover { background: var(--danger); color: #fff; }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent-text); }
+.btn.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--danger-text); }
+.btn.danger:hover { background: #dc2626; color: #fff; }
 
 [hidden] { display: none !important; }

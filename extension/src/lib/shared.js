@@ -14,7 +14,7 @@
 import { canonicalJSON } from './integrity.js';
 import { isDeviceId } from './snapshot.js';
 import { cleanTagName, isTrackableHost } from './utils.js';
-import { CATEGORY_DEFS } from './categories.js';
+import { cleanCategory, isCategoryKey, isCustomCategory, isScoreOverride } from './categories.js';
 
 const TOMBSTONE_MS = 180 * 86400000;
 const MAX_TIME = 1e14;                // far beyond any real clock, far below where +1 stops counting
@@ -24,6 +24,8 @@ const MAX_ENTRIES = 20000;
  * @typedef {{ at: number, by: string }} Stamp
  * @typedef {{
  *   cats: Record<string, Stamp & { v: string | null }>,
+ *   defs: Record<string, Stamp & { v: { name: string, color: string, score: number } | null }>,
+ *   scores: Record<string, Stamp & { v: number | null }>,
  *   tags: Record<string, Stamp & { on: boolean, to?: string }>,
  *   members: Record<string, Record<string, Stamp & { on: boolean }>>,
  *   clock: number,
@@ -31,14 +33,19 @@ const MAX_ENTRIES = 20000;
  */
 
 /** @returns {SharedDoc} */
-const emptyDoc = () => ({ cats: {}, tags: {}, members: {}, clock: 0 });
-const copy = (doc) => /** @type {SharedDoc} */ (JSON.parse(JSON.stringify(doc)));
+const emptyDoc = () => ({ cats: {}, defs: {}, scores: {}, tags: {}, members: {}, clock: 0 });
+/** A copy with every group present: a document from before 3.0 has no `defs` and no `scores`. */
+const copy = (doc) => /** @type {SharedDoc} */ ({ ...emptyDoc(), ...JSON.parse(JSON.stringify(doc)) });
+
+/** The groups of plain registers (key → value or null) and the setting each one holds. */
+const PLAIN = /** @type {const} */ ([['cats', 'categoryMap'], ['defs', 'customCategories'], ['scores', 'scoreOverrides']]);
 const own = (object, key) => (Object.hasOwn(object, key) ? object[key] : undefined);
 
 /** What a device held before it started sharing: age 0, so any real change outranks it. */
-export function initDoc({ categoryMap = {}, tags = {} }, by = '') {
+export function initDoc(settings, by = '') {
   const doc = emptyDoc();
-  for (const [domain, v] of Object.entries(categoryMap)) doc.cats[domain] = { v, at: 0, by };
+  const { tags = {} } = settings;
+  for (const [group, key] of PLAIN) for (const [name, v] of Object.entries(settings[key] || {})) doc[group][name] = { v, at: 0, by };
   for (const [name, domains] of Object.entries(tags)) {
     doc.tags[name] = { on: true, at: 0, by };
     doc.members[name] = Object.fromEntries(domains.map((d) => [d, { on: true, at: 0, by }]));
@@ -62,7 +69,7 @@ function mergeInto(target, source) {
 /** @param {SharedDoc} a @param {SharedDoc} b @returns {SharedDoc} */
 export function mergeDocs(a, b) {
   const out = copy(a);
-  mergeInto(out.cats, b.cats);
+  for (const [group] of PLAIN) mergeInto(out[group], b[group] || {});
   mergeInto(out.tags, b.tags);
   for (const [name, members] of Object.entries(b.members)) mergeInto(out.members[name] ||= {}, members);
   out.clock = Math.max(a.clock, b.clock);
@@ -83,8 +90,12 @@ export function renameTarget(doc, name) {
 
 /** The categories and tags the document describes. */
 export function materialize(doc) {
-  const categoryMap = {};
-  for (const domain of Object.keys(doc.cats).sort()) if (doc.cats[domain].v) categoryMap[domain] = doc.cats[domain].v;
+  const plain = /** @type {Record<'categoryMap' | 'customCategories' | 'scoreOverrides', Record<string, any>>} */ ({});
+  for (const [group, key] of PLAIN) {
+    plain[key] = {};
+    const registers = doc[group] || {};
+    for (const name of Object.keys(registers).sort()) if (registers[name].v !== null) plain[key][name] = registers[name].v;
+  }
 
   /** @type {Record<string, Record<string, Stamp & { on: boolean }>>} */
   const effective = {};
@@ -94,7 +105,7 @@ export function materialize(doc) {
     if (!doc.tags[name].on) continue;
     tags[name] = Object.keys(effective[name] || {}).filter((d) => effective[name][d].on).sort();
   }
-  return { categoryMap, tags };
+  return { ...plain, tags };
 }
 
 const sameList = (a, b) => a.length === b.length && [...a].sort().join('\n') === [...b].sort().join('\n');
@@ -103,8 +114,8 @@ const sameList = (a, b) => a.length === b.length && [...a].sort().join('\n') ===
  * Record a change made on this device, from `before` to `after` (settings-shaped). One stamp for the
  * whole change, later than anything this device has seen.
  * @param {SharedDoc} doc
- * @param {{ categoryMap?: Record<string, string>, tags?: Record<string, string[]> }} before
- * @param {{ categoryMap?: Record<string, string>, tags?: Record<string, string[]> }} after
+ * @param {{ categoryMap?: Record<string, string>, customCategories?: any, scoreOverrides?: any, tags?: Record<string, string[]> }} before
+ * @param {{ categoryMap?: Record<string, string>, customCategories?: any, scoreOverrides?: any, tags?: Record<string, string[]> }} after
  * @param {{ by: string, now?: number, renamed?: { from: string, to: string } }} who
  * @returns {SharedDoc}  `doc` itself when nothing shared changed
  */
@@ -114,10 +125,12 @@ export function stamp(doc, before, after, { by, now = Date.now(), renamed }) {
   let changed = false;
   const mark = (target, key, value) => { target[key] = { ...value, at, by }; changed = true; };
 
-  const catsBefore = before.categoryMap || {};
-  const catsAfter = after.categoryMap || {};
-  for (const domain of new Set([...Object.keys(catsBefore), ...Object.keys(catsAfter)])) {
-    if (own(catsBefore, domain) !== own(catsAfter, domain)) mark(next.cats, domain, { v: own(catsAfter, domain) ?? null });
+  for (const [group, key] of PLAIN) {
+    const [was, is] = [before[key] || {}, after[key] || {}];
+    for (const name of new Set([...Object.keys(was), ...Object.keys(is)])) {
+      const [b, a] = [own(was, name) ?? null, own(is, name) ?? null];
+      if (canonicalJSON(b) !== canonicalJSON(a)) mark(next[group], name, { v: a });
+    }
   }
 
   const tagsBefore = before.tags || {};
@@ -147,7 +160,7 @@ export function expire(doc, now = Date.now()) {
   const out = copy(doc);
   const cutoff = now - TOMBSTONE_MS;
   const stale = (entry, deleted) => deleted && entry.at > 0 && entry.at < cutoff;
-  for (const [d, e] of Object.entries(out.cats)) if (stale(e, !e.v)) delete out.cats[d];
+  for (const [group] of PLAIN) for (const [d, e] of Object.entries(out[group])) if (stale(e, e.v === null)) delete out[group][d];
   for (const [name, e] of Object.entries(out.tags)) {
     if (!stale(e, !e.on)) continue;
     delete out.tags[name];
@@ -173,8 +186,15 @@ export function sanitizeDoc(raw) {
   const stamped = (e) => isObj(e) && Number.isFinite(e.at) && e.at >= 0 && e.at <= MAX_TIME && (e.by === '' || isDeviceId(e.by)) && left-- > 0;
   const tagName = (name) => cleanTagName(name) === name && name !== '';
 
-  for (const [domain, e] of Object.entries(raw.cats)) {
-    if (isTrackableHost(domain) && stamped(e) && (e.v === null || (typeof e.v === 'string' && Object.hasOwn(CATEGORY_DEFS, e.v)))) doc.cats[domain] = { v: e.v, at: e.at, by: e.by };
+  const valid = {
+    cats: (domain, v) => isTrackableHost(domain) && (v === null || isCategoryKey(v)),
+    defs: (id, v) => isCustomCategory(id) && (v === null || cleanCategory(v) !== null),
+    scores: (key, v) => isScoreOverride(key, v === null ? 0 : v),
+  };
+  for (const [group] of PLAIN) {
+    for (const [name, e] of Object.entries(isObj(raw[group]) ? raw[group] : {})) {
+      if (stamped(e) && valid[group](name, e.v)) doc[group][name] = { v: group === 'defs' ? cleanCategory(e.v) : e.v, at: e.at, by: e.by };
+    }
   }
   for (const [name, e] of Object.entries(raw.tags)) {
     if (!tagName(name) || !stamped(e) || typeof e.on !== 'boolean') continue;
@@ -186,7 +206,7 @@ export function sanitizeDoc(raw) {
       if (isTrackableHost(domain) && stamped(e) && typeof e.on === 'boolean') (doc.members[name] ||= {})[domain] = { on: e.on, at: e.at, by: e.by };
     }
   }
-  const stamps = [...Object.values(doc.cats), ...Object.values(doc.tags), ...Object.values(doc.members).flatMap((m) => Object.values(m))];
+  const stamps = [...PLAIN.flatMap(([group]) => Object.values(doc[group])), ...Object.values(doc.tags), ...Object.values(doc.members).flatMap((m) => Object.values(m))];
   doc.clock = Math.max(0, ...stamps.map((e) => e.at));
   return doc;
 }

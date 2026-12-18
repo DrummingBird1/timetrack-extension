@@ -7,6 +7,9 @@
  * @typedef {object} LiveView
  * @property {boolean} enabled
  * @property {boolean} counting
+ * @property {'active' | 'watching' | 'none'} mode
+ * @property {string} reason        why nothing is counted ('' while counting)
+ * @property {number} idleSeconds
  * @property {string | null} currentDomain
  * @property {number} liveSeconds
  * @property {{ domains: Record<string, { t: number, v: number, dh?: Record<string, number> }>, hours: number[] }} today
@@ -37,6 +40,8 @@
  *   getFocus:        { req: {}, res: FocusView },
  *   startFocus:      { req: { minutes?: number }, res: FocusView },
  *   stopFocus:       { req: {}, res: { active: boolean, refused?: boolean } },
+ *   getBlock:        { req: {}, res: Record<string, any> },
+ *   extendLimit:     { req: {}, res: { ok: boolean } },
  *   snoozeFocus:     { req: { minutes?: number }, res: FocusView },
  *   syncNow:         { req: { confirmShrink?: boolean }, res: { ran: boolean, ok: boolean, changed: boolean, channels: Record<string, any> } },
  *   syncStatus:      { req: {}, res: Record<string, any> },
@@ -48,7 +53,7 @@
 
 /** @type {Array<keyof MessageMap>} */
 export const MESSAGE_TYPES = [
-  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus', 'syncNow', 'syncStatus', 'syncPreview', 'syncDisconnect', 'syncLeave',
+  'getLive', 'setEnabled', 'settingsChanged', 'flush', 'runBackup', 'prune', 'getFocus', 'startFocus', 'stopFocus', 'snoozeFocus', 'getBlock', 'extendLimit', 'syncNow', 'syncStatus', 'syncPreview', 'syncDisconnect', 'syncLeave',
 ];
 
 /**

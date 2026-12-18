@@ -1,23 +1,24 @@
 // Focus-session state helpers: load/save, "is blocking live", "is this domain blocked", and the popup view.
 // Part of the service worker; background.js owns the event wiring.
 
-import { categorize } from '../lib/categories.js';
+import { categorize, categoryTable } from '../lib/categories.js';
 import { coveredBy } from '../lib/utils.js';
+import { K } from '../lib/storage.js';
+import { sessionLive } from '../lib/focus.js';
 
-const FOCUS_STATE = 'ttt_focus';
+export { sessionLive };
+
 // ---- focus mode (Pomodoro + site blocking) ----
 // The session snapshots its rules at start so editing settings mid-session
 // doesn't change an in-flight session. It runs work→break cycles; blocking is
 // enforced only during 'work' phases (block-list or allow-list mode).
+// It is kept in storage.local, so closing the browser doesn't end a session.
 export async function loadFocus() {
-  const r = await chrome.storage.session.get(FOCUS_STATE);
-  return r[FOCUS_STATE] || { active: false, endsAt: 0, phase: 'work' };
+  const r = await chrome.storage.local.get(K.FOCUS);
+  return r[K.FOCUS] || { active: false, endsAt: 0, phase: 'work' };
 }
 export async function saveFocus(focus) {
-  await chrome.storage.session.set({ [FOCUS_STATE]: focus });
-}
-export function sessionLive(focus) {
-  return !!(focus && focus.active && Date.now() < focus.endsAt);
+  await chrome.storage.local.set({ [K.FOCUS]: focus });
 }
 export function blockingLive(focus) {
   const paused = focus.pausedUntil && Date.now() < focus.pausedUntil;     // "allow 10 minutes" on the block page
@@ -25,13 +26,14 @@ export function blockingLive(focus) {
 }
 export function isBlocked(domain, settings, focus) {
   if (!domain || !blockingLive(focus)) return false;
+  // As they were when the session started. A session begun by an older version holds no categories of one's own.
+  const category = categorize(domain, categoryTable({ categoryMap: focus.categoryMap || settings.categoryMap, customCategories: focus.customCategories || settings.customCategories }));
   if (focus.mode === 'allow') {
     if (coveredBy(focus.allowDomains, domain)) return false;
-    if ((focus.allowCategories || []).includes(categorize(domain, settings.categoryMap))) return false;
-    return true; // allow-list: block everything not explicitly allowed
+    return !(focus.allowCategories || []).includes(category);   // allow-list: block everything not explicitly allowed
   }
   if (coveredBy(focus.blockDomains, domain)) return true;
-  return (focus.blockCategories || []).includes(categorize(domain, settings.categoryMap));
+  return (focus.blockCategories || []).includes(category);
 }
 export function focusView(focus) {
   return {

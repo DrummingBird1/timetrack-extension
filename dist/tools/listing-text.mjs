@@ -46,10 +46,25 @@ export function buildEnglishListingText(markdown) {
   return toPlain(parts[1]);
 }
 
-/** { en, he, ar, ru, es, fr } → the plain-text description files as they are on disk. */
-export function readListingTexts() {
-  return Object.fromEntries(LANGS.map((lang) => [lang, fs.readFileSync(path.join(outDir, `description-${lang}.txt`), 'utf8').replace(/\r\n/g, '\n')]));
+/**
+ * { en, he, ar, ru, es, fr } → the plain-text description files as they are on disk.
+ * @param {'chrome' | 'firefox'} [store]  chrome: listing-text/ (also pasted into Edge); firefox: listing-text/firefox/
+ */
+export function readListingTexts(store = 'chrome') {
+  const dir = store === 'firefox' ? path.join(outDir, 'firefox') : outDir;
+  return Object.fromEntries(LANGS.map((lang) => [lang, fs.readFileSync(path.join(dir, `description-${lang}.txt`), 'utf8').replace(/\r\n/g, '\n')]));
 }
+
+/** The addresses every description links to, in every language (rule: site, donations, privacy, support). */
+export const LISTING_LINKS = [
+  'https://solvaris-website.pages.dev/projects/timetrack/',
+  'https://solvaris-website.pages.dev/',
+  'https://drummingbird1.github.io/timetrack-extension/#privacy',
+  'https://github.com/DrummingBird1/timetrack-extension/issues',
+  'https://ko-fi.com/solvaris1',
+  'https://buymeacoffee.com/solvaris',
+  'https://www.patreon.com/c/Solvaris',
+];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const body = buildEnglishListingText(fs.readFileSync(path.join(root, 'store-assets/STORE_LISTING.md'), 'utf8'));

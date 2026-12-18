@@ -2,7 +2,8 @@
 // the dashboard can slice the same data many ways cheaply.
 
 import { parseDayKey, sum, dayKey, addDays, startOfWeek, ruleCovers } from './utils.js';
-import { categorize, CATEGORY_DEFS, categoryDef } from './categories.js';
+import { categorize, categoryDef, categoryTable, isUncategorized, siteScore } from './categories.js';
+import { partsOf, sumBackground } from './record.js';
 
 /** Sum every domain's time/visits across a set of day records. */
 export function aggregateDomains(days) {
@@ -25,38 +26,63 @@ export function totalTime(days) {
   return t;
 }
 
+/** How the time was counted: { active, watching, unsure }, of everything or of one site. */
+export function countedParts(days, domain = null) {
+  const out = { active: 0, watching: 0, unsure: 0 };
+  for (const day of Object.values(days)) {
+    const domains = day.domains || {};
+    const records = domain === null ? Object.values(domains) : Object.hasOwn(domains, domain) ? [domains[domain]] : [];
+    for (const rec of records) {
+      const parts = partsOf(rec);
+      for (const key of Object.keys(out)) out[key] += parts[key];
+    }
+  }
+  return out;
+}
+
+/** Seconds of background sound per site. Never part of a total. */
+export function backgroundTime(days) {
+  return Object.values(days).reduce((out, day) => (day.bg ? sumBackground(out, day.bg) : out), {});
+}
+
 export function topSites(domainAgg, limit = 0) {
   const list = Object.values(domainAgg).sort((a, b) => b.t - a.t);
   return limit ? list.slice(0, limit) : list;
 }
 
-/** Group aggregated domains by category, with time + share. */
+/**
+ * Group aggregated domains by category, with time + share. good / bad: the seconds that count as productive
+ * and as distracting. Here and below `categoryMap` is a categoryTable(), or a bare domain → category map.
+ */
 export function byCategory(domainAgg, categoryMap = {}) {
+  /** @type {Record<string, { t: number, good: number, bad: number }>} */
   const buckets = {};
   let total = 0;
   for (const { domain, t } of Object.values(domainAgg)) {
-    const cat = categorize(domain, categoryMap);
-    buckets[cat] = (buckets[cat] || 0) + t;
+    const bucket = (buckets[categorize(domain, categoryMap)] ||= { t: 0, good: 0, bad: 0 });
+    const score = siteScore(domain, categoryMap);      // a site may have its own score, apart from its category's
+    bucket.t += t;
+    if (score > 0) bucket.good += t;
+    if (score < 0) bucket.bad += t;
     total += t;
   }
   return Object.entries(buckets)
-    .map(([key, t]) => ({
+    .map(([key, sums]) => ({
       key,
-      t,
-      share: total ? t / total : 0,
-      color: categoryDef(key).color,
+      ...sums,
+      share: total ? sums.t / total : 0,
+      color: categoryDef(key, categoryMap).color,
     }))
     .sort((a, b) => b.t - a.t);
 }
 
-/** 0–100 focus score weighted by category productivity score. */
+/** 0–100 focus score from byCategory()'s rows: all productive time is 100, all distracting time 0. */
 export function focusScore(categoryList) {
   let total = 0;
   let weighted = 0;
   for (const c of categoryList) {
-    const def = CATEGORY_DEFS[c.key] || CATEGORY_DEFS.other;
     total += c.t;
-    weighted += c.t * def.score; // -t .. +t
+    weighted += c.good - c.bad; // -t .. +t
   }
   if (!total) return null;
   return Math.round(((weighted / total) + 1) * 50); // map [-1,1] -> [0,100]
@@ -204,7 +230,7 @@ export function domainPeakHour(days, domain) {
  * when there is something to say. Same shape as generateInsights: raw { key, vars } for the UI to localize.
  * @param {Record<string, any>} curDays
  * @param {Record<string, any>} prevDays
- * @param {{ categoryMap?: Record<string, string>, tags?: Record<string, string[]> }} [opts]
+ * @param {{ categoryMap?: any, tags?: Record<string, string[]> }} [opts]
  * @returns {Array<{ key: string, vars: Record<string, any> }>}
  */
 export function smartInsights(curDays, prevDays, { categoryMap = {}, tags = {} } = {}) {
@@ -240,7 +266,7 @@ export function smartInsights(curDays, prevDays, { categoryMap = {}, tags = {} }
   const byHour = new Array(24).fill(0);
   for (const day of Object.values(curDays)) {
     for (const [domain, rec] of Object.entries(day.domains || {})) {
-      if (!(CATEGORY_DEFS[categorize(domain, categoryMap)]?.score > 0)) continue;
+      if (!(siteScore(domain, categoryMap) > 0)) continue;
       for (const [h, secs] of Object.entries(rec.dh || {})) byHour[Number(h)] += secs || 0;
     }
   }
@@ -421,7 +447,7 @@ export function limitsFor(settings, domain) {
   for (const [rule, minutes] of Object.entries(settings.siteLimits || {})) {
     if (ruleCovers(rule, domain)) add('site', rule, minutes, 'day');
   }
-  const category = categorize(domain, settings.categoryMap);
+  const category = categorize(domain, categoryTable(settings));
   add('cat', category, settings.categoryBudgets?.[category], 'week');
   for (const [tag, sites] of Object.entries(settings.tags || {})) {
     if (!sites.some((entry) => domainInTag(domain, entry))) continue;
@@ -437,7 +463,7 @@ function limitUsed(limit, settings, { day, weekDays }) {
   const entries = Object.entries(day?.domains || {});
   if (limit.kind === 'daily') return entries.reduce((total, [, rec]) => total + (rec.t || 0), 0);
   if (limit.kind === 'site') return entries.reduce((total, [d, rec]) => total + (ruleCovers(limit.name, d) ? rec.t || 0 : 0), 0);
-  if (limit.kind === 'cat') return categorySeconds(weekDays || {}, settings.categoryMap)[limit.name] || 0;
+  if (limit.kind === 'cat') return categorySeconds(weekDays || {}, categoryTable(settings))[limit.name] || 0;
   const records = limit.kind === 'tag' ? weekDays || {} : today;
   return tagSeconds(records, { [limit.name]: settings.tags[limit.name] })[0]?.seconds || 0;
 }
@@ -507,7 +533,7 @@ export function goalStreak(days, goalSeconds, categoryMap, todayKey) {
     if (!day) return 0;
     let secs = 0;
     for (const [domain, rec] of Object.entries(day.domains || {})) {
-      if (CATEGORY_DEFS[categorize(domain, categoryMap)]?.score > 0) secs += rec.t || 0;
+      if (siteScore(domain, categoryMap) > 0) secs += rec.t || 0;
     }
     return secs;
   };
@@ -553,4 +579,25 @@ export function focusLogStats(log, sinceMs = 0) {
     completionRate: sessions.length ? completed / sessions.length : 0,
     totalWorkedMs: sessions.reduce((sum, e) => sum + (e.workedMs || 0), 0),
   };
+}
+
+/** Sites nobody has categorised, most time first: the queue on the Sites tab. */
+export function uncategorizedSites(domainAgg, categoryMap = {}, minSeconds = 60) {
+  return topSites(domainAgg).filter((s) => s.t >= minSeconds && isUncategorized(s.domain, categoryMap));
+}
+
+/** More days than this are drawn by month: hundreds of one-pixel bars say nothing. */
+export const MONTHLY_ABOVE = 92;
+
+/** Day totals ([{ key, t }], in order) added up by calendar month. `key` is "2026-03". */
+export function byMonth(totals) {
+  /** @type {Map<string, { key: string, t: number }>} */
+  const months = new Map();
+  for (const { key, t } of totals) {
+    const month = key.slice(0, 7);
+    const row = months.get(month) || { key: month, t: 0 };
+    row.t += t;
+    months.set(month, row);
+  }
+  return [...months.values()];
 }

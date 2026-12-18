@@ -1,0 +1,53 @@
+TimeTrack montre où va vraiment votre temps en ligne, pour tous ceux qui veulent mieux l'employer. Il fonctionne sur votre appareil, sans compte, et rien n'en sort sauf si vous activez une sauvegarde ou une synchronisation et l'autorisez dans Firefox.
+
+⏱️ SUIVI ET ANALYSES
+• Un temps fiable : le site devant vous compte pendant que vous l'utilisez, et aussi pendant que vous regardez ou écoutez sans rien toucher. Un écran verrouillé et un ordinateur en veille ne comptent pas
+• Chaque total montre comment il a été compté : actif, visionnage ou incertain
+• Catégories intelligentes pour environ un millier de sites populaires, toutes modifiables, vos propres catégories, et un score de concentration de 0 à 100 avec sa tendance hebdomadaire
+• Une vue d'un an par mois, une carte des 12 derniers mois et la suppression de l'historique d'un seul site avec annulation
+• Carte thermique jour × heure, analyses en langage clair et comparaison de deux plages de dates au choix
+• Détail par site avec chronologies quotidienne et horaire, et un journal de visites facultatif
+• Recherche, épinglage, fusion, catégorisation, limite ou exclusion de plusieurs sites à la fois
+
+🎯 OBJECTIFS ET CONCENTRATION
+• Objectifs quotidiens et hebdomadaires, limites par site, limites quotidiennes pour vos tags et budgets hebdomadaires pour les catégories et les tags, avec alertes à 80 % et 100 %
+• Choisissez ce que fait une limite : seulement avertir, ou fermer le site jusqu'à sa remise à zéro, avec quelques « 5 minutes de plus » par jour si vous les autorisez
+• Heures bloquées pour des sites, catégories ou tags, et un verrou des règles facultatif : assouplir une règle attend 10 minutes, une heure ou jusqu'au lendemain. Vous pouvez toujours supprimer l'extension
+• Mode concentration (Pomodoro) : bloquez les sites distrayants ou n'autorisez que l'essentiel ; sessions planifiées, mode strict et pause de 10 minutes
+
+🧩 À VOTRE FAÇON
+• Tags, palette de commandes (Ctrl/Cmd+K), réussites et rapports de synthèse HTML téléchargeables
+
+💻 VOS ORDINATEURS RÉUNIS
+• Synchronisation facultative entre vos propres ordinateurs, désactivée par défaut, via votre serveur WebDAV ou Firefox Sync
+• Les limites, budgets et objectifs portent sur le total ; l'historique commun à deux ordinateurs n'est compté qu'une fois
+• Firefox Sync offre peu de place : seuls les jours récents y sont synchronisés, et la sauvegarde cloud en garde alors moins
+
+💾 SAUVEGARDE ET VOS DONNÉES
+• Sauvegarde planifiée vers Firefox Sync, votre propre serveur HTTPS ou un serveur WebDAV avec historique des versions, avec chiffrement AES-256 facultatif
+• Vérification et aperçu des sauvegardes, annulation d'un remplacement, import de fichiers d'historique d'autres outils de suivi (formats JSON et CSV courants), export JSON ou CSV à tout moment
+
+🌍 POUR TOUS
+• Six langues (hébreu, anglais, arabe, russe, espagnol, français), écriture de droite à gauche prise en charge, thèmes clair et sombre, accessibilité au clavier et aux lecteurs d'écran
+• Créé avec l'aide de l'IA et relu par le développeur
+
+🔒 CONFIDENTIALITÉ
+• Votre historique reste sur votre appareil. Pas de compte, pas d'analytique, pas de code distant, pas de traceurs tiers
+• Les icônes de sites sont dessinées sur votre appareil, donc aucun site visité n'est envoyé nulle part
+• Aucun accès obligatoire à un site ; Firefox demande votre accord avant tout envoi, et l'accès à votre propre serveur de sauvegarde est facultatif
+
+✨ NOUVEAUTÉS DE LA 3.0.0
+• Regarder compte : la vidéo ou le son dans la fenêtre utilisée comptent même sans rien toucher, et chaque total montre comment il a été compté
+• Les limites peuvent fermer un site, avec heures bloquées et verrou des règles facultatif
+• Vos propres catégories, une vue d'un an et une carte des 12 derniers mois
+• Import de l'historique d'autres outils de suivi, et une page « Nouveautés » après chaque mise à jour
+• L'historique est conservé jusqu'à ce que vous le supprimiez, et le temps est enregistré toutes les 30 secondes
+
+🔗 LIENS
+• TimeTrack sur le site de Solvaris : https://solvaris-website.pages.dev/projects/timetrack/
+• Solvaris : https://solvaris-website.pages.dev/
+• Politique de confidentialité : https://drummingbird1.github.io/timetrack-extension/#privacy
+• Aide et signalement de bugs : https://github.com/DrummingBird1/timetrack-extension/issues
+• Soutenir le projet sur Ko-fi : https://ko-fi.com/solvaris1
+• Buy Me a Coffee : https://buymeacoffee.com/solvaris
+• Patreon : https://www.patreon.com/c/Solvaris

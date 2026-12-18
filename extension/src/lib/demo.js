@@ -2,6 +2,7 @@
 // deterministically (no Math.random), loaded only into an empty period and tagged in
 // meta.demoDays so it can be removed later without touching anything the user tracked.
 
+import { withParts } from './record.js';
 import { dayKey, addDays } from './utils.js';
 import { importAll, getIndex, getMeta, saveMeta, removeDays } from './storage.js';
 
@@ -46,7 +47,7 @@ export function buildDemoDays(today = new Date()) {
         hours[hour] += secs;
         t += secs;
       }
-      domains[domain] = { t, v: 1 + Math.floor(rand() * 6), dh };
+      domains[domain] = withParts({ t, v: 1 + Math.floor(rand() * 6), dh }, domain === 'youtube.com' || domain === 'netflix.com' ? Math.round(t * 0.8) : 0, 60);
     }
     days[dayKey(date)] = { domains, hours };
   }

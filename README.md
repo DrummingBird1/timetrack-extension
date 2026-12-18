@@ -37,8 +37,10 @@ analytics, goals, cloud backup, and data export.
 
 ## ✨ Features
 
-- **Smart, automatic tracking** — counts only *active* time: window focused and
-  you're not idle. Optionally keep counting while background audio plays.
+- **Smart, automatic tracking** — counts the site in front of you while you use it,
+  and also while you watch or listen without touching anything. A locked screen,
+  a sleeping computer and a window behind others are not counted, and every total
+  shows how it was counted: active, watching or unsure.
 - **Modern design** — dark/light/auto themes, full RTL support, smooth
   hand-rolled charts.
 - **Rich dashboard** with 4 tabs:
@@ -51,7 +53,7 @@ analytics, goals, cloud backup, and data export.
     productive vs. distracting time, and your busiest hour.
   - **Settings** — full control, with a **settings search box** to find
     anything fast.
-- **Smart categories** — automatic site classification (productivity, social
+- **Smart categories** — automatic classification of about 1,000 popular sites (productivity, social
   media, entertainment, news, and more) + a **0–100 focus score**. Every
   classification is editable.
 - **Focus mode (Pomodoro)** — work→break cycles that block distracting sites,
@@ -95,6 +97,11 @@ analytics, goals, cloud backup, and data export.
 - **Built for large histories** — thousands of sites render instantly; select many at once to categorize, limit, pin, or stop tracking them in one go.
 - **Flexible CSV import & demo data** — import TimeTrack or RescueTime-style CSVs, or try the dashboard on demo data you can remove with one click.
 - **Accessible** — keyboard navigation, screen-reader labels and AA text contrast, checked automatically with axe-core.
+- **Limits that can really stop you** — each limit can just notify, or close the site until it resets, with a few "5 more minutes" a day if you want them. **Blocked hours** close sites, categories or tags at set times, also past midnight.
+- **A pause before loosening a rule (optional)** — with the rule lock on, a longer limit or fewer blocked sites waits 10 minutes, an hour or until tomorrow. It helps you keep a decision; it can't stop you from removing the extension.
+- **Categories of your own** — add categories with a name, colour and score, change the score of any category or site, and sort the sites that have no category yet with one click.
+- **A year at a glance** — year and all-time ranges drawn by month, a map of the last 12 months, and deleting one site's history, with Undo.
+- **Import from other trackers** — reads common JSON and CSV history exports and shows what is in the file before anything is added.
 
 ## 🚀 Installation
 

@@ -1,28 +1,26 @@
-// TimeTrack service worker — the time-tracking engine.
+// TimeTrack service worker: it reads the browser, and the engine (src/lib/engine.js) decides what counts.
 //
-// It keeps a single "current segment" (which domain is being watched and since
-// when). On any relevant browser event it commits the elapsed time of the
-// previous segment, then re-evaluates what should be tracked now. Counting only
-// happens while the window is focused, the user is not idle, and the domain is
-// trackable. State survives SW restarts via chrome.storage.session.
+// On any relevant browser event, and on a 30-second tick, refresh() hands the engine what the browser
+// says now, stores what it credits together with the segment it opened (ttt_open), and then checks
+// limits, focus sessions and everything else that blocks a site. Nothing here keeps time in memory: the worker can be stopped at any moment.
 
-import { getSettings, saveSettings, addTime, addVisit, recordSession, addFocusLog, getDay, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
+import { getSettings, saveSettings, commitSegment, getOpenSegment, addFocusLog, getDay, observeClock, applyPending, getPending, pruneOld, saveMeta, getMeta, migrate, K } from './src/lib/storage.js';
 import { domainFromUrl, dayKey, coveredBy } from './src/lib/utils.js';
+import { advance, logEntry, strictNow } from './src/lib/focus.js';
+import { TICK_SECONDS, openSeconds, readState, step } from './src/lib/engine.js';
 import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
+import { isUpdate, nextUpdateNote } from './src/lib/releaseNotes.js';
 import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
 import { runHourlyJobs } from './src/worker/jobs.js';
-import { blockingLive, focusView, isBlocked, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
+import { focusView, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
+import { blockView, enforceAllTabs, enforceTab, extendLimit, openJudge } from './src/worker/blocking.js';
 
-const SESSION_STATE = 'ttt_state';
+const ALIVE = 'ttt_alive';              // storage.session: gone when the browser was closed
 const TICK_ALARM = 'ttt_tick';
 const BACKUP_ALARM = 'ttt_backup';
-// The worker is ephemeral: it cold-starts on most ticks, so a segment is
-// normally committed within ~60s. We cap the credit per commit so a long
-// dormancy (laptop sleep, browser closed) can't be mistaken for active time.
-const MAX_SEGMENT_SECONDS = 120;
 
 // ---- tiny mutex so overlapping events never double-commit a segment ----
 // Focus-session changes go through it too, so two callers can't end the same phase twice.
@@ -36,114 +34,87 @@ function locked(fn) {
   return run;
 }
 
-// ---- session state ----
-let state = null;
-let statePromise = null;
-// Single-flight: two events arriving together on a cold start (an unlock fires idle and window
-// focus at once) must share ONE state object, or the second load replaces the first one's edits.
-function loadState() {
-  if (state) return Promise.resolve(state);
-  statePromise ||= chrome.storage.session.get(SESSION_STATE).then((r) => {
-    state ||= r[SESSION_STATE] || {
-      domain: null, since: 0, counting: false, lastDomain: null,
-      focused: true, idle: false, audible: false,
-    };
-    return state;
-  }).catch((e) => { statePromise = null; throw e; });
-  return statePromise;
-}
-async function saveState() {
-  await chrome.storage.session.set({ [SESSION_STATE]: state });
+// ---- what the browser says about the person ----
+// Kept only while this worker lives; a cold start and every tick ask again, so a missed event can't last.
+/** @type {{ focused: boolean, idle: 'active' | 'idle' | 'locked' } | null} */
+let signals = null;
+async function readSignals(settings) {
+  let focused = true;
+  /** @type {any} */
+  let idle = 'active';
+  try { focused = !!(await chrome.windows.getLastFocused())?.focused; } catch { /* no window: keep the default */ }
+  try { idle = await chrome.idle.queryState(Math.max(15, settings.idleSeconds | 0)); } catch { /* keep the default */ }
+  return { focused, idle };
 }
 
-const BLOCK_PAGE = chrome.runtime.getURL('src/blocked/blocked.html');
-const SELF_PREFIX = chrome.runtime.getURL('');
+// performance.now() restarts with every worker, so a reading is only comparable within one run.
+const BOOT = crypto.randomUUID();
+/** @param {boolean} [restarted] */
+const readClock = (restarted = false) => ({ now: Date.now(), mono: performance.now(), boot: BOOT, restarted });
 
-async function enforceFocusOnTab(tabId, url, settings, focus) {
-  if (!blockingLive(focus) || !url || url.startsWith(SELF_PREFIX)) return;
-  const domain = domainFromUrl(url, settings.groupSubdomains);
-  if (isBlocked(domain, settings, focus)) {
-    try {
-      // Where the block page sends the tab when the block ends. It travels in storage.session, not in the
-      // page's address: a web-accessible page that navigates to a URL taken from its own query string is an
-      // open redirect for any site that links to it.
-      await chrome.storage.session.set({ [K.blocked(tabId)]: { d: domain, u: url } });
-      await chrome.tabs.update(tabId, { url: BLOCK_PAGE });
-    } catch { /* tab may be gone */ }
-  }
+let sessionChecked = false;
+/** True once, on the first step after the browser was closed: that time was not browsing. */
+async function browserRestarted() {
+  if (sessionChecked) return false;
+  const known = (await chrome.storage.session.get(ALIVE))[ALIVE];
+  if (!known) await chrome.storage.session.set({ [ALIVE]: true });
+  sessionChecked = true;
+  return !known;
 }
 
-async function enforceAllTabs(settings, focus) {
-  if (!blockingLive(focus)) return;
-  try {
-    const tabs = await chrome.tabs.query({});
-    for (const tab of tabs) {
-      if (tab.id && tab.url) await enforceFocusOnTab(tab.id, tab.url, settings, focus);
-    }
-  } catch { /* tabs permission edge */ }
+/** Append a session to the history, as it stands now. */
+async function logFocusSession(focus) {
+  const entry = logEntry(focus, Date.now());
+  if (entry) await addFocusLog(entry);
 }
 
-/** Append a finished / early-ended session to the history (sessions under 30 s of work are noise). */
-async function logFocusSession(focus, endedEarly) {
-  const total = focus.totalCycles || 1;
-  const inWork = focus.phase === 'work';
-  const completedCycles = endedEarly ? (inWork ? focus.cycle || 0 : (focus.cycle || 0) + 1) : total;
-  const partialMs = endedEarly && inWork ? Math.max(0, focus.workMs - Math.max(0, focus.endsAt - Date.now())) : 0;
-  const workedMs = Math.round(completedCycles * focus.workMs + partialMs);
-  if (workedMs < 30000) return;
-  await addFocusLog({ start: focus.startedAt || Date.now(), end: Date.now(), cycles: total, completedCycles, workedMs, endedEarly });
-}
-
-/** Advance the Pomodoro state machine when a phase ends. Returns current focus. */
+/** Bring the focus session up to date: phases end at their own time, whenever somebody looks. */
 async function checkFocusExpiry() {
-  const focus = await loadFocus();
-  if (focus.active && focus.pausedUntil && Date.now() >= focus.pausedUntil) {
-    focus.pausedUntil = 0;                                   // the snooze is over: block again, including tabs opened meanwhile
-    await saveFocus(focus);
-    await enforceAllTabs(await getSettings(), focus);
-  }
-  if (!focus.active || Date.now() < focus.endsAt) return focus;
-  const settings = await getSettings();
-  await setLang(settings.language || 'he');
-
-  if (focus.phase === 'work') {
-    const completed = (focus.cycle || 0) + 1;      // work cycles finished so far
-    const moreCycles = completed < (focus.totalCycles || 1);
-    // Every Nth cycle earns a longer break, when configured.
-    const isLong = focus.longBreakMs > 0 && focus.longBreakEvery > 0
-      && completed % focus.longBreakEvery === 0;
-    const breakMs = isLong ? focus.longBreakMs : focus.breakMs;
-    if (moreCycles && breakMs > 0) {
-      focus.phase = 'break';
-      focus.endsAt = Date.now() + breakMs;
-      await saveFocus(focus);
-      const mins = Math.round(breakMs / 60000);
-      notify(isLong ? t('notif.longBreak.title') : t('notif.break.title'), t('notif.break.body', { m: mins }));
-      return focus;
-    }
-    if (moreCycles) {
-      focus.cycle += 1;
-      focus.endsAt = Date.now() + focus.workMs;
-      await saveFocus(focus);
-      await enforceAllTabs(settings, focus);
-      return focus;
-    }
-    focus.active = false;
-    await saveFocus(focus);
-    await logFocusSession(focus, false);
-    notify(t('notif.focusComplete.title'), t('notif.focusComplete.body'));
+  const stored = await loadFocus();
+  const { focus, steps } = advance(stored, Date.now());
+  if (!steps.length) {
+    // A sign of life, so that time asleep isn't counted as work. Not on every look: the popup looks every second.
+    if (focus.active && focus.seenAt - (stored.seenAt || 0) >= 20_000) await saveFocus(focus);
     return focus;
   }
-
-  // break ended → next work cycle
-  focus.cycle = (focus.cycle || 0) + 1;
-  focus.phase = 'work';
-  focus.endsAt = Date.now() + focus.workMs;
   await saveFocus(focus);
-  notify(t('notif.workResume.title'), t('notif.workResume.body'));
-  await enforceAllTabs(settings, focus);
+  const settings = await getSettings();
+  await setLang(settings.language || 'he');
+  const last = steps.at(-1);
+  if (last === 'done') {
+    await logFocusSession(focus);
+    notify(t('notif.focusComplete.title'), t('notif.focusComplete.body'));
+  } else if (last === 'break' || last === 'longBreak') {
+    const minutes = Math.round(focus.breakLengthMs / 60000);
+    notify(t(last === 'longBreak' ? 'notif.longBreak.title' : 'notif.break.title'), t('notif.break.body', { m: minutes }));
+  } else {
+    if (last === 'work' && focus.breakMs > 0) notify(t('notif.workResume.title'), t('notif.workResume.body'));
+    await enforceAllTabs(settings, await openJudge(settings));
+  }
   return focus;
 }
+
+// ---- waking up in time ----
+// The tick comes every 30 seconds, and an alarm can't be set for sooner than that. So the next moment
+// something changes gets an alarm when it is further away, and a timer in this worker when it is near.
+const DUE_ALARM = 'ttt_due';
+const NEAR_MS = TICK_SECONDS * 1000;
+let dueAlarm = -1;                        // -1: not known, this worker has just started
+/** @type {any} */
+let dueTimer = 0;
+async function wakeAt(when) {
+  clearTimeout(dueTimer);
+  const wait = when - Date.now();
+  if (wait <= NEAR_MS) dueTimer = setTimeout(() => { refresh().catch(() => {}); }, Math.max(0, wait) + 50);
+  const alarm = wait > NEAR_MS && Number.isFinite(when) ? when : 0;
+  if (alarm === dueAlarm) return;
+  dueAlarm = alarm;
+  if (alarm) chrome.alarms.create(DUE_ALARM, { when: alarm });
+  else await chrome.alarms.clear?.(DUE_ALARM);
+}
+
+/** A tab that plays sound someone can hear: `audible` stays true for a tab muted by the person (Chrome's docs). */
+const playsSound = (tab) => !!tab.audible && !tab.mutedInfo?.muted;
 
 async function queryActive(settings) {
   try {
@@ -153,65 +124,59 @@ async function queryActive(settings) {
     if (tab.incognito) return { domain: null, audible: false };   // never record private browsing, even if the user allowed the extension there
     return {
       domain: domainFromUrl(tab.url || tab.pendingUrl, settings.groupSubdomains),
-      audible: !!tab.audible,
+      audible: playsSound(tab),
     };
   } catch {
     return { domain: null, audible: false };
   }
 }
 
-function shouldCount(settings, st, info) {
-  if (!settings.enabled) return false;
-  if (!info.domain) return false;
-  if (coveredBy(settings.blacklist, info.domain)) return false;
-  const active = st.focused && !st.idle;
-  if (active) return true;
-  // Background audio keeps counting only if the user opted in.
-  if (settings.countAudibleBackground && info.audible) return true;
-  return false;
+/** Sites of other tabs that play sound, for background listening. Same exclusions as any other time. */
+async function queryListening(settings) {
+  if (!settings.media.background) return [];
+  try {
+    const tabs = await chrome.tabs.query({ audible: true });
+    return tabs.filter((tab) => !tab.incognito && playsSound(tab))
+      .map((tab) => domainFromUrl(tab.url || '', settings.groupSubdomains))
+      .filter((domain) => domain && !coveredBy(settings.blacklist, domain));
+  } catch {
+    return [];
+  }
 }
 
-/** Commit the open segment, then start a fresh one for the current context. */
-async function refresh() {
+/**
+ * Commit the open segment and open the next one for what the browser shows now.
+ * @param {{ ask?: boolean }} [opts]  ask: read focus and idle again instead of trusting the last event
+ */
+async function refresh({ ask = false } = {}) {
   return locked(async () => {
+    if (await applyPending()) await applyIdleInterval();
     const settings = await getSettings();
-    const st = await loadState();
-    const now = Date.now();
-
-    // 1) Commit elapsed time for the segment that was open. Capped so a missed
-    //    heartbeat (sleep/dormancy) credits at most MAX_SEGMENT_SECONDS.
-    if (st.counting && st.domain && st.since) {
-      const elapsed = Math.min((now - st.since) / 1000, MAX_SEGMENT_SECONDS);
-      if (elapsed >= 1) {
-        const when = new Date(st.since);
-        await addTime({ dateKey: dayKey(when), domain: st.domain, seconds: elapsed, hour: when.getHours() });
-        if (settings.sessionLog) {
-          const startSec = when.getHours() * 3600 + when.getMinutes() * 60 + when.getSeconds();
-          await recordSession({ dateKey: dayKey(when), domain: st.domain, startSec, seconds: elapsed });
-        }
-      }
-    }
-
-    // 2) Figure out the new context.
+    if (ask || !signals) signals = await readSignals(settings);
     const info = await queryActive(settings);
-    const counting = shouldCount(settings, st, info);
+    const { state, commit } = step(readState(await getOpenSegment()), {
+      enabled: settings.enabled,
+      domain: info.domain,
+      excluded: !!info.domain && coveredBy(settings.blacklist, info.domain),
+      audible: info.audible,
+      background: await queryListening(settings),
+      ...signals,
+    }, readClock(await browserRestarted()), settings);
+    await commitSegment(commit, state, { sessionLog: settings.sessionLog });
 
-    if (counting && info.domain && info.domain !== st.lastDomain) {
-      await addVisit(dayKey(new Date(now)), info.domain);
-      st.lastDomain = info.domain;
-    }
-
-    st.domain = info.domain;
-    st.audible = info.audible;
-    st.counting = counting;
-    st.since = now;
-    await saveState();
-
-    // 3) Limits / goals / focus expiry.
     await checkLimits(settings, info.domain);
-    await checkFocusExpiry();
+    const focus = await checkFocusExpiry();
     await checkFocusSchedule(settings);
-    updateBadge(settings, counting);
+    const judge = await openJudge(settings);
+    await enforceAllTabs(settings, judge);
+    await wakeAt(Math.min(
+      judge.nextStart(),
+      focus.active ? focus.endsAt : Infinity,
+      (focus.active && focus.pausedUntil) || Infinity,
+      state.mode !== 'none' && judge.left(info.domain) > 0 ? Date.now() + judge.left(info.domain) * 1000 : Infinity,
+      ...(await getPending()).map((change) => change.at),
+    ));
+    updateBadge(settings, state.mode !== 'none');
   });
 }
 
@@ -246,10 +211,9 @@ chrome.tabs.onActivated.addListener(() => refresh());
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.url) {
     const settings = await getSettings();
-    const focus = await loadFocus();
-    await enforceFocusOnTab(tabId, changeInfo.url, settings, focus);
+    await enforceTab(tabId, changeInfo.url, settings, await openJudge(settings));
   }
-  if (tab.active && (changeInfo.url || changeInfo.status === 'complete' || changeInfo.audible !== undefined)) {
+  if (tab.active && (changeInfo.url || changeInfo.status === 'complete' || changeInfo.audible !== undefined || changeInfo.mutedInfo !== undefined)) {
     refresh();
   }
 });
@@ -259,25 +223,38 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   refresh();
 });
 
+// WINDOW_ID_NONE alone does not mean the browser lost focus: Linux window managers send it around a switch
+// between two Chrome windows (before or after the new window's id), and headless Chrome on Linux sends nothing
+// after it. So ask Chrome, now and once more when the switch has settled.
+const FOCUS_SETTLE_MS = 1000;
+/** @type {any} */
+let focusRecheck;
 chrome.windows.onFocusChanged.addListener(async (winId) => {
-  const st = await loadState();
-  st.focused = winId !== chrome.windows.WINDOW_ID_NONE;
-  await saveState();
+  signals ||= await readSignals(await getSettings());
+  let focused = true;
+  if (winId === chrome.windows.WINDOW_ID_NONE) {
+    try { focused = !!(await chrome.windows.getLastFocused())?.focused; } catch { focused = false; }
+    clearTimeout(focusRecheck);
+    focusRecheck = setTimeout(() => { refresh({ ask: true }).catch(() => {}); }, FOCUS_SETTLE_MS);
+  }
+  signals = { ...signals, focused };
   refresh();
 });
 
 chrome.idle.onStateChanged.addListener(async (newState) => {
-  const st = await loadState();
-  st.idle = newState !== 'active';
-  await saveState();
+  signals ||= await readSignals(await getSettings());
+  signals = { ...signals, idle: newState };
   refresh();
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === TICK_ALARM) {
-    await refresh(); // periodic commit so long sessions aren't lost
+    await refresh({ ask: true }); // periodic commit so long sessions aren't lost
     await runHourlyJobs();   // the worker cold-starts on most ticks, so the 60-minute alarm alone can't be relied on
     await syncDevices();
+  } else if (alarm.name === DUE_ALARM) {
+    dueAlarm = -1;
+    await refresh();
   } else if (alarm.name === BACKUP_ALARM) {
     await runHourlyJobs({ force: true });
   }
@@ -298,10 +275,10 @@ async function syncDevices(run = maybeSync) {
 }
 
 // An alarm that already exists is left alone: chrome.alarms.create() with the same name restarts
-// its countdown, and init() runs on every worker start (most ticks).
+// its countdown, and init() runs on every worker start (most ticks). One with another period is replaced.
 async function ensureAlarm(name, periodInMinutes) {
   try {
-    if (await chrome.alarms.get(name)) return;
+    if ((await chrome.alarms.get(name))?.periodInMinutes === periodInMinutes) return;
   } catch { /* fall through and create it */ }
   chrome.alarms.create(name, { periodInMinutes });
 }
@@ -318,29 +295,13 @@ async function runInit() {
   await migrate();
   await syncBackupTargets((await getSettings()).backup);
   await applyIdleInterval();
-  const st = await loadState();
-  // Re-sync focus/idle on startup.
-  try {
-    const win = await chrome.windows.getLastFocused();
-    st.focused = !!win && win.focused;
-  } catch { st.focused = true; }
-  try {
-    const idleState = await chrome.idle.queryState(Math.max(15, (await getSettings()).idleSeconds | 0));
-    st.idle = idleState !== 'active';
-  } catch { st.idle = false; }
-  // NOTE: do NOT reset st.since here. init() re-runs on every cold start, and
-  // the open segment's elapsed time (since the last commit) must be credited by
-  // the refresh() below — not discarded. A first-ever run has since=0 and
-  // counting=false, so nothing is committed then.
-  if (!st.since) st.since = Date.now();
-  await saveState();
-
-  await ensureAlarm(TICK_ALARM, 1);
+  await ensureAlarm(TICK_ALARM, TICK_SECONDS / 60);
   await ensureAlarm(BACKUP_ALARM, 60);
 
   const settings = await getSettings();
+  await observeClock();                    // before deleting anything: a clock that jumped must not decide what is old
   await pruneOld(settings.retentionDays);
-  refresh();
+  refresh({ ask: true });
 }
 
 chrome.runtime.onStartup.addListener(init);
@@ -352,38 +313,41 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     try { await saveSettings({ language: pickLanguage(chrome.i18n.getUILanguage()) }); } catch { /* keep the default */ }
     chrome.tabs.create({ url: chrome.runtime.getURL('src/dashboard/dashboard.html#welcome') });
   }
+  // Every update, a patch too, says what changed: a tab now, and a short version in the popup until it is
+  // closed. A reload of the same version (development) is not an update.
+  const version = chrome.runtime.getManifest().version;
+  if (isUpdate(details, version)) {
+    await saveMeta({ updateNote: nextUpdateNote((await getMeta()).updateNote, details.previousVersion, version, Date.now()) });
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/whatsnew/whatsnew.html') });
+  }
   await init();
 });
 
 // ---- messaging (popup + dashboard) ----
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender && sender.id !== chrome.runtime.id) return false;   // only this extension's own pages
-  handleMessage(msg).then(sendResponse).catch((e) => sendResponse({ error: e.message }));
+  handleMessage(msg, sender?.tab?.id).then(sendResponse).catch((e) => sendResponse({ error: e.message }));
   return true; // async
 });
 
-async function handleMessage(raw) {
+/** @param {any} raw @param {number} [tabId]  the tab that asks, when it is a page in a tab */
+async function handleMessage(raw, tabId) {
   const msg = parseMessage(raw);
   if (!msg) return { ok: false, unknown: true };
   switch (msg.type) {
     case 'getLive': {
-      // Read-only: report the current segment without committing. Time is
-      // committed by browser events and the 1-minute tick, so periodic polling
-      // from the popup/dashboard no longer amplifies storage writes. Live seconds
-      // are bounded by the same cap we use for crediting, so a long dormancy
-      // can't show an inflated counter.
-      const st = await loadState();
+      // Read-only: it reports the open segment without committing it, so a page that polls writes nothing.
+      const open = readState(await getOpenSegment());
       const settings = await getSettings();
       const today = await getDay(dayKey());
-      let live = 0;
-      if (st.counting && st.domain && st.since) {
-        live = Math.min((Date.now() - st.since) / 1000, MAX_SEGMENT_SECONDS);
-      }
       return {
         enabled: settings.enabled,
-        counting: st.counting,
-        currentDomain: st.domain,
-        liveSeconds: live,
+        counting: open.mode !== 'none',
+        mode: open.mode,
+        reason: open.reason,
+        idleSeconds: settings.idleSeconds,
+        currentDomain: open.domain,
+        liveSeconds: openSeconds(open, readClock()),
         today: today || { domains: {}, hours: new Array(24).fill(0) },
       };
     }
@@ -419,9 +383,9 @@ async function handleMessage(raw) {
       return locked(() => startFocusSession(msg.minutes));
     case 'stopFocus':
       return locked(async () => {
-        const focus = await loadFocus();
-        if (sessionLive(focus) && focus.strict && focus.phase === 'work') return { active: true, refused: true };
-        if (sessionLive(focus)) await logFocusSession(focus, true);
+        const focus = await checkFocusExpiry();   // a phase that ended while the worker slept moves on first
+        if (strictNow(focus)) return { active: true, refused: true };
+        if (sessionLive(focus)) await logFocusSession(focus);
         focus.active = false;
         await saveFocus(focus);
         return { active: false };
@@ -435,6 +399,11 @@ async function handleMessage(raw) {
         await saveFocus(focus);
         return focusView(focus);
       });
+    case 'getBlock':
+      // First the session: the page asks at the very moment a phase ends, and the next one may block too.
+      return locked(async () => { await checkFocusExpiry(); return blockView(tabId, await getSettings()); });
+    case 'extendLimit':
+      return locked(async () => extendLimit(tabId, await getSettings()));
     case 'syncNow':
       return syncDevices(() => syncNow({ force: true, confirmShrink: msg.confirmShrink }));
     case 'syncStatus':
@@ -484,6 +453,9 @@ async function checkFocusSchedule(settings) {
 
 async function startFocusSession(minutesArg) {
   const settings = await getSettings();
+  const running = await checkFocusExpiry();
+  if (strictNow(running)) return { ...focusView(running), refused: true };
+  if (sessionLive(running)) await logFocusSession(running);
   const f = settings.focus;
   const workMin = Math.max(1, Math.min(240, minutesArg || f.defaultMinutes || 25));
   const focus = {
@@ -501,12 +473,14 @@ async function startFocusSession(minutesArg) {
     blockDomains: f.blockDomains || [],
     allowCategories: f.allowCategories || [],
     allowDomains: f.allowDomains || [],
+    categoryMap: settings.categoryMap,       // moving a site to another category doesn't open it mid-session
+    customCategories: settings.customCategories,
     strict: !!f.strict,
     pausedUntil: 0,
     startedAt: Date.now(),
   };
   await saveFocus(focus);
-  await enforceAllTabs(settings, focus);
+  await enforceAllTabs(settings, await openJudge(settings));
   await setLang(settings.language || 'he');
   const cyc = focus.totalCycles > 1 ? t('notif.focusStart.cycles', { n: focus.totalCycles }) : '';
   notify(t('notif.focusStart.title'), t('notif.focusStart.body', { m: workMin, cyc }));
@@ -515,14 +489,14 @@ async function startFocusSession(minutesArg) {
 
 // ---- keyboard shortcuts (chrome.commands) ----
 async function toggleFocusByCommand() {
-  const focus = await loadFocus();
+  const focus = await checkFocusExpiry();
   if (!sessionLive(focus)) { await startFocusSession(); return; }
   await setLang((await getSettings()).language || 'he');
-  if (focus.strict && focus.phase === 'work') {
+  if (strictNow(focus)) {
     notify('TimeTrack', t('blocked.strict'));
     return;
   }
-  await logFocusSession(focus, true);
+  await logFocusSession(focus);
   focus.active = false;
   await saveFocus(focus);
   notify('TimeTrack', t('notif.focusEndedCmd'));

@@ -4,8 +4,8 @@ import { verifySnapshot, filterSnapshotRange, checksumState } from '../lib/integ
 import { restoreFromSync, peekSync, listDavVersions, peekDavVersion } from '../lib/backup.js';
 import { isEncrypted, decryptJSON } from '../lib/crypto.js';
 import { dayKey, parseDayKey, formatDuration } from '../lib/utils.js';
-import { categorize } from '../lib/categories.js';
-import { parseUsageCsv } from '../lib/csvimport.js';
+import { categorize, categoryTable } from '../lib/categories.js';
+import { parseTrackerFile, parseTrackerJson } from '../lib/importers.js';
 import { t, locale } from '../lib/i18n.js';
 import { $, settings, setSettings, cache, setAllCache, toast, actions, send } from './core.js';
 import { errorText } from '../lib/errors.js';
@@ -231,7 +231,7 @@ export async function exportCsv(currentViewOnly) {
     const day = days[key];
     if (!day) continue;
     for (const [domain, rec] of Object.entries(day.domains)) {
-      rows.push([key, domain, categorize(domain, settings.categoryMap),
+      rows.push([key, domain, categorize(domain, categoryTable(settings)),
         Math.round(rec.t), (rec.t / 60).toFixed(1), rec.v]);
     }
   }
@@ -250,6 +250,8 @@ export async function handleImport(e) {
       snapshot = await decryptWithPrompt(snapshot);
       if (!snapshot) { e.target.value = ''; return; }
     }
+    const tracked = parseTrackerJson(snapshot);            // another tracker's file, chosen with the backup button
+    if (tracked) { await importTracked(tracked); return; }
     const scope = $('#importScope').value;
     // The whole file is checked first: a part cut out of it no longer has a checksum to check.
     const allowDamaged = (await checksumState(snapshot)) === 'mismatch';
@@ -311,21 +313,28 @@ export async function handleVerify(e) {
   }
 }
 
-// ---- CSV import (migration path: TimeTrack exports, RescueTime-style exports, any date/site/duration CSV) ----
+// ---- import from another tracker, or any CSV with dates, sites and durations (the shapes are in lib/importers.js) ----
+/** Say what is in the file and ask, then import it. A choice of "replace" asks once more. */
+async function importTracked({ days, skipped }) {
+  const { dayCount, firstDay, lastDay, siteCount, totalSeconds } = summarizeSnapshot({ days });
+  const day = (key) => parseDayKey(key).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+  const mode = $('#importMode').value;
+  const facts = t('import.otherPreview', { n: dayCount, from: day(firstDay), to: day(lastDay), sites: siteCount, time: formatDuration(totalSeconds), s: skipped });
+  if (!confirm(`${facts}\n\n${t(mode === 'merge' ? 'import.otherMerge' : 'import.otherReplace')}`)) return;
+  // A file exported on a synced computer may hold the others' time too, with nothing to tell it apart.
+  if (Object.values((await getMergeState()).peers).some((peer) => peer.state !== 'ignored') && !confirm(t('devices.csvPaired'))) return;
+  if (mode === 'replace' && !(await confirmReplace(Object.keys(days)))) return;
+  const r = await importAll({ app: 'TimeTrack', version: 4, days }, { mode, includeSettings: false });
+  await afterDataChange();
+  actions.renderStorageInfo();
+  toast((skipped ? t('toast.importedCsvSkipped', { n: dayCount, s: skipped }) : t('toast.importedCsv', { n: dayCount })) + importNotes(r), 'success');
+}
+
 export async function handleCsvImport(e) {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const { days, skipped } = parseUsageCsv(await file.text());
-    const count = Object.keys(days).length;
-    const mode = $('#importMode').value;
-    // A CSV exported on a synced computer holds the others' time too, with nothing to tell it apart.
-    if (Object.values((await getMergeState()).peers).some((peer) => peer.state !== 'ignored') && !confirm(t('devices.csvPaired'))) return;
-    if (mode === 'replace' && !(await confirmReplace(Object.keys(days)))) return;
-    const r = await importAll({ app: 'TimeTrack', version: 4, days }, { mode, includeSettings: false });
-    await afterDataChange();
-    actions.renderStorageInfo();
-    toast((skipped ? t('toast.importedCsvSkipped', { n: count, s: skipped }) : t('toast.importedCsv', { n: count })) + importNotes(r), 'success');
+    await importTracked(parseTrackerFile(await file.text()));
   } catch (err) {
     const message = err.code === 'NO_COLUMNS' ? t('csv.badHeader') : err.code === 'NO_ROWS' ? t('csv.noRows') : errorText(err);
     toast(t('toast.importErr', { e: message }), 'error');

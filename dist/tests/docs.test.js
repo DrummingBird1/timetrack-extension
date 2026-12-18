@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildEnglishListingText, readListingTexts } from '../tools/listing-text.mjs';
+import { buildEnglishListingText, readListingTexts, LISTING_LINKS } from '../tools/listing-text.mjs';
 
 const root =path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -137,33 +137,49 @@ test('the descriptions were reviewed for the current version (bump the marker in
     + 'the short descriptions (_locales), the detailed ones (STORE_LISTING.md, then node dist/tools/listing-text.mjs), the six READMEs and the site copy; fix what is stale, then update the marker.');
 });
 
-test('every detailed description is structured the same way: an intro, then titled sections of one-line bullets', () => {
-  const texts = readListingTexts();
-  const NL = String.fromCharCode(10);
-  const shapeOf = (text) => {
-    const blocks = text.trim().split(NL + NL);
-    return { intro: blocks[0], sections: blocks.slice(1).map((b) => b.split(NL)) };
-  };
-  const reference = shapeOf(texts.en);
-  assert.ok(reference.sections.length >= 5, 'the English description should have at least five sections');
-  for (const lang of LANGS) {
-    const { intro, sections } = shapeOf(texts[lang]);
-    assert.ok(intro.length > 40 && !intro.startsWith('•') && !intro.startsWith('■'), `${lang}: the description must open with an introduction`);
-    assert.equal(sections.length, reference.sections.length, `${lang}: a different number of sections than English`);
-    sections.forEach((lines, i) => {
-      assert.ok(lines[0].startsWith('■ '), `${lang}: section ${i + 1} must start with a "■ " title, got "${lines[0].slice(0, 30)}"`);
-      assert.equal(lines.length, reference.sections[i].length, `${lang}: section ${i + 1} has a different number of bullets than English`);
-      for (const bullet of lines.slice(1)) {
-        assert.ok(bullet.startsWith('• '), `${lang}: "${bullet.slice(0, 40)}" is not a "• " bullet`);
-        assert.ok(bullet.length <= 300, `${lang}: a bullet is ${bullet.length} characters; split it`);
-      }
-    });
-    const text = texts[lang];
-    assert.ok(text.length <= 16000, `${lang}: the Store allows 16,000 characters, this is ${text.length}`);
-    assert.ok(!/\*\*|`|^#|  +$/m.test(text), `${lang}: the plain-text description contains Markdown or trailing spaces`);
-    assert.ok(!text.includes(String.fromCharCode(13)), `${lang}: stray carriage returns`);
-  }
-});
+// Rule: one full description per language in _locales, for every store; an opening line, sections titled with an
+// emoji and made of "• " bullets, then Privacy, "New in <version>" and the Links block; every link in every language;
+// plain text, because Chrome and Edge show Markdown as it is typed.
+const EMOJI_TITLE = /^\p{Extended_Pictographic}️? \S/u;
+for (const store of ['chrome', 'firefox']) {
+  test(`${store}: every language has a full description with the same structure, the links, and no Markdown`, () => {
+    const locales = fs.readdirSync(path.join(root, 'extension/_locales')).sort();
+    assert.deepEqual([...LANGS].sort(), locales, 'the description languages must be exactly the _locales languages');
+    const texts = readListingTexts(store);
+    const NL = String.fromCharCode(10);
+    const shapeOf = (text) => {
+      const blocks = text.trim().split(NL + NL);
+      return { intro: blocks[0], sections: blocks.slice(1).map((b) => b.split(NL)) };
+    };
+    const reference = shapeOf(texts.en);
+    assert.ok(reference.sections.length >= 6, 'the English description should have at least six sections');
+    const titles = reference.sections.map((lines) => lines[0]);
+    assert.match(titles.at(-3), /^🔒 /, 'third from the end: the Privacy section');
+    assert.ok(titles.at(-2).startsWith('✨ ') && titles.at(-2).includes(manifestVersion()), 'second from the end: "New in <current version>"');
+    assert.match(titles.at(-1), /^🔗 /, 'last: the Links section');
+    const news = reference.sections.at(-2).length - 1;
+    assert.ok(news >= 3 && news <= 5, `"New in" has 3 to 5 lines, not ${news}`);
+    for (const lang of LANGS) {
+      const text = texts[lang];
+      const { intro, sections } = shapeOf(text);
+      assert.ok(intro.length > 40 && !intro.includes(NL) && !intro.startsWith('•'), `${lang}: the description must open with one introductory line`);
+      assert.equal(sections.length, reference.sections.length, `${lang}: a different number of sections than English`);
+      sections.forEach((lines, i) => {
+        assert.match(lines[0], EMOJI_TITLE, `${lang}: section ${i + 1} must start with an emoji title, got "${lines[0].slice(0, 30)}"`);
+        assert.equal([...lines[0]][0], [...titles[i]][0], `${lang}: section ${i + 1} must use the same emoji as English`);
+        assert.equal(lines.length, reference.sections[i].length, `${lang}: section ${i + 1} has a different number of bullets than English`);
+        for (const bullet of lines.slice(1)) {
+          assert.ok(bullet.startsWith('• '), `${lang}: "${bullet.slice(0, 40)}" is not a "• " bullet`);
+          assert.ok(bullet.length <= 300, `${lang}: a bullet is ${bullet.length} characters; split it`);
+        }
+      });
+      for (const link of LISTING_LINKS) assert.ok(text.includes(link), `${lang} (${store}): the link ${link} is missing`);
+      assert.ok([...text].length <= 16000, `${lang}: the Store allows 16,000 characters, this is ${[...text].length}`);
+      assert.ok(!/\*\*|`|^#|^>|\]\(|  +$/m.test(text), `${lang}: the plain-text description contains Markdown or trailing spaces`);
+      assert.ok(!text.includes(String.fromCharCode(13)), `${lang}: stray carriage returns`);
+    }
+  });
+}
 
 test('the short descriptions fit the Store limit and say something about the main features', () => {
   for (const lang of LANGS) {

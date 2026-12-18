@@ -10,7 +10,7 @@ import { getMeta, saveMetaUnlocked } from './days.js';
 import { ensureDeviceIdUnlocked } from './identity.js';
 import { withDataLock } from './lock.js';
 import { cleanDay, isDayKey, isDeviceId, cleanDeviceName } from '../snapshot.js';
-import { dayKey } from '../utils.js';
+import { retentionState } from './retention.js';
 
 export const MAX_PEERS = 10;
 
@@ -82,8 +82,7 @@ export async function applyRemoteUnlocked(id, { name, days, listed = undefined, 
     ...(Math.max(seq, peer?.seq || 0) ? { seq: Math.max(seq, peer?.seq || 0) } : {}),
   });
 
-  const { retentionDays } = await getSettings();
-  const cutoff = retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '';
+  const { cutoff } = await retentionState(await getSettings());
   const writes = {};
   let applied = 0;
   for (const [key, raw] of Object.entries(days || {})) {

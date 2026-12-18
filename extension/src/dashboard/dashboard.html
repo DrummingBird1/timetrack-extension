@@ -51,6 +51,11 @@
         <button class="btn" id="demoRemove" data-i18n="demo.remove">הסר נתוני הדגמה</button>
       </div>
       <div class="devices-note hidden" id="devicesNote" role="status"></div>
+      <div class="demo-banner hidden" id="retentionNote" role="status">
+        <span id="retentionNoteText"></span>
+        <button class="btn" id="retentionKeep" data-i18n="retention.keep">לשמור הכול (מומלץ)</button>
+        <button class="btn" id="retentionContinue"></button>
+      </div>
       <div class="demo-banner hidden" id="productNote" role="status">
         <span id="productNoteText"></span>
         <button class="btn" id="productNoteDismiss" data-i18n="productNote.dismiss">הבנתי</button>
@@ -66,6 +71,7 @@
             <button data-range="7" aria-pressed="true" class="active" data-i18n="range.7">7 ימים</button>
             <button data-range="30" aria-pressed="false" data-i18n="range.30">30 ימים</button>
             <button data-range="90" aria-pressed="false" data-i18n="range.90">90 ימים</button>
+            <button data-range="365" aria-pressed="false" data-i18n="range.365">שנה</button>
             <button data-range="all" aria-pressed="false" data-i18n="range.all">הכל</button>
             <button data-range="custom" aria-pressed="false" data-i18n="range.custom">מותאם</button>
           </div>
@@ -103,6 +109,16 @@
               <div id="categoryLegend" class="legend"></div>
             </div>
           </div>
+        </div>
+
+        <div class="panel hidden" id="yearWrap">
+          <div class="panel-head"><h3 data-i18n="panel.yearMap">12 החודשים האחרונים</h3><span class="panel-hint" data-i18n="hint.yearMap">כל משבצת היא יום. כהה יותר = יותר זמן</span></div>
+          <div id="yearMap" class="chart-box"></div>
+        </div>
+
+        <div class="panel hidden" id="howWrap">
+          <div class="panel-head"><h3 data-i18n="how.title"></h3></div>
+          <div id="howPanel"></div>
         </div>
 
         <div class="panel">
@@ -171,6 +187,12 @@
           <button class="btn ghost" id="bulkPin" data-i18n="sites.pin">הצמד</button>
           <button class="btn ghost" id="bulkUnpin" data-i18n="sites.unpin">בטל הצמדה</button>
           <button class="btn ghost" id="bulkClear" data-i18n="bulk.clear">נקה בחירה</button>
+        </div>
+        <div class="panel hidden" id="queuePanel">
+          <div class="panel-head"><h3 data-i18n="queue.title">אתרים לא מסווגים</h3><span class="panel-hint" id="queueCount"></span></div>
+          <p class="set-desc" id="queueEffect"></p>
+          <div id="queueList"></div>
+          <p class="set-desc" data-i18n="queue.keys">כשאתר מסומן, המקשים 1 עד 9 בוחרים קטגוריה.</p>
         </div>
         <div class="table-wrap">
           <table class="data-table" id="sitesTable">
@@ -270,8 +292,20 @@
               <input type="number" id="setIdle" aria-labelledby="lbl-setIdle" aria-describedby="desc-setIdle" min="15" max="3600" />
             </div>
             <div class="setting-row">
-              <div><div id="lbl-setAudible" class="set-label" data-i18n="set.audible">ספירת אודיו ברקע</div><div id="desc-setAudible" class="set-desc" data-i18n="set.audibleDesc">המשך לספור כשמתנגן סאונד</div></div>
-              <label class="switch"><input type="checkbox" id="setAudible" aria-labelledby="lbl-setAudible" aria-describedby="desc-setAudible" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+              <div><div id="lbl-setWatch" class="set-label" data-i18n="set.watch"></div><div id="desc-setWatch" class="set-desc" data-i18n="set.watchDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setWatch" aria-labelledby="lbl-setWatch" aria-describedby="desc-setWatch" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setWatchMax" class="set-label" data-i18n="set.watchMax"></div><div id="desc-setWatchMax" class="set-desc" data-i18n="set.watchMaxDesc"></div></div>
+              <input type="number" id="setWatchMax" aria-labelledby="lbl-setWatchMax" aria-describedby="desc-setWatchMax" min="0" max="1440" />
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setStrict" class="set-label" data-i18n="set.strict"></div><div id="desc-setStrict" class="set-desc" data-i18n="set.strictDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setStrict" aria-labelledby="lbl-setStrict" aria-describedby="desc-setStrict" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setBackground" class="set-label" data-i18n="set.background"></div><div id="desc-setBackground" class="set-desc" data-i18n="set.backgroundDesc"></div></div>
+              <label class="switch"><input type="checkbox" id="setBackground" aria-labelledby="lbl-setBackground" aria-describedby="desc-setBackground" /><span class="switch-track"><span class="switch-thumb"></span></span></label>
             </div>
             <div class="setting-row">
               <div><div id="lbl-setGroup" class="set-label" data-i18n="set.group">איחוד תתי-דומיינים</div><div id="desc-setGroup" class="set-desc" data-i18n="set.groupDesc">mail.google.com → google.com</div></div>
@@ -340,6 +374,49 @@
               <div id="tagList" class="cat-list"></div>
             </div>
             <div class="hint-block" data-i18n="set.goalsHint">💡 ניתן להגדיר מגבלה לכל אתר בנפרד מלשונית "אתרים".</div>
+          </div>
+
+          <div class="panel" id="blockingPanel">
+            <div class="panel-head"><h3 data-i18n="set.blocking"></h3></div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.limitActions"></div>
+              <div class="set-desc" data-i18n="set.limitActionsDesc"></div>
+              <div id="limitActions"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setExtensions" class="set-label" data-i18n="set.extensions"></div><div id="desc-setExtensions" class="set-desc" data-i18n="set.extensionsDesc"></div></div>
+              <input type="number" id="setExtensions" aria-labelledby="lbl-setExtensions" aria-describedby="desc-setExtensions" min="0" max="20" />
+            </div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.alwaysAllowed"></div>
+              <div class="set-desc" data-i18n="set.alwaysAllowedDesc"></div>
+              <div class="cat-add">
+                <input type="text" id="allowedDomain" data-i18n-ph="focusDomain.ph" />
+                <button class="btn" id="allowedAdd" data-i18n="btn.add"></button>
+              </div>
+              <div id="alwaysAllowed" class="cat-list"></div>
+            </div>
+            <div class="field-block">
+              <div class="set-label" data-i18n="set.hours"></div>
+              <div class="set-desc" data-i18n="set.hoursDesc"></div>
+              <div id="hoursDays" class="chip-checks"></div>
+              <div class="cat-add">
+                <input type="time" id="hoursFrom" value="22:00" data-i18n-aria="hours.from" />
+                <input type="time" id="hoursTo" value="07:00" data-i18n-aria="hours.to" />
+                <select id="hoursWhat" data-i18n-aria="hours.what"></select>
+                <input type="text" id="hoursSites" data-i18n-ph="tags.domainsPh" />
+                <button class="btn" id="hoursAdd" data-i18n="btn.add"></button>
+              </div>
+              <div id="hoursList" class="cat-list"></div>
+            </div>
+            <div class="setting-row">
+              <div><div id="lbl-setLock" class="set-label" data-i18n="set.lock"></div><div id="desc-setLock" class="set-desc" data-i18n="set.lockDesc"></div></div>
+              <select id="setLock" aria-labelledby="lbl-setLock" aria-describedby="desc-setLock"><option value="off" data-i18n="lock.off"></option><option value="10m" data-i18n="lock.10m"></option><option value="1h" data-i18n="lock.1h"></option><option value="tomorrow" data-i18n="lock.tomorrow"></option></select>
+            </div>
+            <div class="field-block hidden" id="pendingBlock">
+              <div class="set-label" data-i18n="lock.waiting"></div>
+              <div id="pendingList"></div>
+            </div>
           </div>
 
           <div class="panel">
@@ -545,6 +622,7 @@
               <div class="set-label" data-i18n="devices.peers">מכשירים אחרים</div>
               <div class="set-desc" id="devNoPeers" data-i18n="devices.noPeers">עדיין לא נמצא מכשיר אחר</div>
               <ul class="device-list" id="devPeers"></ul>
+              <div class="set-desc hidden" id="devCatsOld" data-i18n="devices.catsOld">במחשב שעדיין מריץ גרסה 2, הקטגוריות שיצרת מוצגות כ"אחר".</div>
             </div>
             <ul class="device-notes">
               <li data-i18n="devices.noteLimits">מגבלות ויעדים מחשבים את מה שהגיע בסנכרון האחרון.</li>
@@ -572,7 +650,7 @@
               <label class="set-label" data-i18n="set.import">ייבוא נתונים</label>
               <div class="btn-group">
                 <input type="file" id="importFile" accept="application/json" hidden />
-                <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden />
+                <input type="file" id="importCsvFile" accept=".csv,text/csv,.json,application/json" hidden />
                 <button class="btn" id="importBtn" data-i18n="btn.importFile">בחר קובץ גיבוי</button>
                 <button class="btn" id="importCsvBtn" data-i18n="btn.importCsv">ייבוא CSV</button>
                 <select id="importMode" data-i18n-aria="set.import"><option value="merge" data-i18n="import.merge">מיזוג</option><option value="replace" data-i18n="import.replace">החלפה</option></select>
@@ -620,7 +698,19 @@
 
           <div class="panel grow-2">
             <div class="panel-head"><h3 data-i18n="set.categories">קטגוריות אתרים</h3><span class="panel-hint" data-i18n="set.categoriesHint">שנה סיווג של אתרים לחישוב ציון פוקוס</span></div>
-            <div class="cat-editor">
+            <div class="field-block">
+              <div class="set-label" data-i18n="cat.own">הקטגוריות והציון שלהן</div>
+              <div class="set-desc" data-i18n="cat.ownDesc">הציון קובע איך הזמן נספר בציון הפוקוס.</div>
+              <div id="ownCats" class="own-cats"></div>
+              <div class="cat-add own-cat-new">
+                <input type="color" id="newCatColor" value="#e879f9" data-i18n-aria="cat.color" />
+                <input type="text" id="newCatName" maxlength="30" data-i18n-ph="cat.namePh" placeholder="שם לקטגוריה חדשה" />
+                <select id="newCatScore" data-i18n-aria="cat.score"></select>
+                <button class="btn" id="newCatAdd" data-i18n="btn.add">הוסף</button>
+              </div>
+            </div>
+            <div class="cat-editor field-block">
+              <div class="set-label" data-i18n="cat.sites">אתרים שסיווגת</div>
               <div class="cat-add">
                 <input type="text" id="catDomain" data-i18n-ph="cat.domainPh" placeholder="דומיין (לדוגמה: example.com)" />
                 <select id="catSelect" data-i18n-aria="set.categories"></select>
@@ -633,9 +723,13 @@
           <div class="panel grow-2">
             <div class="panel-head"><h3 data-i18n="support.title">תמכו בפרויקט</h3></div>
             <div class="btn-group">
-              <a class="btn ghost" href="https://ko-fi.com/idanlights" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+              <a class="btn ghost" href="https://ko-fi.com/solvaris1" target="_blank" rel="noopener noreferrer">Ko-fi</a>
               <a class="btn ghost" href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
               <a class="btn ghost" href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener noreferrer">Patreon</a>
+            </div>
+            <div class="btn-group support-more">
+              <a class="btn ghost site-link-plain" href="https://solvaris-website.pages.dev/projects/timetrack/" target="_blank" rel="noopener noreferrer" data-i18n="site.more">עוד מ־Solvaris</a>
+              <a class="btn ghost" href="../whatsnew/whatsnew.html" target="_blank" data-i18n="wn.title">מה חדש</a>
             </div>
           </div>
 

@@ -2,9 +2,11 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K, SCHEMA_VERSION } from './keys.js';
-import { getMeta, saveMetaUnlocked } from './days.js';
+import { getLocalIndex, getMeta, saveMetaUnlocked } from './days.js';
 import { withDataLock } from './lock.js';
-import { dayKey } from '../utils.js';
+import { DEFAULT_SETTINGS } from './settings.js';
+import { OLD_DEFAULT_RETENTION } from './retention.js';
+import { dayKey, parseDayKey } from '../utils.js';
 
 // ---- schema migrations ----
 // Registered as { to: <version>, run: async () => {...} }. On startup `migrate()`
@@ -24,6 +26,28 @@ const MIGRATIONS = [
   { to: 4, run: async () => { await saveMetaUnlocked({ productSplitFrom: dayKey() }); } },
   // v5 adds the cache of other devices' days beside the local records. Nothing to transform.
   { to: 5, run: async () => {} },
+  // v6: 365 days of retention was the default, so a stored 365 says nothing about what the person wants.
+  // Nothing is deleted until they answer. The date is measured against the last day that was recorded.
+  {
+    to: 6,
+    run: async () => {
+      const stored = (await chrome.storage.local.get(K.SETTINGS))[K.SETTINGS];
+      // "Count background audio" mixed sound from a window in the background into the totals. Watching in the
+      // focused window now counts for everyone, from the day noted here. The new background record covers every
+      // tab, which is more than that setting asked for, so it starts off for everyone.
+      if (stored && 'countAudibleBackground' in stored) {
+        const { countAudibleBackground: _, ...rest } = stored;
+        await chrome.storage.local.set({ [K.SETTINGS]: { ...rest, media: { ...DEFAULT_SETTINGS.media } } });
+      }
+      const last = (await getLocalIndex()).at(-1);
+      const now = Date.now();
+      await saveMetaUnlocked({
+        ...(last ? { mediaCountedFrom: dayKey() } : {}),
+        lastSeenAt: last ? Math.min(now, parseDayKey(last).getTime() + 86400000) : now,
+        ...(stored?.retentionDays === OLD_DEFAULT_RETENTION ? { retentionAsk: true } : {}),
+      });
+    },
+  },
 ];
 
 // Keys a migration may rewrite: day records, session logs, focus log, index, settings, meta.

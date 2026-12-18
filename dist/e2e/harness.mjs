@@ -3,6 +3,8 @@
 // a hand-written chrome.* mock. Run with `pnpm test:e2e`.
 
 import puppeteer from 'puppeteer';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,11 +29,14 @@ export async function waitFor(fn, { timeout = 8000, interval = 50, message = 'co
   }
 }
 
+/** TT_BROWSER runs the suite in another Chromium browser (the path of its executable, e.g. Microsoft Edge). `sound`: muted Chrome never reports a tab as audible. */
 /** `args` adds Chrome flags (e.g. --ignore-certificate-errors for a local HTTPS test server). `lang` sets the browser's own UI language (--lang), which is what picks the manifest's _locales folder. */
-export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir } = {}) {
+export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir, sound = false, executablePath = process.env.TT_BROWSER || undefined } = {}) {
   const browser = await puppeteer.launch({
     headless: true,
     pipe: true,
+    ...(executablePath ? { executablePath } : {}),
+    ...(sound ? { ignoreDefaultArgs: ['--mute-audio'] } : {}),
     enableExtensions: [extPath],
     ...(userDataDir ? { userDataDir } : {}),
     args: ['--no-sandbox', '--no-first-run', '--window-size=1400,900', ...(lang ? [`--lang=${lang}`] : []), ...args],
@@ -71,6 +76,8 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir 
       if (ext.dismiss?.(d.message())) await d.dismiss(); else await d.accept(ext.promptAnswer);
     });
     await page.goto(base + rel, { waitUntil: 'load' });
+    // The dashboard reads its settings before it listens; a click in the first moment would be lost.
+    if (rel.includes('dashboard.html')) await page.waitForSelector('#summaryCards .stat-card', { timeout: 5000 }).catch(() => {});
     return page;
   }
 
@@ -139,11 +146,26 @@ export async function launch({ lang, args = [], extPath = EXT_PATH, userDataDir 
     async close() { await browser.close(); },
   };
 
-  // The extension opens a welcome tab on first install; it is noise for tests.
+  // The extension opens a welcome tab on first install; it is noise for tests. It also marks the moment the
+  // install step has saved its language: a test that saves settings earlier could have them overwritten.
+  await browser.waitForTarget((t) => t.url().includes('#welcome'), { timeout: 5000 }).catch(() => {});
   for (const p of await browser.pages()) {
     if (p.url().includes('#welcome')) await p.close();
   }
   return ext;
+}
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+/** Is this tag or commit here? (CI checks out without history, so tests that need an older release skip there.) */
+export const hasRelease = (ref) => { try { execFileSync('git', ['cat-file', '-e', `${ref}^{commit}`], { cwd: REPO, stdio: 'ignore' }); return true; } catch { return false; } };
+/** Write the extension as it was at a tag or commit into `dir`, file by file, so nothing in the repository is touched. */
+export function unpackRelease(ref, dir) {
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', ref, 'extension'], { cwd: REPO, encoding: 'utf8' });
+  for (const file of files.split(/\r?\n/).filter(Boolean)) {
+    const target = path.join(dir, file.replace(/^extension\//, ''));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, execFileSync('git', ['show', `${ref}:${file}`], { cwd: REPO, maxBuffer: 64 * 1024 * 1024 }));
+  }
 }
 
 /** Tiny local web server so tests can navigate to a real http://localhost:PORT page. */

@@ -45,6 +45,7 @@ test('the Firefox manifest: an event page, an add-on id, and no Chrome-only keys
   assert.ok(firefox.web_accessible_resources.every((r) => !('use_dynamic_url' in r)));
   assert.equal(firefox.browser_specific_settings.gecko.id, 'timetrack@drummingbird1.github.io');
   assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '140.0');
+  assert.equal(firefox.browser_specific_settings.gecko_android.strict_min_version, '142.0'); // data_collection_permissions there
   assert.deepEqual(firefox.permissions, chromeManifest.permissions, 'no permission is added for Firefox');
 });
 

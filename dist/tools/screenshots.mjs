@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from '../e2e/harness.mjs';
 import { buildSnapshot } from './fixture.mjs';
+import { dayKey } from '../../extension/src/lib/utils.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const outRoot = path.join(root, 'store-assets/screenshots');
@@ -35,7 +36,7 @@ try {
     const shot = async (page, name) => { await page.addStyleTag({ content: '#toast{display:none!important}' }).catch(() => {}); await page.screenshot({ path: path.join(dir, name), ...JPEG }); console.log(`  ${lang}/${name}`); };
 
     await ext.reset();
-    const snapshot = buildSnapshot({ days: 90, seed: 21 });
+    const snapshot = buildSnapshot({ days: 90, seed: 21, market: lang });
     await ext.seed(snapshot);
     await ext.saveSettings({
       language: lang, theme: 'dark', dailyGoalMinutes: 75, dailyLimitMinutes: 60, sessionLog: true,
@@ -100,13 +101,24 @@ try {
     await shot(canvas, '04-popup.jpg');
     await canvas.close();
 
-    await ext.message('startFocus', { minutes: 25 });
-    const block = await ext.openPage('src/blocked/blocked.html?d=youtube.com', { viewport: SIZE });
-    await block.waitForSelector('#domain');
+    // The block page when a limit runs out. The worker must really block it, so a tab is recorded as sent here
+    // from youtube.com, whose limit for today is used up.
+    await ext.seed({ app: 'TimeTrack', version: 6, days: { [dayKey()]: { domains: { 'youtube.com': { t: 45 * 60, v: 6 } }, hours: new Array(24).fill(0) } } });
+    await ext.run(async (url) => {
+      const s = await import(url);
+      await s.setSettingsMapEntry('siteLimits', 'youtube.com', 45);
+      await s.setSettingsMapEntry('limitActions', 'site:youtube.com', 'block');
+      const tab = await chrome.tabs.create({ url: 'about:blank' });
+      await chrome.storage.session.set({ [s.K.blocked(tab.id)]: { d: 'youtube.com', u: 'https://youtube.com/' } });
+      await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('src/blocked/blocked.html') });
+    }, `${ext.base}src/lib/storage.js`);
+    const target = await ext.browser.waitForTarget((x) => x.url().endsWith('/src/blocked/blocked.html'));
+    const block = await target.page();
+    await block.setViewport(SIZE);
+    await block.waitForFunction(() => /\byoutube\.com\b/.test(document.querySelector('#msg').textContent));
     await pause(900);
-    await shot(block, '05-focus-mode.jpg');
+    await shot(block, '05-time-limit.jpg');
     await block.close();
-    await ext.message('stopFocus');
   }
 } finally {
   await ext.close();

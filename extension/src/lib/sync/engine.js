@@ -6,14 +6,13 @@
 // shares an id), read what changed on the other devices, then publish our changed months and, last,
 // the manifest. A failure on one channel or one device never stops the others.
 
-import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, saveSettings, setPeerState, startSharing, K } from '../storage.js';
+import { adoptNewDeviceId, applyRemote, applyShared, exportShared, forgetPeer, getDeviceId, getLocalDays, getLocalIndex, getMergeState, getMeta, getSettings, remoteSeqs, retentionState, saveSettings, setPeerState, startSharing, K } from '../storage.js';
 import { sameRecord } from '../merge.js';
 import { materialize, sanitizeDoc } from '../shared.js';
 import { createCipher } from '../crypto.js';
 import { setLang } from '../i18n.js';
 import { errorText } from '../errors.js';
 import { isShrink } from '../backup/state.js';
-import { dayKey } from '../utils.js';
 import { CHANNELS } from './channels.js';
 import { FORMAT, checkPart, contentHash, decodeFile, encodeFile, fileName, fromWire, parseName, sha256Hex, toWire } from './format.js';
 
@@ -124,8 +123,6 @@ async function fetchDays(ctx, device, manifest, wanted) {
   return days;
 }
 
-const retentionCutoffKey = ({ retentionDays }) => (retentionDays > 0 ? dayKey(new Date(Date.now() - retentionDays * 86400000)) : '');
-
 async function pullPeer(ctx, id, device, manifest) {
   const state = channelState(ctx.out, id);
   const seen = (state.seen ||= {});
@@ -145,7 +142,7 @@ async function pullPeer(ctx, id, device, manifest) {
   }
 
   const cached = await remoteSeqs(device);
-  const cutoff = retentionCutoffKey(ctx.settings);
+  const { cutoff } = await retentionState(ctx.settings);
   const wanted = new Set(Object.entries(manifest.days).filter(([key, seq]) => key >= cutoff && seq > (cached[key] || 0)).map(([key]) => key));
 
   const days = await fetchDays(ctx, device, manifest, wanted);
@@ -204,7 +201,7 @@ async function ownDays(out) {
 }
 
 /** A day without the per-site hourly detail (a channel with little room). */
-const withoutDetail = (wire) => ({ ...wire, d: Object.fromEntries(Object.entries(wire.d).map(([domain, [t, v]]) => [domain, [t, v]])) });
+const withoutDetail = ({ b, ...wire }) => ({ ...wire, d: Object.fromEntries(Object.entries(wire.d).map(([domain, [t, v]]) => [domain, [t, v]])) });
 
 /**
  * What would be published with only the newest `take` days: each file (reusing what is unchanged)
@@ -234,7 +231,7 @@ async function planFiles(ctx, { days, take, previous, names, header, doc }) {
   const manifest = {
     ...header('manifest'),
     // Older days than this are not deleted by whoever reads: they are only outside what is published.
-    coverageFrom: take < keys.length ? chosen[0] || '' : retentionCutoffKey(ctx.settings),
+    coverageFrom: take < keys.length ? chosen[0] || '' : (await retentionState(ctx.settings)).coverage,
     ancestors: (await getMeta()).ancestors || [],
     files: Object.fromEntries(Object.entries(listed).map(([name, f]) => [name, { sha: f.sha }])),
     days: Object.fromEntries(chosen.map((key) => [key, days[key].seq])),
@@ -345,7 +342,7 @@ export function syncNow({ force = false, confirmShrink = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
     if (!settings.merge.enabled) return { ran: false, ok: true, changed: false, channels: {} };
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     await startSharing();
     const out = await readOut();
     const channels = {};
@@ -379,14 +376,14 @@ export async function maybeSync() {
   const settings = await getSettings();
   if (!settings.merge.enabled || !enabledChannels(settings).length) return { ran: false, changed: false };
   const out = await readOut();
-  if (Date.now() - out.lastRun < intervalMs(settings) - 30000) return { ran: false, changed: false };
+  if (Math.abs(Date.now() - out.lastRun) < intervalMs(settings) - 30000) return { ran: false, changed: false };
   return syncNow();
 }
 
 // ---- before connecting ----
 /** What the preview says about one device: how much it holds, and how much of it is already here. */
 async function describePeer(ctx, device, manifest) {
-  const cutoff = retentionCutoffKey(ctx.settings);
+  const { cutoff } = await retentionState(ctx.settings);
   const keys = Object.keys(manifest.days).filter((key) => key >= cutoff).sort();
   const theirs = await fetchDays(ctx, device, manifest, new Set(keys));
   const mine = await getLocalDays(keys);
@@ -416,7 +413,7 @@ export function previewSync(channels) {
   return exclusive(async () => {
     const saved = await getSettings();
     const settings = { ...saved, merge: { ...saved.merge, enabled: true, channels: { ...channels } } };
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const out = await readOut();
     const self = await getDeviceId();
     const former = new Set((await getMeta()).ancestors || []);
@@ -464,7 +461,7 @@ export function previewSync(channels) {
           Object.assign(row, numbers);
           for (const [domain, theirs] of Object.entries(view?.categoryMap || {})) {
             const mine = Object.hasOwn(settings.categoryMap, domain) ? settings.categoryMap[domain] : '';
-            if (mine && mine !== theirs) conflicts.set(domain, { domain, mine, theirs });
+            if (mine && mine !== theirs) conflicts.set(domain, { domain, mine, theirs, theirsName: view?.customCategories[theirs]?.name || '' });
           }
           for (const [name, domains] of Object.entries(view?.tags || {})) {
             if (!Object.hasOwn(settings.tags, name)) tagsAdded.add(name);
@@ -534,7 +531,7 @@ const allOk = (results) => Object.values(results).every((r) => r.ok);
 export function unpublish() {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     return withdraw(settings, enabledChannels(settings), { goodbye: true });
   });
 }
@@ -549,7 +546,7 @@ export function unpublish() {
 export function disconnect({ keepOthers = true, force = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const channels = await withdraw(settings, enabledChannels(settings), { goodbye: true });
     const ok = allOk(channels);
     if (!ok && !force) return { ok, disconnected: false, channels };
@@ -567,7 +564,7 @@ export function disconnect({ keepOthers = true, force = false } = {}) {
 export function leaveChannel(id, { force = false } = {}) {
   return exclusive(async () => {
     const settings = await getSettings();
-    await setLang(settings.language || 'he');
+    await setLang(settings.language || 'he', settings.customCategories);
     const last = !enabledChannels(settings).some((other) => other !== id);
     const channels = settings.merge.enabled ? await withdraw(settings, [id], { goodbye: last }) : {};
     const ok = allOk(channels);

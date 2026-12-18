@@ -62,3 +62,22 @@ test('an upgrade from v3 keeps all history as-is, snapshots first and records wh
   assert.match(all.ttt_meta.productSplitFrom, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(all.ttt_meta.version, storage.SCHEMA_VERSION);
 });
+
+test('an upgrade from 2.1.1 (schema 5) with three years of history keeps every day as it was, in time', async () => {
+  const { buildSnapshot } = await import('../tools/fixture.mjs');
+  const snap = buildSnapshot({ days: 3 * 365, seed: 11 });
+  const keys = Object.keys(snap.days).sort();
+  const items = { ttt_meta: { version: 5, firstDay: keys[0], installedAt: 1 }, ttt_index: keys, ttt_settings: { language: 'en', retentionDays: 365 } };
+  for (const k of keys) items[`ttt_day_${k}`] = snap.days[k];
+  await chrome.storage.local.set(items);
+  const before = structuredClone((await chrome.storage.local.get(keys.map((k) => `ttt_day_${k}`))));
+  const started = performance.now();
+  await storage.migrate();
+  const ms = performance.now() - started;
+  const after = await chrome.storage.local.get(keys.map((k) => `ttt_day_${k}`));
+  assert.equal(Object.keys(after).length, keys.length);
+  for (const k of Object.keys(before)) assert.deepEqual(after[k], before[k], k);
+  assert.equal((await chrome.storage.local.get('ttt_meta')).ttt_meta.version, storage.SCHEMA_VERSION);
+  assert.equal((await chrome.storage.local.get('ttt_migration_backup')).ttt_migration_backup, undefined, 'the snapshot is gone');
+  assert.ok(ms < 5000, `took ${Math.round(ms)} ms`);
+});

@@ -4,6 +4,7 @@ A status list for **TimeTrack**, the privacy-first, local-first time tracker for
 
 ## Shipped
 
+- **v3.0.0 — True Time.** Counting that includes watching and shows how each total was counted; limits that can close a site, blocked hours and an optional rule lock; categories of your own with editable scores; a year view, a map of 12 months and deleting one site's history; import from other trackers; history kept by default.
 - **v2.1.0 — Your computers together.** Optional sync between your own computers through WebDAV, a shared folder or Google sync, with limits and goals that count the total, a preview before connecting and shared history counted once. Daily limits for tags, tag editing, limit progress in the popup, and fixes for privacy rules on multi-product sites, encrypted backups, backup retention and restore safety.
 - **v2.0.1 — Store text.** Refreshed short and detailed descriptions in all six languages.
 - **v2.0.0 — Tags, achievements and a broader backup story.** Tags with weekly budgets, a Ctrl/Cmd+K command palette, achievements, smarter insights and scheduled HTML reports; backup to a folder on your computer or a WebDAV server with version history, verify-without-restoring, partial restore and a warning when backups stop; Google, Microsoft and similar products counted separately (schema v4); a three-step welcome.
@@ -17,13 +18,12 @@ A status list for **TimeTrack**, the privacy-first, local-first time tracker for
 
 None of these is a small change; each starts with a choice.
 
-- **Webtime Tracker importer** — needs a real sample of their export. Generic CSV and RescueTime-style files already import.
-- **Edge listing and a Firefox port** — nothing is tested on either yet.
+- **Importers for specific trackers** — common JSON and CSV layouts import since 3.0.0, but they were built without real files. A real export (with the sites replaced) in an issue would let us confirm or fix each one.
+- **Edge listing** — the same package passes the test suite in Edge; it needs a store submission.
 - **Backup or sync through Google Drive** — needs a per-user OAuth client, which conflicts with the install-and-go promise. A folder that Drive keeps in step already works with both.
 
 ## Backlog
 
-- Delete the history of a single site.
 - More for device sync: carry site merges and the visit log across computers, and upload only what changed in a backup.
 - S3-style backup targets.
 - A weekly summary by email (today: a notification and the HTML report).

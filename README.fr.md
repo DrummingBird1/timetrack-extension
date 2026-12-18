@@ -29,14 +29,14 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 ## ✨ Fonctionnalités
 
-- **Suivi intelligent et automatique** — ne comptabilise que le temps *actif* : fenêtre au premier plan et vous n'êtes pas inactif. Possibilité de continuer à compter pendant la lecture audio en arrière-plan.
+- **Suivi intelligent et automatique** — compte le site devant vous pendant que vous l'utilisez, et aussi pendant que vous regardez ou écoutez sans rien toucher. Un écran verrouillé, un ordinateur en veille et une fenêtre derrière d'autres ne comptent pas, et chaque total montre comment il a été compté : actif, visionnage ou incertain.
 - **Design moderne** — thèmes sombre/clair/automatique, prise en charge complète du RTL, graphiques fluides conçus sur mesure.
 - **Tableau de bord riche** avec 4 onglets :
   - **Vue d'ensemble** — cartes récapitulatives (aujourd'hui / période / moyenne / score de concentration / série en cours), un graphique de tendance dans le temps, une répartition par catégorie et les sites les plus visités.
   - **Sites** — un tableau consultable et triable avec le temps, les visites, la part et une limite par site ; **épinglez** des sites en haut de la liste, et recherchez dans **tout l'historique**, pas seulement la période sélectionnée.
   - **Analyses intelligentes** — une carte de chaleur jour de la semaine × heure, la répartition horaire, le temps productif par rapport au temps de distraction, et votre heure la plus chargée.
   - **Paramètres** — un contrôle complet, avec une **barre de recherche des paramètres** pour tout retrouver rapidement.
-- **Catégories intelligentes** — classification automatique des sites (productivité, réseaux sociaux, divertissement, actualités, et plus encore) + un **score de concentration de 0 à 100**. Chaque classification est modifiable.
+- **Catégories intelligentes** — classification automatique d'environ un millier de sites populaires (productivité, réseaux sociaux, divertissement, actualités, et plus encore) + un **score de concentration de 0 à 100**. Chaque classification est modifiable.
 - **Mode concentration (Pomodoro)** — des cycles travail→pause qui bloquent les sites distrayants, un mode « liste blanche » (bloque tout sauf ce que vous autorisez), des **pauses longues** toutes les quelques cycles, un blocage/autorisation par **domaine spécifique** (pas seulement par catégorie), et des raccourcis clavier (Alt+Maj+F).
 - **Sites non suivis** — une liste de sites qui ne sont jamais comptabilisés, gérée depuis les Paramètres ou directement depuis la vue détaillée d'un site (« Ne pas suivre ce site »), où vous pouvez aussi **fusionner l'historique entre domaines** (par exemple lors du changement de nom d'un site) et consulter la **première/dernière visite**.
 - **Analyses automatisées** — « Réseaux sociaux en hausse de 30 % par rapport à la semaine dernière », votre jour le plus chargé, et plus encore.
@@ -58,6 +58,11 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 - **Pensé pour les gros historiques** — des milliers de sites s'affichent instantanément ; sélectionnez-en plusieurs pour les catégoriser, les limiter, les épingler ou arrêter de les suivre d'un coup.
 - **Import CSV souple et données de démo** — importez des CSV TimeTrack ou de type RescueTime, ou essayez le tableau de bord avec des données de démo supprimables en un clic.
 - **Accessible** — navigation au clavier, étiquettes pour lecteurs d'écran et contraste de texte AA, vérifiés automatiquement avec axe-core.
+- **Des limites qui arrêtent vraiment** — chaque limite peut seulement avertir, ou fermer le site jusqu'à sa remise à zéro, avec quelques « 5 minutes de plus » par jour si vous le souhaitez. Les **heures bloquées** ferment des sites, catégories ou tags à heures fixes, même après minuit.
+- **Une pause avant d'assouplir une règle (facultatif)** — avec le verrou des règles, une limite plus longue ou moins de sites bloqués attend 10 minutes, une heure ou jusqu'au lendemain. Cela aide à tenir une décision, sans empêcher de supprimer l'extension.
+- **Vos propres catégories** — ajoutez des catégories avec nom, couleur et score, modifiez le score de toute catégorie ou de tout site, et classez en un clic les sites encore sans catégorie.
+- **Une année en un coup d'œil** — plages d'un an et de tout l'historique par mois, carte des 12 derniers mois et suppression de l'historique d'un seul site, avec annulation.
+- **Import depuis d'autres outils de suivi** — lit les exports d'historique courants en JSON et CSV et montre le contenu du fichier avant tout ajout.
 
 ## 🚀 Installation
 

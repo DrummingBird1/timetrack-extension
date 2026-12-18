@@ -8,20 +8,22 @@
 </head>
 <body>
   <main class="card">
-    <div class="emoji">🧘</div>
-    <h1 id="title">מצב פוקוס פעיל</h1>
+    <div class="emoji" id="emoji" aria-hidden="true"></div>
+    <h1 id="title"></h1>
     <p class="domain" id="domain"></p>
-    <p class="msg" id="msg">האתר הזה חסום כרגע כדי לעזור לך להישאר ממוקד.</p>
+    <p class="msg" id="msg"></p>
 
     <div class="timer-wrap">
-      <div class="timer" id="timer">00:00</div>
-      <div class="timer-label" id="timerLabel">נותר לסשן</div>
+      <div class="timer" id="timer"></div>
+      <div class="timer-label" id="timerLabel"></div>
     </div>
 
     <div class="actions">
-      <button class="btn ghost" id="backBtn">חזור אחורה</button>
-      <button class="btn" id="snoozeBtn"></button>
-      <button class="btn danger" id="endBtn">סיים סשן פוקוס</button>
+      <button class="btn ghost" id="backBtn"></button>
+      <button class="btn" id="extendBtn" hidden></button>
+      <button class="btn" id="snoozeBtn" hidden></button>
+      <button class="btn danger" id="endBtn" hidden></button>
+      <button class="btn" id="rulesBtn" hidden></button>
     </div>
     <p class="msg" id="strictNote" hidden></p>
   </main>

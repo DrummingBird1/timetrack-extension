@@ -79,7 +79,7 @@ async function daysThatFit(snapshot, encrypted, room) {
 export async function backupToSync({ force = false } = {}) {
   await assertDataConsent(['browsingActivity']);
   const settings = await getSettings();
-  const full = await exportAll({ sessions: false, remote: false });   // session logs would not fit the 100 KB quota
+  const full = await exportAll({ sessions: false, remote: false, parts: false });   // 100 KB in all: history first
   const totalDays = Object.keys(full.days).length;
 
   // Pick how many days fit (estimated), then pack for real and check the actual stored size;

@@ -12,6 +12,8 @@ after(async () => { await ext?.close(); await server?.close(); });
 beforeEach(async () => { await ext.reset(); });
 
 const hostUrl = () => `http://localhost:${server.port}/`;
+// Puppeteer sometimes never settles close() for a tab that has just navigated by itself; the tab is gone either way.
+const closeTab = (tab) => Promise.race([tab.close(), sleep(5000)]);
 
 test('popup: a focus session can be started and ended', async () => {
   const popup = await ext.openPage('src/popup/popup.html');
@@ -64,7 +66,8 @@ test('focus mode (block list): a blocked domain is redirected to the block page,
 
   await tab.click('#endBtn');
   await waitFor(async () => (await ext.message('getFocus')).active === false, { message: 'session ended from the block page' });
-  await tab.close();
+  await waitFor(() => tab.url().startsWith(hostUrl()), { message: 'the tab goes back to the site' });
+  await closeTab(tab);
 });
 
 test('focus mode (allow list): only allowed domains get through', async () => {
@@ -107,7 +110,8 @@ test('tracking: the active tab domain is detected, and time is credited while th
   // session (common on CI and on a locked desktop) legitimately reports "locked" — the
   // engine must NOT count then, and tracking.integration.test.js covers crediting with a
   // controllable idle state — so only assert the credit when the browser says "active".
-  const idle = await ext.run(() => chrome.idle.queryState(15));
+  const { idleSeconds } = await ext.getSettings();
+  const idle = await ext.run((seconds) => chrome.idle.queryState(seconds), idleSeconds);      // the engine's own threshold
   if (idle !== 'active') {
     t.diagnostic(`chrome.idle reports "${idle}" here — verified detection only, skipped the crediting assertion`);
     assert.equal((await ext.message('getLive')).counting, false, 'must not count while the session is locked/idle');
@@ -136,7 +140,7 @@ test('block page: "allow 10 minutes" pauses blocking; strict mode removes every 
   const tab = await ext.browser.newPage();
   await tab.goto(hostUrl(), { waitUntil: 'load' }).catch(() => {});
   await waitFor(() => tab.url().startsWith(blockedBase), { message: 'redirect to block page' });
-  await tab.waitForSelector('#snoozeBtn');
+  await tab.waitForSelector('#snoozeBtn:not([hidden])');           // the page fills itself in after asking the worker
   assert.equal(await tab.$eval('#snoozeBtn', (e) => e.hidden), false);
   assert.equal(await tab.$eval('#endBtn', (e) => e.hidden), false);
   assert.equal(await tab.$eval('#strictNote', (e) => e.hidden), true);

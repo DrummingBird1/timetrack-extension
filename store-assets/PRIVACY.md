@@ -1,6 +1,6 @@
 # Privacy Policy — TimeTrack
 
-**Effective date:** 2026-12-08
+**Effective date:** 2026-12-16
 **Contact:** via the project's GitHub repository — [open an issue](https://github.com/DrummingBird1/timetrack-extension/issues)
 **Other languages:** [Hebrew](PRIVACY.he.md). The site shows the policy in all six interface languages.
 
@@ -18,6 +18,8 @@ Locally, and only locally, the extension measures:
 - The **domain name** of the active site (e.g. `youtube.com`) — **not** the full
   URL, query parameters, or page content.
 - **Active time** and visit counts per domain, bucketed by day and hour-of-day.
+- **How the time was counted** — how much of a site's time was active use, watching or listening, or uncertain. Sound playing in other tabs is recorded only if you turn that on.
+- **What is running now** — the site being counted at this moment and since when, so closing the browser does not lose it; a running focus session; and your blocking rules, including a change that is waiting to take effect.
 - **Session log (optional, off by default)** — if you turn it on: the start time and
   length of each visit to a site. It stays local and can be deleted at any time.
 - **Focus-session history** — when each focus session started, how long it lasted and whether
@@ -54,7 +56,7 @@ stored locally and never transmitted.
 
 If you connect your devices, each one writes its own data to a place you choose (your WebDAV server, a folder on your computer that a service such as Dropbox or Drive may copy between computers, or your Google account through Chrome sync) and reads what your other devices wrote there. We receive nothing.
 
-- **What is sent** — for each day, the domains with their active time and visit counts, and the time per hour of day (over Google sync only recent days, without per-site hours); your tags and site categories, including what you removed in the last 180 days; the device name; and random device IDs. Limits, budgets, other settings, the visit log, focus history, passwords and tokens are not sent.
+- **What is sent** — for each day, the domains with their active time and visit counts, and the time per hour of day (over Google sync only recent days, without per-site hours); how that time was counted and, if you record background listening, the sites that played sound (neither over Google sync); your tags and site categories, with the names, colors and scores of categories and the scores you set for sites, including what you removed in the last 180 days; the device name; and random device IDs. Limits, budgets, other settings, the visit log, focus history, passwords and tokens are not sent.
 - **Encryption** — sync follows the backup encryption setting. Without it, whoever can read that place can read the sites and times. With it the contents are encrypted, but file names (with a random device ID and the month), sizes and times remain visible.
 - **What arrives** — data from your other devices is also stored on this computer, apart from its own records, and is included in file, folder, WebDAV and custom-server backups (not in the Google sync backup).
 - **Stopping** — disconnecting a device deletes its files from that place; a small file with its ID and name, saying that it stopped, remains. Your other devices keep the history they already received until you remove it there. "Delete all data" offers to delete those files too. Uninstalling does not delete files already written there. Excluding a site from tracking stops new records; its existing history is still synced.

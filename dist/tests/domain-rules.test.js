@@ -23,7 +23,11 @@ test('a rule covers itself and, on a multi-product domain, its products; never t
     ['amazon.com', 'aws.amazon.com', true],
     ['google.com', 'notgoogle.com', false],
     ['google.com', 'google.com.evil.example', false],
-    ['example.com', 'blog.example.com', false],        // not a multi-product domain: exact, as before
+    ['example.com', 'blog.example.com', true],         // kept apart only when grouping is off
+    ['youtube.com', 'm.youtube.com', true],
+    ['m.youtube.com', 'youtube.com', false],
+    ['github.io', 'alice.github.io', false],           // separate sites, not subdomains
+    ['google.com', 'foo.google.com', true],
     ['constructor', 'x.constructor', false],
   ];
   for (const [rule, domain, expected] of cases) assert.equal(utils.ruleCovers(rule, domain), expected, `${rule} -> ${domain}`);

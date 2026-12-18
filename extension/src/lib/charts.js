@@ -175,6 +175,42 @@ export function heatmap(container, matrix, { weekdayLabels = [], hourFmt = (h) =
 }
 
 /**
+ * A year at a glance: one cell per day, one column per week.
+ * @param {HTMLElement} container
+ * @param {Array<{ key: string, date: Date, t: number }>} days  consecutive days, oldest first
+ * @param {{ weekStart?: number, dayFmt: (d: Date) => string, monthFmt: (d: Date) => string, label?: string }} opts
+ */
+export function yearMap(container, days, { weekStart = 0, dayFmt, monthFmt, label = '' }) {
+  clear(container);
+  if (!days.length) return;
+  const row = (d) => (d.date.getDay() - weekStart + 7) % 7;
+  const weeks = Math.ceil((row(days[0]) + days.length) / 7);
+  const gap = 2;
+  const cell = Math.max(5, Math.min(16, Math.floor((container.clientWidth || 720) / weeks) - gap));
+  const [W, H] = [weeks * (cell + gap), 7 * (cell + gap) + 18];
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'chart', role: 'img', 'aria-label': label }, container);
+  svg.style.maxWidth = '100%';
+  const max = Math.max(...days.map((d) => d.t));
+  const base = cssVar('--accent', '#6366f1');
+  const offset = row(days[0]);
+  let labelledUntil = -4;
+  days.forEach((d, i) => {
+    const [x, y] = [Math.floor((offset + i) / 7) * (cell + gap), row(d) * (cell + gap)];
+    const share = max ? d.t / max : 0;
+    const rect = el('rect', {
+      x, y, width: cell, height: cell, rx: 2, class: 'heat-cell',
+      fill: share ? base : cssVar('--surface-3', '#1c1c2a'), 'fill-opacity': share ? (0.18 + share * 0.82).toFixed(3) : 1,
+    }, svg);
+    el('title', {}, rect).textContent = `${dayFmt(d.date)}: ${durationShort(d.t)}`;
+    const week = Math.floor((offset + i) / 7);
+    if (d.date.getDate() === 1 && week - labelledUntil >= 4 && x + 24 <= W) {
+      el('text', { x, y: H - 4, class: 'chart-axis' }, svg).textContent = monthFmt(d.date);
+      labelledUntil = week;
+    }
+  });
+}
+
+/**
  * Thin sparkline of values for trend cards.
  */
 export function sparkline(container, values, opts = {}) {

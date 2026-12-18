@@ -2,17 +2,26 @@
 // Part of the persistence layer; import from ../storage.js (the facade).
 
 import { K } from './keys.js';
+import { canonicalJSON } from '../integrity.js';
 import { expire, stamp } from '../shared.js';
+import { cleanCategory, MAX_CUSTOM_CATEGORIES, newCategoryId } from '../categories.js';
+import { cleanTagName } from '../utils.js';
+import { dueAt, sameTarget, splitChange } from '../commitment.js';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
   theme: 'auto',                 // auto | dark | light
   language: 'he',                // he | en (UI language)
   idleSeconds: 60,               // pause tracking after this much inactivity
-  countAudibleBackground: false, // keep counting if the tab is playing audio
+  media: {
+    watch: true,                 // count a focused page that plays sound although nobody touches the computer
+    maxMinutes: 180,             // stop after this long without input (0 = never)
+    background: false,           // also record sound from other tabs, apart from every total
+  },
+  strictCounting: false,         // leave out the last stretch before going idle (display and limits)
   groupSubdomains: true,         // foo.example.com -> example.com
   weekStart: 0,                  // 0 = Sunday, 1 = Monday
-  retentionDays: 365,            // auto-delete data older than this
+  retentionDays: 0,              // auto-delete data older than this (0 = keep everything)
   dailyGoalMinutes: 0,           // daily focus goal (0 = off) — informational
   weeklyGoalMinutes: 0,          // weekly focus goal (0 = off)
   dailyLimitMinutes: 0,          // total-time limit alert (0 = off)
@@ -21,11 +30,18 @@ export const DEFAULT_SETTINGS = {
   tags: {},                      // tag name -> domains (a tag matches a domain and its subdomains)
   tagBudgets: {},                // tag name -> minutes/week (notifies at 80% and 100%)
   tagDailyLimits: {},            // tag name -> minutes/day (notifies at 80% and 100%)
+  limitActions: {},              // 'kind:name' of a limit -> 'block' (missing = only notify); see ../rules.js
+  limitExtensions: 2,            // how many times a day "5 more minutes" works, per limit
+  alwaysAllowed: [],             // domains the daily total never blocks
+  blockedHours: [],              // [{ days: [0-6], from: 'HH:MM', to: 'HH:MM', sites, categories, tags }]
+  lock: { delay: 'off' },        // loosening a rule waits: off | 10m | 1h | tomorrow
   notifyLimits: true,            // fire notifications when limits are hit
   weeklySummary: true,           // weekly digest notification
   reportFrequency: 'off',        // off | weekly | monthly: an HTML report written into the backup folder
   backupWarnDays: 7,             // warn when a configured backup hasn't succeeded for this many days (0 = off)
   categoryMap: {},               // domain -> category override
+  customCategories: {},          // the person's own categories: 'c_<8 hex>' -> { name, color, score }
+  scoreOverrides: {},            // 'cat:<category>' or 'site:<domain>' -> -1 | 0 | 1 for the focus score
   blacklist: [],                 // domains never tracked
   pinnedSites: [],                // domains pinned to the top of the Sites table
   realFavicons: false,           // use Chrome's local _favicon icons (opt-in perm)
@@ -107,23 +123,86 @@ export function withSettingsLock(fn) {
  * The one place settings are written. Once tag and category sharing has started, what this write
  * changes in them is recorded here too, in the same set(), so no edit path can miss it.
  * @param {any} next
- * @param {{ renamed?: { from: string, to: string } }} [hint]  a tag rename looks like delete + add without it
+ * With the rule lock on, what loosens a rule is kept back here, whichever page, import or shortcut asked.
+ * @param {{ renamed?: { from: string, to: string }, confirmed?: boolean }} [hint]  renamed: a tag rename looks
+ *   like delete + add without it. confirmed: the waiting time is over
  */
-export async function writeSettingsUnlocked(next, { renamed } = {}) {
-  const writes = { [K.SETTINGS]: next };
+export async function writeSettingsUnlocked(next, { renamed, confirmed = false } = {}) {
+  /** @type {Record<string, any>} */
+  const writes = {};
+  const before = await getSettings();
+  if (before.lock.delay !== 'off' && !confirmed) {
+    const split = splitChange(renamed ? renameTag(before, renamed) : before, deepMerge(DEFAULT_SETTINGS, next));
+    next = split.next;
+    if (renamed || split.later.length || split.tightened.length) writes[K.PENDING] = await queue(split, before.lock.delay, renamed);
+  }
+  writes[K.SETTINGS] = next;
   const stored = await chrome.storage.local.get([K.SHARED, K.META]);
   if (stored[K.SHARED]) {
-    const doc = stamp(stored[K.SHARED], await getSettings(), next, { by: stored[K.META]?.deviceId || '', renamed });
+    const doc = stamp(stored[K.SHARED], before, next, { by: stored[K.META]?.deviceId || '', renamed });
     if (doc !== stored[K.SHARED]) writes[K.SHARED] = expire(doc);
   }
   await chrome.storage.local.set(writes);
   return next;
 }
 
+/** The waiting list with this change in it. Asking again for what already waits doesn't start the wait over. */
+export async function queue({ later, tightened }, delay, renamed, now = Date.now()) {
+  const stored = (await chrome.storage.local.get(K.PENDING))[K.PENDING] || [];
+  const waiting = renamed ? stored.map((change) => renameInChange(change, renamed)) : stored;
+  const again = (change) => waiting.find((p) => sameTarget(p, change) && canonicalJSON(p.value ?? null) === canonicalJSON(change.value ?? null));
+  const kept = waiting.filter((p) => ![...later, ...tightened].some((change) => sameTarget(p, change)));
+  return [...kept, ...later.map((change) => again(change) || { ...change, id: crypto.randomUUID(), at: dueAt(delay, now) })];
+}
+
+/** A waiting change that names a tag, under the tag's new name. */
+function renameInChange(change, { from, to }) {
+  if (['tags', ...TAG_NUMBERS].includes(change.path)) return change.entry === from ? { ...change, entry: to } : change;
+  const kind = change.path === 'limitActions' && ['tag', 'tagday'].find((k) => change.entry === `${k}:${from}`);
+  if (kind) return { ...change, entry: `${kind}:${to}` };
+  if (change.path !== 'blockedHours') return change;
+  const rename = (rule) => ({ ...rule, tags: (rule.tags || []).map((tag) => (tag === from ? to : tag)) });
+  return change.remove ? { ...change, remove: rename(change.remove) } : { ...change, add: rename(change.add) };
+}
+
+/** Everything keyed by a tag's name, under its new name. `to` null: the tag is gone. */
+export function renameTag(settings, { from, to }) {
+  const next = { ...settings };
+  const move = (key, oldEntry, newEntry) => {
+    if (!Object.hasOwn(next[key] || {}, oldEntry)) return;
+    const { [oldEntry]: value, ...rest } = next[key];
+    next[key] = newEntry && !Object.hasOwn(rest, newEntry) ? { ...rest, [newEntry]: value } : rest;
+  };
+  for (const key of ['tags', ...TAG_NUMBERS]) move(key, from, to);
+  for (const kind of ['tag', 'tagday']) move('limitActions', `${kind}:${from}`, to && `${kind}:${to}`);
+  next.blockedHours = next.blockedHours
+    .map((rule) => ((rule.tags || []).includes(from) ? { ...rule, tags: [...new Set(rule.tags.map((t) => (t === from ? to : t)).filter(Boolean))] } : rule))
+    .filter((rule) => ['sites', 'categories', 'tags'].some((k) => rule[k]?.length));
+  return next;
+}
+
+/** Everything that mentions one of the person's own categories, without it. Its sites go back to the default. */
+export function dropCategory(settings, id) {
+  const without = (map, key) => { const { [key]: _, ...rest } = map; return rest; };
+  const keep = (list) => (list || []).filter((c) => c !== id);
+  return {
+    ...settings,
+    customCategories: without(settings.customCategories, id),
+    categoryMap: Object.fromEntries(Object.entries(settings.categoryMap).filter(([, c]) => c !== id)),
+    categoryBudgets: without(settings.categoryBudgets, id),
+    scoreOverrides: without(settings.scoreOverrides, `cat:${id}`),
+    limitActions: without(settings.limitActions, `cat:${id}`),
+    focus: { ...settings.focus, blockCategories: keep(settings.focus.blockCategories), allowCategories: keep(settings.focus.allowCategories) },
+    blockedHours: settings.blockedHours
+      .map((rule) => ((rule.categories || []).includes(id) ? { ...rule, categories: keep(rule.categories) } : rule))
+      .filter((rule) => ['sites', 'categories', 'tags'].some((k) => rule[k]?.length)),
+  };
+}
+
 /** The settings whose value is a list; edit them with updateSettingsList so no edit overwrites another. */
 export const LIST_SETTINGS = [
   'blacklist', 'pinnedSites', 'focus.blockCategories', 'focus.blockDomains',
-  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule',
+  'focus.allowCategories', 'focus.allowDomains', 'focus.schedule', 'alwaysAllowed', 'blockedHours',
 ];
 
 /**
@@ -149,7 +228,7 @@ export function updateSettingsList(path, change) {
  * site-limit clearing before it was caught, so these two can no longer go through
  * saveSettings() at all: use setSettingsMapEntry / removeSettingsMapEntry.
  */
-export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits'];
+export const MAP_SETTINGS = ['categoryMap', 'siteLimits', 'categoryBudgets', 'tags', 'tagBudgets', 'tagDailyLimits', 'limitActions', 'customCategories', 'scoreOverrides'];
 
 export async function saveSettings(patch) {
   const mapKey = MAP_SETTINGS.find((k) => patch && k in patch);
@@ -211,14 +290,12 @@ export function saveTag({ previousName, name, domains, weekly, daily }) {
     const current = await getSettings();
     const renamed = !!previousName && previousName !== name;
     if (renamed && Object.hasOwn(current.tags, name)) throw Object.assign(new Error('a tag with that name exists'), { code: 'TAG_EXISTS' });
-    const next = { ...current, tags: { ...current.tags } };
-    if (renamed) delete next.tags[previousName];
-    next.tags[name] = domains;
+    const next = renamed ? renameTag(current, { from: previousName, to: name }) : { ...current };
+    next.tags = { ...next.tags, [name]: domains };
     const wanted = { tagBudgets: weekly, tagDailyLimits: daily };
     for (const key of TAG_NUMBERS) {
-      const map = { ...current[key] };
-      const value = wanted[key] ?? map[previousName || name];
-      if (renamed) delete map[previousName];
+      const map = { ...next[key] };
+      const value = wanted[key] ?? map[name];
       if (value > 0) map[name] = value; else delete map[name];
       next[key] = map;
     }
@@ -228,13 +305,31 @@ export function saveTag({ previousName, name, domains, weekly, daily }) {
 
 export function removeTag(name) {
   return withSettingsLock(async () => {
-    const next = { ...(await getSettings()) };
-    for (const key of ['tags', ...TAG_NUMBERS]) {
-      const map = { ...next[key] };
-      delete map[name];
-      next[key] = map;
-    }
-    return writeSettingsUnlocked(next);
+    return writeSettingsUnlocked(renameTag(await getSettings(), { from: name, to: null }));
   });
 }
 
+// ---- the person's own categories ----
+
+/**
+ * Create one (no id) or change one. Throws { code: 'BAD_CATEGORY' } for a name, colour or score that can't be
+ * stored, 'CATEGORY_EXISTS' when another has that name, 'TOO_MANY' at the limit.
+ * @param {{ id?: string, name: string, color: string, score: number }} category
+ */
+export function saveCategory({ id, name, color, score }) {
+  return withSettingsLock(async () => {
+    const current = await getSettings();
+    const own = current.customCategories;
+    const clean = cleanCategory({ name: cleanTagName(name), color, score });
+    const fail = (code) => { throw Object.assign(new Error(`category not saved: ${code}`), { code }); };
+    if (!clean || (id && !Object.hasOwn(own, id))) fail('BAD_CATEGORY');
+    if (Object.entries(own).some(([other, c]) => other !== id && c.name.toLowerCase() === clean.name.toLowerCase())) fail('CATEGORY_EXISTS');
+    if (!id && Object.keys(own).length >= MAX_CUSTOM_CATEGORIES) fail('TOO_MANY');
+    return writeSettingsUnlocked({ ...current, customCategories: { ...own, [id || newCategoryId()]: clean } });
+  });
+}
+
+/** Delete one of the person's own categories with every rule and choice that mentions it. */
+export function removeCategory(id) {
+  return withSettingsLock(async () => writeSettingsUnlocked(dropCategory(await getSettings(), id)));
+}

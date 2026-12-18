@@ -8,8 +8,10 @@ import { ensureDeviceIdUnlocked } from './identity.js';
 import { applyRemoteUnlocked, exportRemoteUnlocked } from './remote.js';
 import { FOCUS_LOG_MAX, getFocusLog, getSessions } from './logs.js';
 import { prunableDays, removeDaysUnlocked } from './maintenance.js';
+import { OLD_DEFAULT_RETENTION } from './retention.js';
 import { withDataLock } from './lock.js';
 import { assertIntact, describeIntegrity } from '../integrity.js';
+import { maxBackground, maxRecords, withoutParts } from '../record.js';
 import { sanitizeSnapshot, isDeviceId } from '../snapshot.js';
 
 /**
@@ -26,6 +28,13 @@ async function restoreSettings(fromBackup) {
   });
 }
 
+/** Older backups carry the old default retention, which nobody chose. Restoring it would start deleting. */
+function withoutOldDefault(settings, version) {
+  if (settings?.retentionDays !== OLD_DEFAULT_RETENTION || version >= 6) return settings;
+  const { retentionDays, ...rest } = settings;
+  return rest;
+}
+
 /**
  * Restore only the settings from a backup (history untouched).
  * @param {any} snapshot
@@ -35,7 +44,7 @@ export async function importSettingsOnly(snapshot, { allowDamaged = false } = {}
   const clean = sanitizeSnapshot(snapshot, DEFAULT_SETTINGS);   // throws BAD_SNAPSHOT before any change
   if (!clean.settings) throw Object.assign(new Error('the backup has no settings'), { code: 'BAD_SNAPSHOT', reason: 'no-settings' });
   if (!allowDamaged) await assertIntact(snapshot);
-  await restoreSettings(clean.settings);
+  await restoreSettings(withoutOldDefault(clean.settings, snapshot.version));
   return { days: 0, dropped: clean.dropped };
 }
 
@@ -52,18 +61,20 @@ function stripSecrets(settings) {
 /**
  * Full snapshot for export / backup (credentials removed — see stripSecrets).
  * Session logs ride along only when there are any; the 100 KB chrome.storage.sync
- * backup passes { sessions: false } because they would not fit.
+ * backup passes { sessions: false } because they would not fit, and { parts: false } (how the time was
+ * counted) because that would cost weeks of history.
  */
-export function exportAll({ sessions = true, remote = true } = {}) {
-  return withDataLock(() => exportUnlocked({ sessions, remote }));
+export function exportAll({ sessions = true, remote = true, parts = true } = {}) {
+  return withDataLock(() => exportUnlocked({ sessions, remote, parts }));
 }
 
-async function exportUnlocked({ sessions, remote }) {
+async function exportUnlocked({ sessions, remote, parts = true }) {
   const settings = stripSecrets(await getSettings());
   const stored = await ensureDeviceIdUnlocked();
   const demo = new Set(stored.demoDays || []);                  // fake history never leaves the device
   const idx = (await getLocalIndex()).filter((key) => !demo.has(key));
-  const days = await getLocalDays(idx);
+  const own = await getLocalDays(idx);
+  const days = parts ? own : Object.fromEntries(Object.entries(own).map(([key, day]) => [key, withoutParts(day)]));
   const meta = { ...stored, demoDays: [] };
   /** @type {Record<string, any>} */
   const snapshot = {
@@ -167,7 +178,7 @@ async function importUnlocked(snapshot, { mode = 'merge', includeSettings = true
     if (stale.length) await chrome.storage.local.remove(stale);
   }
 
-  if (withSettings) await restoreSettings(clean.settings);
+  if (withSettings) await restoreSettings(withoutOldDefault(clean.settings, snapshot.version));
 
   // History older than the retention setting would be deleted at the next worker start. Importing it
   // was deliberate, so keep it and say so instead.
@@ -254,25 +265,19 @@ export function summarizeSnapshot(snapshot) {
   };
 }
 
-function mergeDh(a = {}, b = {}) {
-  const out = { ...a };
-  for (const [h, v] of Object.entries(b)) out[h] = Math.max(out[h] || 0, v || 0);
-  return Object.keys(out).length ? out : undefined;
-}
-
 /** Returns { day, changed } — changed counts domains whose merged value grew. */
 function mergeDay(a, b) {
+  /** @type {{ domains: any, hours: number[], bg?: Record<string, number> }} */
   const out = { domains: { ...a.domains }, hours: (a.hours || new Array(24).fill(0)).slice() };
   let changed = 0;
   for (const [domain, rec] of Object.entries(b.domains || {})) {
     const cur = Object.hasOwn(out.domains, domain) ? out.domains[domain] : { t: 0, v: 0 };
-    const merged = { t: Math.max(cur.t, rec.t || 0), v: Math.max(cur.v, rec.v || 0) };
-    const dh = mergeDh(cur.dh, rec.dh);
-    if (dh) merged.dh = dh;
+    const merged = maxRecords(cur, rec);
     if (merged.t !== cur.t || merged.v !== cur.v) changed++;
     out.domains[domain] = merged;
   }
   const bh = b.hours || [];
   for (let i = 0; i < 24; i++) out.hours[i] = Math.max(out.hours[i] || 0, bh[i] || 0);
+  if (a.bg || b.bg) out.bg = maxBackground(a.bg, b.bg);
   return { day: out, changed };
 }

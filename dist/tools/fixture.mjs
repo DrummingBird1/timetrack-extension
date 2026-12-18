@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { dayKey, addDays } from '../../extension/src/lib/utils.js';
+import { withParts } from '../../extension/src/lib/record.js';
 
 // [domain, weight (popularity), peak-hour start, peak-hour end]
 const SITE_POOL = [
@@ -30,6 +31,19 @@ const SITE_POOL = [
   ['weather.com', 1, 6, 9], ['stackexchange.com', 1, 9, 18], ['gitlab.com', 1, 9, 18], ['bitbucket.org', 1, 9, 18],
   ['duolingo.com', 1, 20, 24], ['kahoot.it', 1, 10, 14], ['mail.yahoo.com', 1, 8, 20],
 ];
+
+// The local sites of each interface language's market, in place of the Israeli ones (same weights and hours,
+// so the history keeps its shape): store pictures show sample data in their own language.
+const LOCAL = ['ynet.co.il', 'walla.co.il', 'haaretz.co.il', 'bankhapoalim.co.il'];
+const MARKETS = {
+  en: ['theguardian.com', 'npr.org', 'washingtonpost.com', 'chase.com'],
+  ar: ['aljazeera.net', 'youm7.com', 'alarabiya.net', 'alrajhibank.com.sa'],
+  ru: ['lenta.ru', 'ria.ru', 'rbc.ru', 'sberbank.ru'],
+  es: ['elpais.com', 'elmundo.es', 'marca.com', 'bbva.com'],
+  fr: ['lemonde.fr', 'lefigaro.fr', 'leboncoin.fr', 'boursorama.com'],
+};
+
+const WATCHED = new Set(['youtube.com', 'netflix.com', 'twitch.tv', 'zoom.us', 'coursera.org']);
 
 // mulberry32 — tiny, fast, well-distributed seeded PRNG.
 function prng(seed) {
@@ -56,11 +70,13 @@ function pickWeighted(rand, pool, taken) {
 }
 
 /**
- * @param {{days?: number, endDate?: Date, seed?: number, domainsPerDay?: [number, number]}} opts
+ * @param {{days?: number, endDate?: Date, seed?: number, domainsPerDay?: [number, number], market?: string}} opts
  * @returns an exportAll()-shaped snapshot (no `settings` key, so importing it
  *   leaves the user's settings alone).
  */
-export function buildSnapshot({ days = 365, endDate = new Date(), seed = 1, domainsPerDay = [6, 24] } = {}) {
+export function buildSnapshot({ days = 365, endDate = new Date(), seed = 1, domainsPerDay = [6, 24], market } = {}) {
+  const local = MARKETS[market];
+  const pool = local ? SITE_POOL.map((s) => (LOCAL.includes(s[0]) ? [local[LOCAL.indexOf(s[0])], ...s.slice(1)] : s)) : SITE_POOL;
   endDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate()); // local midnight → stable output within a day
   const rand = prng(seed);
   const out = {};
@@ -74,7 +90,7 @@ export function buildSnapshot({ days = 365, endDate = new Date(), seed = 1, doma
     const domains = {};
     const hours = new Array(24).fill(0);
     for (let k = 0; k < n; k++) {
-      const [domain, , from, to] = pickWeighted(rand, SITE_POOL, taken);
+      const [domain, , from, to] = pickWeighted(rand, pool, taken);
       taken.add(domain);
       const dh = {};
       let t = 0;
@@ -88,7 +104,7 @@ export function buildSnapshot({ days = 365, endDate = new Date(), seed = 1, doma
         hours[hour] += secs;
         t += secs;
       }
-      domains[domain] = { t, v: 1 + Math.floor(rand() * 8), dh };
+      domains[domain] = withParts({ t, v: 1 + Math.floor(rand() * 8), dh }, WATCHED.has(domain) ? Math.round(t * 0.8) : 0, Math.min(60 * sessions, Math.round(t * 0.1)));
     }
     out[dayKey(date)] = { domains, hours };
   }

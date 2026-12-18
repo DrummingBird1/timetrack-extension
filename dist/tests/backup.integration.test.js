@@ -4,6 +4,7 @@
 // closest we can get to verifying the cloud backup without a live browser.
 
 import { test, beforeEach } from 'node:test';
+import { withoutParts } from '../../extension/src/lib/record.js';
 import assert from 'node:assert/strict';
 import { storedBytes } from './helpers/sync-area-mock.js';
 
@@ -594,7 +595,7 @@ for (const encrypt of [false, true]) {
     assert.equal(index.length, r.days);
     assert.equal(index[index.length - 1], '2026-06-01');
     for (const key of [index[0], index[Math.floor(index.length / 2)], index[index.length - 1]]) {
-      assert.deepEqual(await storage.getDay(key), snapshot.days[key], `${key} came back different`);
+      assert.deepEqual(await storage.getDay(key), withoutParts(snapshot.days[key]), `${key} came back different`);   // how it was counted is left out
     }
   });
 }

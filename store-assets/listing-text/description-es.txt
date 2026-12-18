@@ -1,41 +1,64 @@
-TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el almacenamiento local por delante. Todo se queda en tu dispositivo; nada se envía a ningún sitio salvo que actives una copia de seguridad, o la sincronización entre tus ordenadores, hacia un lugar que tú controlas.
+TimeTrack te muestra adónde va realmente tu tiempo en internet, para quien quiera aprovecharlo mejor. Funciona en tu dispositivo, sin cuenta, y nada sale de él salvo que actives una copia de seguridad o la sincronización hacia un lugar que tú controlas.
 
-■ SEGUIMIENTO Y ANÁLISIS
-• Tiempo activo preciso: solo cuenta el tiempo con la ventana en primer plano y sin inactividad (opcionalmente también mientras suena audio)
-• Categorías inteligentes para cientos de sitios populares en cada idioma admitido, todas editables, y una puntuación de enfoque de 0 a 100 con tendencia semanal y tu mejor semana
+⏱️ SEGUIMIENTO Y ANÁLISIS
+• Un tiempo en el que puedes confiar: el sitio que tienes delante cuenta mientras lo usas, y también mientras ves o escuchas algo sin tocar nada. No cuentan la pantalla bloqueada, el equipo en reposo ni una ventana detrás de otras
+• Cada total muestra cómo se contó: activo, viendo o dudoso. El recuento estricto deja fuera la parte dudosa
+• Categorías inteligentes para cerca de mil sitios populares en cada idioma admitido, todas editables, y una puntuación de enfoque de 0 a 100 con tendencia semanal y tu mejor semana
+• Categorías propias, con nombre, color y puntuación, y una lista corta de sitios sin categoría que clasificas con un clic
 • Mapa de calor día × hora, ideas en lenguaje claro (uso nocturno, sitios nuevos, tu hora más productiva) y comparación de dos rangos de fechas cualesquiera
+• Vistas de un año y de todo el historial por meses, un mapa de los últimos 12 meses y borrado del historial de un solo sitio con opción de deshacer
 • Detalle por sitio con líneas de tiempo diarias y por hora, y un registro de visitas opcional
 • Una pestaña de sitios pensada para historiales grandes: busca en todo, fija sitios, fusiona un sitio que cambió de nombre y categoriza, limita o deja de seguir varios a la vez
 
-■ OBJETIVOS Y ENFOQUE
+🎯 OBJETIVOS Y ENFOQUE
 • Objetivos diarios y semanales, límites por sitio, límites diarios para tus etiquetas y presupuestos semanales para categorías y etiquetas, con avisos al 80 % y al 100 %
-• La ventana emergente muestra cuánto llevas de cada límite y presupuesto, abre el detalle de un sitio y puede dejar de seguirlo, con opción de deshacer
-• Modo concentración (Pomodoro): bloquea sitios que distraen o permite solo lo que necesitas; sesiones programadas, modo estricto o una pausa de 10 minutos
+• Elige qué hace un límite: solo avisar, o cerrar el sitio hasta que se reinicie, con unos pocos «5 minutos más» al día si los permites
+• Horas bloqueadas para sitios, categorías o etiquetas, también pasada la medianoche
+• Bloqueo de reglas opcional: relajar una regla espera 10 minutos, una hora o hasta mañana. Es una pausa para pensar, no un muro: siempre puedes quitar la extensión
+• La ventana emergente de la barra muestra cuánto llevas de cada límite y presupuesto, abre el detalle de un sitio y puede dejar de seguirlo, con opción de deshacer
+• Modo concentración (Pomodoro): bloquea los sitios que distraen o permite solo lo que necesitas; programa sesiones, usa el modo estricto o tómate un pase de 10 minutos
 • Logros por rachas, sesiones de enfoque y más, guardados solo en tu dispositivo
 
-■ A TU MANERA
-• Etiquetas: agrupa sitios a tu modo (Trabajo, Estudios…) con vista de tiempo por etiqueta, límites diarios y presupuestos semanales; puedes renombrarlas y editarlas cuando quieras
+🧩 A TU MANERA
+• Etiquetas: agrupa sitios a tu modo (Trabajo, Estudios…) con vista de tiempo por etiqueta, límites diarios y presupuestos semanales; puedes renombrarlas o editarlas cuando quieras
 • Paleta de comandos (Ctrl/Cmd+K): salta a cualquier pantalla o sitio, o ejecuta una acción desde el teclado
 • Informes HTML semanales o mensuales, guardados en la carpeta que elijas o descargados cuando quieras
 
-■ TUS ORDENADORES JUNTOS
-• Sincronización opcional entre tus ordenadores, desactivada por defecto: con tu carpeta WebDAV, una carpeta que Dropbox, Drive o un servicio similar mantiene igual, o la sincronización de Google
+💻 TUS ORDENADORES JUNTOS
+• Sincronización opcional entre tus propios ordenadores, desactivada por defecto: con tu servidor WebDAV, una carpeta que Dropbox, Drive o un servicio similar mantiene al día, o la sincronización del navegador (tu cuenta de Google en Chrome)
 • El tiempo, las etiquetas y las categorías se ven juntos, y los límites, presupuestos y objetivos cuentan el total
-• Antes de conectar ves qué aportaría cada ordenador; puedes parar o quitar cualquiera, o desconectar este y borrar sus archivos del lugar compartido
-• El historial que comparten dos ordenadores, como una misma copia restaurada en ambos, se cuenta una vez; la sincronización sigue el cifrado de las copias
-• La sincronización de Google tiene poco sitio: allí solo van los días recientes, y la copia en la nube guarda entonces más o menos la mitad
+• Antes de conectar ves qué aportaría cada ordenador; puedes parar o quitar cualquiera en cualquier momento, o desconectar y borrar los archivos de este ordenador del lugar compartido
+• El historial que comparten dos ordenadores, como una misma copia restaurada en ambos, se cuenta una vez; la sincronización sigue el cifrado de tus copias
+• La sincronización del navegador tiene poco espacio: allí solo van los días recientes, y la copia en la nube guarda entonces más o menos la mitad
 
-■ COPIAS DE SEGURIDAD Y TUS DATOS
-• Copias a tu cuenta de Google, a tu propio servidor HTTPS, a un servidor WebDAV con historial de versiones o a una carpeta de tu equipo, programadas y con cifrado AES-256 opcional
-• Verifica una copia sin restaurarla, previsualiza una restauración desde la nube o el servidor, deshaz un reemplazo, restaura solo un rango de fechas o los ajustes y recibe un aviso si las copias fallan
-• Importa desde CSV (incluidos archivos al estilo RescueTime) y exporta JSON o CSV cuando quieras
+💾 COPIAS DE SEGURIDAD Y TUS DATOS
+• Copias en el almacenamiento de sincronización del navegador, en tu propio servidor HTTPS, en un servidor WebDAV con historial de versiones o en una carpeta de tu equipo, programadas y con cifrado AES-256 opcional
+• Verifica una copia sin restaurarla, previsualiza una restauración, deshaz un reemplazo, restaura solo un rango de fechas o solo los ajustes y recibe un aviso si las copias dejan de funcionar
+• Importa archivos de historial de otros rastreadores (exportaciones habituales en JSON y CSV, incluidos archivos al estilo RescueTime) viendo antes su contenido; exporta JSON o CSV cuando quieras
 
-■ PRIVADO POR DISEÑO
-• Sin cuenta, sin analíticas, sin código remoto y sin rastreadores de terceros; los iconos de los sitios se generan en local, así que ningún dominio que visitas sale de tu dispositivo
-• No se exige acceso a ningún sitio web; el acceso a tu propio servidor de copias es opcional y solo se pide al pulsar su botón
-• Los datos antiguos se borran automáticamente tras el plazo que elijas
-
-■ PARA TODOS
+🌍 PARA TODOS
 • Seis idiomas con cambio en vivo: hebreo, inglés, árabe, ruso, español y francés (con escritura de derecha a izquierda)
 • Temas claro y oscuro, atajos de teclado, accesibilidad para teclado y lectores de pantalla y una breve configuración inicial
 • Creado con ayuda de IA y revisado por el desarrollador
+
+🔒 PRIVACIDAD
+• Tu historial se queda en tu dispositivo. Sin cuenta, sin analíticas, sin código remoto y sin rastreadores de terceros
+• Los iconos de los sitios se dibujan en tu dispositivo, así que ningún sitio que visitas se envía a ninguna parte
+• No se exige acceso a ningún sitio web; el acceso a tu propio servidor de copias es opcional y solo se pide al pulsar su botón
+• Tu historial se conserva hasta que lo borres, o durante el plazo que elijas. La política completa está enlazada abajo
+
+✨ NOVEDADES DE 3.0.0
+• Lo que ves cuenta: el vídeo o el audio de la ventana que usas cuenta aunque no toques nada, y cada total muestra cómo se contó
+• Los límites pueden cerrar un sitio, con horas bloqueadas y un bloqueo de reglas opcional
+• Categorías propias, una vista anual y un mapa de los últimos 12 meses
+• Importación de historial desde otros rastreadores, y una página de «Novedades» tras cada actualización
+• El historial se conserva hasta que lo borres, y el tiempo se guarda cada 30 segundos
+
+🔗 ENLACES
+• TimeTrack en el sitio de Solvaris: https://solvaris-website.pages.dev/projects/timetrack/
+• Solvaris: https://solvaris-website.pages.dev/
+• Política de privacidad: https://drummingbird1.github.io/timetrack-extension/#privacy
+• Ayuda e informes de errores: https://github.com/DrummingBird1/timetrack-extension/issues
+• Apoya el proyecto en Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris

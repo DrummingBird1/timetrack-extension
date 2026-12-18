@@ -2,9 +2,10 @@
 // Part of the service worker; background.js owns the event wiring.
 
 import { getDay, getDays, getMeta, saveMeta, storageFootprint, K } from '../lib/storage.js';
-import { dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
+import { coveredBy, dayKey, keysBetween, startOfWeek } from '../lib/utils.js';
 import { limitProgress, limitsFor } from '../lib/stats.js';
-import { setLang, t } from '../lib/i18n.js';
+import { blocks } from '../lib/rules.js';
+import { setLang, t, categoryLabel } from '../lib/i18n.js';
 
 const { NOTIFIED, SNOOZED } = K;
 const SNOOZE_MS = 60 * 60 * 1000;              // "+1h" snooze button on limit notifications
@@ -57,7 +58,7 @@ const TEXTS = {
 function textVars({ kind, name, minutes }) {
   if (kind === 'daily') return { n: minutes };
   if (kind === 'site') return { d: name, n: minutes };
-  return { c: kind === 'cat' ? t(`category.${name}`) : name, n: minutes };
+  return { c: kind === 'cat' ? categoryLabel(name) : name, n: minutes };
 }
 
 /**
@@ -67,7 +68,7 @@ function textVars({ kind, name, minutes }) {
  */
 export async function checkLimits(settings, domain) {
   if (!settings.notifyLimits) return;
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   const today = dayKey();
   const day = await getDay(today);
   if (!day) return;
@@ -87,7 +88,10 @@ export async function checkLimits(settings, domain) {
       notifyLimit(key, t(`notif.${text}.title`), t(`notif.${text}.body`, textVars(limit)));
       await markNotified(key);
     };
-    if (limit.usedSeconds >= limit.limitSeconds) await fire(baseKey, reached);
+    if (limit.usedSeconds >= limit.limitSeconds) {
+      const closes = blocks(settings, limit) && !(limit.kind === 'daily' && coveredBy(settings.alwaysAllowed, domain));
+      if (!closes) await fire(baseKey, reached);                           // the block page says it better
+    }
     else if (limit.usedSeconds >= limit.limitSeconds * 0.8) await fire(`${baseKey}:80`, warning);
   }
 }
@@ -126,7 +130,7 @@ export async function maybeStorageWarning(settings) {
   if (Date.now() - (meta.lastStorageWarning || 0) < 7 * 86400000) return;
   const bytes = await storageFootprint();
   if (bytes < STORAGE_WARN_BYTES) return;
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   notify(t('notif.storageWarn.title'), t('notif.storageWarn.body', { v: `${(bytes / (1024 * 1024)).toFixed(0)} MB` }));
   await saveMeta({ lastStorageWarning: Date.now() });
 }

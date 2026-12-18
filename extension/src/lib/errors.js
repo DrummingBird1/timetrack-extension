@@ -20,6 +20,9 @@ const KEYS = {
   TOO_MANY_PEERS: 'err.tooManyPeers',
   SYNC_NO_ROOM: 'err.syncNoRoom',
   NO_CONSENT: 'err.noConsent',
+  BAD_CATEGORY: 'err.badCategory',
+  CATEGORY_EXISTS: 'err.categoryExists',
+  TOO_MANY: 'err.tooManyCategories',
 };
 // A backup that can't be used says why in `reason`.
 const SNAPSHOT_KEYS = { 'no-settings': 'err.noSettings', 'no-days': 'err.noDays' };

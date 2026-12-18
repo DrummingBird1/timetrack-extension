@@ -1,13 +1,13 @@
 # Chrome Web Store — Listing & Submission Pack
 
-<!-- descriptions-reviewed-for: 2.1.1 -->
+<!-- descriptions-reviewed-for: 3.0.0 -->
 <!-- Iron rule: every release re-reads the descriptions (short, detailed, READMEs, site copy) against what the extension now offers,
      fixes what is stale, and only then bumps the version above. dist/tests/docs.test.js fails until it matches manifest.json. -->
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
-dashboard (no manifest changes needed). Current version: **2.1.0** (tagged and released on
-GitHub, and [live in the Store](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)).
+dashboard (no manifest changes needed). Current version: **3.0.0** (prepared; 2.1.0 was the last one
+confirmed [live in the Store](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)).
 
 ---
 
@@ -21,9 +21,16 @@ GitHub, and [live in the Store](https://chromewebstore.google.com/detail/icdbdpb
   offers languages that exist under `extension/_locales/`, and each one needs its own
   detailed description (below). Screenshots can be localized per language too:
   `screenshots/he/*` for Hebrew, `screenshots/en/*` for the others.
-- **Website / support:** https://github.com/DrummingBird1/timetrack-extension
-- **Privacy policy URL:** https://drummingbird1.github.io/timetrack-extension/ ✅ **live**
-  (hosted on GitHub Pages; contains no personal data). It must be redeployed
+- **Publisher:** Solvaris.
+- **Form fields** (the same addresses are in the Links block of every description):
+
+  | Field | Chrome Web Store | Edge Add-ons | Firefox (AMO) | Address |
+  |-------|------------------|--------------|---------------|---------|
+  | Website | Store listing → Homepage URL | Properties → Website URL | Homepage | https://solvaris-website.pages.dev/projects/timetrack/ |
+  | Support | Store listing → Support URL | Properties → Support contact | Support website | https://github.com/DrummingBird1/timetrack-extension/issues |
+  | Privacy policy | Privacy → Privacy policy URL | Properties → Privacy policy URL | Privacy policy (the text, see `FIREFOX_LISTING.md`) | https://drummingbird1.github.io/timetrack-extension/#privacy |
+
+  The privacy page is hosted on GitHub Pages and holds no personal data. It must be redeployed
   (merge to `main` → `pages.yml`) so it matches the current policy text before you submit.
 
 ### Short description (≤132 chars)
@@ -34,59 +41,85 @@ language (`en`, `he`, `ar`, `ru`, `es`, `fr`). The English one is shown here; ed
 package. `docs.test.js` fails if the English text here and `_locales/en` disagree, and checks that every
 language's summary is 60-132 characters.
 
-- **EN (130):** Active time per site: analytics, tags, budgets, focus mode, device sync and backups you control. Private, local-first, no account.
+- **EN (127):** See where your time really goes, watching included. Limits that can block, focus mode, device sync. Private, local, no account.
 
 ### Detailed description
 
 Plain text: the Store's description box has no Markdown. English is written here and is the primary text;
 `listing-text/description-en.txt` is generated from it with `node dist/tools/listing-text.mjs`, and
 `docs.test.js` fails if it goes stale. Every other language is its own plain-text file by language code,
-`listing-text/description-<lang>.txt` (`he`, `ar`, `ru`, `es`, `fr`), edited by hand and kept to the same
-structure (an intro, then the same titled sections and bullets); the test checks that.
+`listing-text/description-<lang>.txt` (`he`, `ar`, `ru`, `es`, `fr`), translated in full and kept to the same
+structure: one opening line, sections titled with an emoji and made of `•` bullets, then Privacy, "New in
+<version>" and the Links block (the Solvaris page, the Solvaris site, the privacy policy, support, Ko-fi, Buy Me
+a Coffee and Patreon). The same text is pasted into Edge Add-ons. Firefox has its own set in
+`listing-text/firefox/`. `docs.test.js` checks the structure, the links and that there is no Markdown.
 
 **English**
 
-> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, to a place you control.
+> TimeTrack shows where your time online really goes, for anyone who wants to spend it better. It works on your device, with no account, and nothing leaves it unless you turn on a backup or sync to a place you control.
 >
-> ■ TRACKING & INSIGHTS
-> • Accurate active time: only focused, non-idle time counts (optionally also while audio plays)
-> • Smart categories for hundreds of popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
+> ⏱️ TRACKING & INSIGHTS
+> • Time you can trust: the site in front of you counts while you use it, and also while you watch or listen without touching anything. A locked screen, a sleeping computer and a window behind others don't count
+> • Every total shows how it was counted: active, watching or unsure. Strict counting leaves the unsure part out
+> • Smart categories for about a thousand popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
+> • Categories of your own, with a name, colour and score, and a short list of sites without a category that you sort with one click
 > • Weekday × hour heatmap, plain-language insights (late-night use, new sites, your most productive hour) and a comparison of any two date ranges
-> • Per-site drill-down with daily and hourly timelines, and an optional visit log
+> • Year and all-time views by month, a map of the last 12 months, and deleting one site's history with Undo
+> • Per-site details with daily and hourly timelines, and an optional visit log
 > • A Sites tab built for big histories: search everything, pin sites, merge a renamed site, and categorize, limit or untrack many at once
 >
-> ■ GOALS & FOCUS
+> 🎯 GOALS & FOCUS
 > • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
+> • Choose what a limit does: only notify, or close the site until it resets, with a few "5 more minutes" a day if you allow them
+> • Blocked hours for sites, categories or tags, also past midnight
+> • Optional rule lock: loosening a rule waits 10 minutes, an hour or until tomorrow. It is a pause to think, not a wall: you can always remove the extension
 > • The toolbar popup shows how much of each limit and budget is used, opens a site's details, and can stop tracking a site, with Undo
 > • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedule sessions, use strict mode or take a 10-minute pass
 > • Achievements for streaks, focus sessions and more, kept on your device only
 >
-> ■ MAKE IT YOURS
+> 🧩 MAKE IT YOURS
 > • Tags: group sites your own way (Work, Study…) with a time-by-tag view, daily limits and weekly budgets; rename or edit them any time
 > • Command palette (Ctrl/Cmd+K): jump to any screen or site, or run an action from the keyboard
 > • Weekly or monthly HTML reports, saved to a folder you choose or downloaded on demand
 >
-> ■ YOUR COMPUTERS TOGETHER
-> • Optional sync between your own computers, off by default: through your WebDAV folder, a folder that Dropbox, Drive or a similar service keeps in step, or Google sync
+> 💻 YOUR COMPUTERS TOGETHER
+> • Optional sync between your own computers, off by default: through your WebDAV server, a folder that Dropbox, Drive or a similar service keeps in step, or your browser's sync (your Google account in Chrome)
 > • Time, tags and categories appear together, and limits, budgets and goals count the total
 > • See what each computer would bring before you connect; stop or remove one at any time, or disconnect and delete this computer's files from the shared place
 > • History that two computers share, such as the same backup restored on both, is counted once; sync follows your backup encryption
-> • Google sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
+> • Browser sync has little room: only recent days are synced there, and the cloud backup then keeps about half as much
 >
-> ■ BACKUP & YOUR DATA
-> • Back up to your Google account, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
-> • Verify a backup without restoring it, preview a cloud or server restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
-> • Import from CSV (including RescueTime-style files); export JSON or CSV any time
+> 💾 BACKUP & YOUR DATA
+> • Back up to your browser's sync storage, your own HTTPS server, a WebDAV server with version history, or a folder on your computer, on a schedule and with optional AES-256 encryption
+> • Verify a backup without restoring it, preview a restore, undo a replace, restore only a date range or only your settings, and get a warning when backups stop working
+> • Import history files from other trackers (common JSON and CSV exports, including RescueTime-style files) and see what is in them first; export JSON or CSV any time
 >
-> ■ PRIVATE BY DESIGN
-> • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally, so no domain you visit leaves your device
-> • No required access to any website; access to your own backup server is optional and asked for only when you press its button
-> • Old data is deleted automatically after a period you choose
->
-> ■ FOR EVERYONE
+> 🌍 FOR EVERYONE
 > • Six languages with live switching: Hebrew, English, Arabic, Russian, Spanish, French (right-to-left supported)
 > • Light and dark themes, keyboard shortcuts, keyboard and screen-reader accessibility, and a short first-run setup
 > • Built with the help of AI and reviewed by the developer
+>
+> 🔒 PRIVACY
+> • Your history stays on your device. No account, no analytics, no remote code, no third-party trackers
+> • Site icons are drawn on your device, so no site you visit is sent anywhere
+> • No required access to any website; access to your own backup server is optional and asked for only when you press its button
+> • Your history is kept until you delete it, or for a period you choose. The full policy is linked below
+>
+> ✨ NEW IN 3.0.0
+> • Watching counts: video or sound in the window you use counts even when you don't touch anything, and every total shows how it was counted
+> • Limits can close a site, with blocked hours and an optional rule lock
+> • Categories of your own, a year view and a map of the last 12 months
+> • Import history from other trackers, and a "What's new" page after every update
+> • History is kept until you delete it, and time is saved every 30 seconds
+>
+> 🔗 LINKS
+> • TimeTrack on the Solvaris site: https://solvaris-website.pages.dev/projects/timetrack/
+> • Solvaris: https://solvaris-website.pages.dev/
+> • Privacy policy: https://drummingbird1.github.io/timetrack-extension/#privacy
+> • Help and bug reports: https://github.com/DrummingBird1/timetrack-extension/issues
+> • Support the project on Ko-fi: https://ko-fi.com/solvaris1
+> • Buy Me a Coffee: https://buymeacoffee.com/solvaris
+> • Patreon: https://www.patreon.com/c/Solvaris
 
 ---
 
@@ -104,15 +137,15 @@ structure (an intro, then the same titled sections and bullets); the test checks
 |------------|------------------------|
 | `tabs` | Read the **domain** of the active tab to attribute browsing time to a site. We read only the hostname, never page content; no host permission is required and there are no content scripts. |
 | `storage` / `unlimitedStorage` | Store time records and settings locally; `unlimitedStorage` allows long browsing histories without hitting the default quota. |
-| `idle` | Pause time counting when the user is idle, so only *active* time is measured. |
-| `alarms` | Periodically commit elapsed time, start scheduled focus sessions, and run optional automatic backups and device sync. |
+| `idle` | Tell whether the user is at the computer: pause counting when they are away or the screen is locked, and tell active use from watching. |
+| `alarms` | Periodically commit elapsed time, close a site at the moment a limit the user set runs out, start scheduled focus sessions, and run optional automatic backups and device sync. |
 | `notifications` | Notify the user when a time limit or category budget is reached and deliver the optional weekly summary. |
 | `favicon` *(optional)* | Requested **only at runtime** if the user turns on "Real site icons". Displays site icons from Chrome's **local** favicon cache (`_favicon/`) instead of the generated letter avatars. No network requests and no extra data access; off by default, and removed when the user turns it off. |
 | `optional_host_permissions` `https://*/*` | **Nothing is granted at install and tracking never uses it.** The user can back up to a server they run (a WebDAV folder or their own HTTPS endpoint), and can sync their own devices through that WebDAV folder. The address is only known once they type it, so no narrower pattern can be declared. Access is requested **at runtime, only from the "Allow access to this server" button in Settings, only for that one host** (`https://<host>/*`), is used only to send and download the user's own backups and device-sync files, and is removed when the address is changed or cleared. Servers that allow CORS work without it. |
-| `web_accessible_resources` (block page) | During a focus session, redirect a blocked tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
+| `web_accessible_resources` (block page) | During a focus session, during hours the user blocked, or when a limit the user chose to block runs out, redirect the tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
 
 1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 added **no new permissions**. 2.1.0 adds the **optional** host permission
-above and no required one (enforced by `dist/tests/package.test.js`).
+above and no required one (enforced by `dist/tests/package.test.js`). 2.1.1 and 3.0.0 add none.
 
 ---
 
@@ -120,7 +153,8 @@ above and no required one (enforced by `dist/tests/package.test.js`).
 
 - **Data collected:** *Web history* — the list of website domains and time spent
   (and, only if the user enables the optional visit log, when each visit started
-  and how long it lasted). (Disclose this category.)
+  and how long it lasted). Also how that time was counted (active, watching or unsure)
+  and, only if enabled, which sites played sound in the background. (Disclose this category.)
 - **Authentication / personal / financial / health / location / etc.:** None.
 - **Certifications (must all be true and checked):**
   - ☑ I do **not** sell or transfer user data to third parties (outside the user's
@@ -137,7 +171,8 @@ above and no required one (enforced by `dist/tests/package.test.js`).
   achievement was reached; neither identifies the user. The first eight characters of that
   ID are part of the names of WebDAV and local-folder backup files.
   **Device sync** (optional, off by default): when the user connects their own devices, each writes
-  its per-day domain times and visit counts, tags, site categories, device name and random install ID
+  its per-day domain times and visit counts, how the time was counted, background listening if recorded, tags, site
+  categories (names, colors, scores), device name and random install ID
   to a place the user chose (their WebDAV server, a folder on their computer, or their Chrome sync
   storage) and reads what their other devices wrote there. It is encrypted when backup encryption is
   on; file names, sizes and times are visible either way. The developer receives nothing.
@@ -150,17 +185,17 @@ above and no required one (enforced by `dist/tests/package.test.js`).
 | Asset | Spec | Status |
 |-------|------|--------|
 | Store icon | 128×128 PNG | ✅ `icon/store-icon-128.png` (the same file as the extension's `icon128.png`; a 512×512 version and the SVG are beside it) |
-| Screenshots | 1280×800 JPEG/PNG, 1–5 images | ✅ `screenshots/he/` and `screenshots/en/` (5 each) |
-| Small promo tile | 440×280 PNG/JPEG | ✅ `promo/promo-tile-440x280.png` |
-| Marquee promo (optional) | 1400×560 | ✅ `promo/promo-marquee-1400x560.png` |
+| Screenshots | 1280×800 JPEG/PNG, 1–5 images | ✅ `screenshots/<lang>/` for all six languages (5 each) |
+| Small promo tile | 440×280 PNG/JPEG | ✅ `promo/<lang>/promo-tile-440x280.png`, one per language |
+| Marquee promo (optional) | 1400×560 | ✅ `promo/<lang>/promo-marquee-1400x560.png`, one per language |
 
 All of these are generated from the real UI and the brand mark, so they can be
 refreshed after any UI change:
 
 ```bash
 cd dist
-node tools/screenshots.mjs          # he + en; --langs all for the other four (git-ignored)
-node tools/promo-tiles.mjs          # tile, marquee, link preview (uses screenshots/en/*.jpg)
+node tools/screenshots.mjs --langs all   # all six languages
+node tools/promo-tiles.mjs          # tile and marquee per language, link preview (uses screenshots/<lang>/*.jpg)
 node tools/icons.mjs                # toolbar icons + icon/ (Store icon, 512 px logo, SVG)
 ```
 
@@ -206,6 +241,8 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
       in the data disclosures (section 4). A broad optional host pattern can make the review take longer.
 - [x] **2.1.0 approved and published** in the Store (checked 2026-12-08 on
       [chrome-stats](https://chrome-stats.com/d/icdbdpbaikdclkmichehckncihdgaofp): version 2.1.0, updated 2026-11-29).
+- [ ] **3.0.0:** no new permissions. Check sections 3 and 4 against the form (the `idle`, `alarms` and block-page texts
+      changed), paste each language's `listing-text/description-<lang>.txt`, and replace the screenshots.
 - [ ] Bump `version` for every later upload.
 
 ### Already hardened

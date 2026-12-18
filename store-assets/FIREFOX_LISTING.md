@@ -1,49 +1,22 @@
 # Firefox Add-ons (addons.mozilla.org) — listing texts
 
-For TimeTrack 2.1.0. What was and wasn't checked in a real Firefox is in
-[`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md). The package is `dist/timetrack-firefox-v2.1.0.zip` (`node dist/build-firefox.mjs`).
-Name and summary come from the package (`_locales`). The texts below are English only; the Chrome
-descriptions in `listing-text/` name folders and Google sync, so don't paste them here.
+For TimeTrack 3.0.0. What was and wasn't checked in a real Firefox is in
+[`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md). The package is `dist/timetrack-firefox-v3.0.0.zip` (`node dist/build-firefox.mjs`).
+Name and summary come from the package (`_locales`). The descriptions are in `listing-text/firefox/`, one per
+language; the Chrome ones in `listing-text/` name folders and Google sync, so don't paste them here.
 
 - **Add-on ID:** `timetrack@drummingbird1.github.io`
 - **Compatibility:** Firefox 140 or later, desktop only (leave Android off).
-- **Homepage / support:** https://github.com/DrummingBird1/timetrack-extension
+- **Homepage:** https://solvaris-website.pages.dev/projects/timetrack/
+- **Support website:** https://github.com/DrummingBird1/timetrack-extension/issues
 - **Privacy policy:** AMO asks for the text itself; use the section below.
 
 ## Description
 
-> TimeTrack shows where your time really goes — privacy-first and local-first. Everything stays on your device; nothing is sent anywhere unless you turn on a backup, or sync between your own computers, and allow it in Firefox.
->
-> ■ TRACKING & INSIGHTS
-> • Accurate active time: only focused, non-idle time counts (optionally also while audio plays)
-> • Smart categories for hundreds of popular sites, all editable, plus a 0–100 focus score with a weekly trend
-> • Weekday × hour heatmap, plain-language insights and a comparison of any two date ranges
-> • Per-site drill-down with daily and hourly timelines, and an optional visit log
-> • Search, pin, merge, categorize, limit or untrack many sites at once
->
-> ■ GOALS & FOCUS
-> • Daily and weekly goals, per-site limits, daily limits for your tags, and weekly budgets for categories and tags, with 80% and 100% alerts
-> • Focus mode (Pomodoro): block distracting sites or allow only what you need; schedules, strict mode and a 10-minute pass
->
-> ■ MAKE IT YOURS
-> • Tags, a command palette (Ctrl/Cmd+K), achievements, and downloadable HTML summary reports
->
-> ■ YOUR COMPUTERS TOGETHER
-> • Optional sync between your own computers, off by default, through your WebDAV server or Firefox Sync
-> • Limits, budgets and goals count the total; history two computers share is counted once
-> • Firefox Sync has little room: only recent days are synced there, and the cloud backup then keeps less
->
-> ■ BACKUP & YOUR DATA
-> • Scheduled backup to Firefox Sync, your own HTTPS server or a WebDAV server with version history, with optional AES-256 encryption
-> • Verify and preview backups, undo a replace, import CSV, export JSON or CSV any time
->
-> ■ PRIVATE BY DESIGN
-> • No account, no analytics, no remote code, no third-party trackers; site icons are generated locally
-> • No required access to any website; access to your own backup server is optional
->
-> ■ FOR EVERYONE
-> • Six languages (Hebrew, English, Arabic, Russian, Spanish, French), right-to-left support, light and dark themes, keyboard and screen-reader accessibility
-> • Built with the help of AI and reviewed by the developer
+Paste `listing-text/firefox/description-<lang>.txt` for each language (English is the default; add Hebrew, Arabic,
+Russian, Spanish and French). It is plain text: AMO keeps the line breaks and makes the addresses links, so it needs no
+HTML. Same structure as the Chrome text: one opening line, emoji-titled sections of `•` bullets, Privacy, "New in
+<version>" and the Links block. `docs.test.js` checks the structure, the links and that there is no Markdown.
 
 ## Data collection (declared in the manifest)
 
@@ -59,7 +32,7 @@ Nothing is sent to the developer or to anyone else.
 
 ## Privacy policy
 
-> TimeTrack stores your browsing time (domains, active time, visit counts, times of day, your settings, tags, categories and focus history) on your device. It does not collect full addresses, page content, keystrokes or location. The developer runs no server and receives nothing; there is no analytics, advertising or remote code.
+> TimeTrack stores your browsing time (domains, time and how it was counted, visit counts, times of day, the site being counted now, your settings and blocking rules, tags, categories and focus history) on your device. It does not collect full addresses, page content, keystrokes or location. The developer runs no server and receives nothing; there is no analytics, advertising or remote code.
 >
 > Data leaves your device only if you set up a backup or sync between your own computers, and allow it in Firefox's consent prompt: to Firefox Sync, to a WebDAV server you enter, or to an HTTPS endpoint you enter. A user name, password or token you type for your server is sent only to that server. You can encrypt backups and sync with a passphrase (AES-256) before they leave; without encryption, whoever can read the destination can read the sites and times, and even with it file names, sizes and times stay visible. The passphrase is never sent.
 >
@@ -73,8 +46,8 @@ Nothing is sent to the developer or to anyone else.
 |------------|-----|
 | `tabs` | The domain of the active tab, to attribute time. No content scripts, no page content. |
 | `storage`, `unlimitedStorage` | Records and settings, kept locally. |
-| `idle` | Count only active time. |
-| `alarms` | Commit time periodically; scheduled focus, backup and sync. |
+| `idle` | Tell whether the user is at the computer, so that absence and a locked screen are not counted. |
+| `alarms` | Commit time periodically; close a site when a limit runs out; scheduled focus, backup and sync. |
 | `notifications` | Limit alerts and the optional weekly summary. |
 | `https://*/*` (optional) | The address of the user's own backup server is only known once typed. Asked for from a button in Settings, for that one host. |
 

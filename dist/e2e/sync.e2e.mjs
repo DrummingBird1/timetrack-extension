@@ -9,6 +9,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { launch } from './harness.mjs';
 import { buildSnapshot } from '../tools/fixture.mjs';
+import { withoutParts } from '../../extension/src/lib/record.js';
 
 const PASS = 'a-reasonably-long-passphrase';
 let ext;
@@ -71,7 +72,8 @@ for (const encrypt of [false, true]) {
     assert.equal(restored.res.days, meta.days);
     assert.equal(restored.count, meta.days);
     assert.equal(restored.last, '2026-06-01', 'the newest day survives');
-    assert.deepEqual(restored.mid, snapshot.days[restored.midKey], 'a restored day is identical to the original');
+    // The small Google Sync copy leaves out how the time was counted; everything else comes back exactly.
+    assert.deepEqual(restored.mid, withoutParts(snapshot.days[restored.midKey]), 'a restored day is identical to the original');
     assert.deepEqual(ext.errors, []);
   });
 }

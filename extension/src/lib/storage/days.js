@@ -3,6 +3,8 @@
 
 import { K, SCHEMA_VERSION } from './keys.js';
 import { withDataLock } from './lock.js';
+import { appendSession } from './logs.js';
+import { addTo, withParts } from '../record.js';
 
 /** The days this device recorded. (getIndex in combined.js adds other devices'.) */
 export async function getLocalIndex() {
@@ -70,13 +72,62 @@ async function addTimeUnlocked({ dateKey, domain, seconds, hour }) {
   if (!domain || seconds <= 0) return;
   const day = (await getLocalDay(dateKey)) || emptyDay();
   const rec = domainRecord(day, domain);
-  rec.t += seconds;
+  addTo(rec, 't', seconds);
   if (hour >= 0 && hour < 24) {
-    day.hours[hour] = (day.hours[hour] || 0) + seconds;
+    addTo(day.hours, hour, seconds);
     if (!rec.dh) rec.dh = {};
-    rec.dh[hour] = (rec.dh[hour] || 0) + seconds;
+    addTo(rec.dh, hour, seconds);
   }
   await commitDay(dateKey, day);
+}
+
+export const getOpenSegment = async () => (await chrome.storage.local.get(K.OPEN))[K.OPEN];
+
+/**
+ * Store what the engine credited and the segment it opened, in ONE set() call. Written apart, a worker
+ * that died between the two would count the same time again on its next start.
+ * @param {import('../engine.js').Commit} commit
+ * @param {import('../engine.js').State} open
+ */
+export function commitSegment(commit, open, { sessionLog = false } = {}) {
+  return withDataLock(async () => {
+    const { domain, pieces, unsure, visit, background } = commit;
+    const keys = [...new Set([...pieces, ...unsure, ...background.pieces, ...(visit ? [visit] : [])].map((x) => x.dateKey))];
+    const writes = /** @type {Record<string, any>} */ ({ [K.OPEN]: open });
+    if (keys.length) {
+      const logKeys = sessionLog && domain ? [...new Set(pieces.map((p) => K.sess(p.dateKey)))] : [];
+      const stored = await chrome.storage.local.get([...keys.map(K.day), ...logKeys, K.INDEX]);
+      const days = Object.fromEntries(keys.map((key) => [key, stored[K.day(key)] || emptyDay()]));
+      for (const p of domain ? pieces : []) {
+        const day = days[p.dateKey];
+        const rec = domainRecord(day, domain);
+        addTo(rec, 't', p.seconds);
+        addTo(rec.dh ||= {}, p.hour, p.seconds);
+        addTo(day.hours, p.hour, p.seconds);
+        if (commit.watching) addTo(rec, 'w', p.seconds);
+        if (logKeys.length) stored[K.sess(p.dateKey)] = appendSession(stored[K.sess(p.dateKey)] || [], { domain, startSec: p.startSec, seconds: p.seconds });
+      }
+      for (const u of domain ? unsure : []) {
+        const { domains } = days[u.dateKey];
+        if (Object.hasOwn(domains, domain)) domains[domain] = withParts(domains[domain], domains[domain].w, (domains[domain].g || 0) + u.seconds);
+      }
+      if (visit) domainRecord(days[visit.dateKey], visit.domain).v += 1;
+      for (const p of background.pieces) {
+        const bg = days[p.dateKey].bg ||= {};
+        for (const site of background.domains) addTo(bg, site, p.seconds);
+      }
+      for (const key of keys) writes[K.day(key)] = days[key];
+      for (const key of logKeys) writes[key] = stored[key];
+      const index = stored[K.INDEX] || [];
+      const added = keys.filter((key) => !index.includes(key));
+      if (added.length) {
+        writes[K.INDEX] = [...index, ...added].sort();
+        const meta = await getMeta();
+        if (!meta.firstDay) writes[K.META] = { ...meta, firstDay: added.sort()[0] };
+      }
+    }
+    await chrome.storage.local.set(writes);
+  });
 }
 
 /** Register a fresh visit (a switch into this domain). */

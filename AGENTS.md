@@ -26,7 +26,7 @@ cloud backup, and data export.
 All data lives **locally** in `chrome.storage.local`. Nothing is sent anywhere
 unless the user explicitly enables a backup target. The UI is available in six
 languages (Hebrew is the default and the source language; Hebrew and Arabic are RTL).
-Current version: **2.1.1** (see `CHANGELOG.md`).
+Current version: **3.0.0** (see `CHANGELOG.md`).
 
 ## Rules
 
@@ -54,7 +54,7 @@ Four top-level folders, plus `.github/` and root docs (`README*.md`, `CHANGELOG.
   integration, `e2e/` real-browser), `tools/` (generators, see the file map),
   `package.json`, `tsconfig.json`, `build.ps1`, and the zip it produces
   (`timetrack-v<version>.zip`, gitignored; zips of earlier versions are moved to
-  `archive/old-builds/` by the next build). Despite the name, nothing here ships
+  `archive/<version>/` by the next build). Despite the name, nothing here ships
   inside the extension — `build.ps1` zips `extension/`'s contents only.
 - **`.github/`** — CI (`workflows/`: `test.yml`, `e2e.yml` named "Checks", `release.yml`,
   `pages.yml`), issue forms and the PR template.
@@ -73,7 +73,7 @@ extension's own no-dependency ethos. It has a runtime language switcher (a
 six languages as the extension itself (he/en/ar/ru/es/fr) — deliberately a
 separate, much smaller pattern from `extension/src/lib/i18n.js` (the site isn't
 part of the shippable extension bundle, so it has its own compact dictionary,
-~25 keys vs. the extension's ~680). The privacy-policy section shows only the
+~25 keys vs. the extension's ~800). The privacy-policy section shows only the
 currently-selected language's card (translated per language, not just en/he
 shown side-by-side); its content mirrors `store-assets/PRIVACY.md` (and `PRIVACY.he.md`) — keep them
 in sync (across **all six languages**) when the policy changes. Any change to what
@@ -124,10 +124,12 @@ which only resolves once the file exists on `main`.
 
 0. **Iron rule — descriptions.** The extension's descriptions are always the most up-to-date account of what
    it offers, and are formatted and ordered: the short descriptions (`extension/_locales/*/messages.json`, ≤132
-   characters), the detailed ones (English in `store-assets/STORE_LISTING.md`: an intro, then titled "■"
-   sections of one-line "•" bullets; regenerate `listing-text/description-en.txt` with
-   `node dist/tools/listing-text.mjs`; the other five languages are hand-edited
-   `listing-text/description-<lang>.txt` files with the same structure), the six READMEs' feature lists and
+   characters), the detailed ones (English in `store-assets/STORE_LISTING.md`: one opening line, then sections
+   titled with an emoji and made of one-line "•" bullets, then Privacy, "New in <version>" (3-5 lines) and the
+   Links block: the Solvaris page and site, the privacy policy, support, Ko-fi, Buy Me a Coffee and Patreon;
+   regenerate `listing-text/description-en.txt` with `node dist/tools/listing-text.mjs`; the other five
+   languages are full translations in `listing-text/description-<lang>.txt`, and Firefox has its own six in
+   `listing-text/firefox/`), the six READMEs' feature lists and
    the site copy. Before every release re-read them against what the extension now
    does, fix what is stale, then bump the `descriptions-reviewed-for` marker in `STORE_LISTING.md`;
    `docs.test.js` fails until the marker equals the manifest version and the descriptions keep their shape.
@@ -135,7 +137,8 @@ which only resolves once the file exists on `main`.
    `CHANGELOG.md`, generate the banner (above). `docs.test.js` fails until all three
    agree.
 2. Regenerate the store screenshots (the sidebar shows the version):
-   `node dist/tools/screenshots.mjs` (and `promo-tiles.mjs` if the UI changed).
+   `node dist/tools/screenshots.mjs --langs all` and `promo-tiles.mjs`: every language has its own
+   set (`screenshots/<lang>/`, `promo/<lang>/`), re-taken in all of them whenever a screen changes.
 3. Merge to `main`, then push the tag `vX.Y.Z`. `release.yml` verifies tag == manifest
    version and that the banner exists, runs the unit tests, builds the zip with
    `pwsh dist/build.ps1`, composes the release notes from the CHANGELOG section
@@ -178,9 +181,9 @@ Dev tooling lives in `dist/` and uses **pnpm** (never npm — see the core rules
 cd dist
 pnpm install
 pnpm exec puppeteer browsers install chrome   # once — Chrome for Testing, for the E2E suite
-pnpm test            # unit + integration (node --test), ~470 tests, seconds
+pnpm test            # unit + integration (node --test), ~560 tests, seconds
 pnpm typecheck       # tsc --checkJs over the extension, 0 errors expected
-pnpm test:e2e        # real extension in Chrome for Testing, ~85 tests, a couple of minutes
+pnpm test:e2e        # real extension in Chrome for Testing, ~150 tests, about eight minutes
 ```
 
 `dist/pnpm-workspace.yaml` sets `allowBuilds: puppeteer: false` (pnpm 11 otherwise
@@ -224,23 +227,32 @@ ignores messages from other senders). Adding a message means adding it to
 
 ### The tracking engine (`background.js`)
 
-- Keeps a single **current segment**: `{ domain, since, counting, lastDomain,
-  focused, idle, audible }`, persisted in `chrome.storage.session` so it survives
-  service-worker restarts.
-- On every relevant event it calls `refresh()`, which: (1) commits the elapsed
-  time of the open segment via `addTime`, (2) re-queries the active tab and
-  decides whether to count, (3) starts a fresh segment, (4) checks limits.
-- **Counting rule** (`shouldCount`): `enabled` AND a valid domain AND not
-  blacklisted AND (window focused & not idle) — OR the tab is audible and
-  `countAudibleBackground` is on.
-- A 1-minute `ttt_tick` alarm commits time periodically so long sessions aren't
-  lost if no events fire. A 60-minute `ttt_backup` alarm runs auto-backup when due.
-- Overlapping events are serialized through a tiny promise-chain mutex (`locked`)
-  so a segment is never double-committed.
-- When `sessionLog` is on, each committed segment is also recorded as a visit
-  (`recordSession`, below). `checkLimits` raises the daily / per-site / weekly
-  category-budget notifications; `checkFocusSchedule` (run from the tick) starts
-  scheduled focus sessions.
+- **All decisions are in `src/lib/engine.js`, which is pure**: `step(state, context, clock, options)` gets what the
+  browser reports and returns the next state and what to add to history. `background.js` only reads the browser,
+  calls it under the mutex (`locked`) and stores the result (`commitSegment`: time, visit and open segment in one write).
+- One segment is open at a time, saved as `ttt_open` in `storage.local`, so a closed browser loses little. Every
+  event and the **30-second tick** (`ttt_tick`, `TICK_SECONDS`) commits it and opens the next one.
+- A segment is `active` (window in focus, input within `idleSeconds`) or `watching` (window in focus, the page plays
+  sound, nobody touches the computer; up to `media.maxMinutes`, with a minute of grace for silence). A locked
+  screen never counts. The stretch before going idle is recorded as *unsure* (`g`); `strictCounting` leaves it out.
+- **A gap** (sleep, a closed browser; anything over 90 s without a sign of life) credits at most 15 s, the middle
+  of one tick. Clocks: `performance.now()` inside one worker run, wall time across runs.
+- `engine.test.js` and `simulation.test.js` simulate days of use with known truth; `truth.e2e.mjs` compares a real
+  browser with a real clock. Change the engine only with both green.
+- `checkLimits` raises notifications; `worker/blocking.js` closes sites (below); `checkFocusSchedule` (run from
+  the tick) starts scheduled focus sessions. A 60-minute `ttt_backup` alarm runs auto-backup when due.
+
+### Blocking (`lib/rules.js`, `lib/commitment.js`, `worker/blocking.js`)
+
+- `ruleReason(domain, settings, usage, now)` (pure) is the only place that decides whether a limit or blocked
+  hours close a site. Limits come from `stats.limitsFor`; only those in `limitActions` block. Focus sessions are
+  decided in `lib/focus.js`. `worker/blocking.js` redirects tabs, sets a precise alarm for the moment a limit runs
+  out, and lets tabs go when nothing blocks them. All three share one block page, which asks the worker (`getBlock`).
+- **The rule lock**: `commitment.js` (pure) says whether a settings change loosens a rule. Loosening goes to
+  `ttt_pending` (`storage/pending.js`) and is applied by the worker when due; tightening applies at once. It is
+  enforced where settings are written, so a new way to loosen a rule must be known to `commitment.js`. Known gaps,
+  by choice: changes received from another device, and deleting a site's history or merging
+  it into another site (both take its used time away).
 
 ## Data model
 
@@ -250,6 +262,7 @@ One record **per day**, keyed `ttt_day_<YYYY-MM-DD>` (local date, no UTC drift):
 {
   domains: { "youtube.com": { t: 3600, v: 5, dh: { "20": 3600 } }, ... },
   // t = seconds, v = visits, dh = sparse per-domain hourly map (schema v2)
+  // optional parts of t (v6): w = watching, g = unsure; missing on days recorded before 3.0
   hours:   [/* 24 numbers */]                           // seconds per hour-of-day
 }
 ```
@@ -265,10 +278,12 @@ Supporting keys in `chrome.storage.local`:
   visit-length distribution. Not part of the day record; file export includes them by
   default, the `storage.sync` backup does not (`exportAll({ sessions: false })` — they
   wouldn't fit the quota).
+- `ttt_open` — the open segment; `ttt_pending` — loosened rules that wait for the rule lock.
 - `ttt_focuslog` — finished focus sessions (capped at 300), for the focus history.
 
-Schema is **v5** (`SCHEMA_VERSION`; v2 added the per-domain `dh` map, v3 the optional
-session keys, v4 per-product buckets for multi-product hosts, v5 the cache of other devices' days).
+Schema is **v6** (`SCHEMA_VERSION`; v2 added the per-domain `dh` map, v3 the optional
+session keys, v4 per-product buckets for multi-product hosts, v5 the cache of other devices' days,
+v6 how the time was counted: `w` and `g` inside a record and `bg`, background listening, beside `domains`).
 `storage.migrate()` runs on `init()`. The v3 and v5 steps are intentionally no-ops; the v4 step rewrites
 no history and only records `meta.productSplitFrom`, the day the split began.
 
@@ -369,14 +384,21 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/psl.js` | **Generated** Public Suffix List rules (`dist/tools/build-psl.mjs`) — don't edit by hand. |
 | `src/lib/storage.js` | Facade over `src/lib/storage/`, which holds all `chrome.storage.local` access, layered `keys`, `lock` -> `settings` (defaults, write lock, map-setting helpers) -> `days` (day records, index, meta, tracking commits) -> `logs` (focus log, session logs) -> `maintenance` (prune, delete, alias merge) -> `transfer` (export/import, undo, settings-only restore); `migrations` (snapshot + rollback). Import from `storage.js`, not the parts. |
 | `src/lib/snapshot.js` | **Pure** validation of everything imported (JSON export, cloud backup, CSV-built snapshot): day keys, hostnames, numbers, sessions, focus log, settings. `importAll` runs it first; `backup.*` is never taken from a file. |
-| `src/lib/categories.js` | Category definitions + default domain→category map + `categorize()`. |
+| `src/lib/categories.js` | Category definitions + default domain→category map + `categorize()`. `categoryTable(settings)` adds the person's own categories and scores; pass it wherever categories are shown or scored. |
+| `src/lib/engine.js` | **Pure** measuring engine (see "The tracking engine"). |
+| `src/lib/record.js` | **Pure** helpers for the parts of a record (`w`, `g`, `bg`), and leaving them out for older readers. |
+| `src/lib/{rules,commitment,focus}.js`, `src/worker/blocking.js`, `src/lib/storage/pending.js` | Limits that block, blocked hours, the rule lock and focus decisions (see "Blocking"). |
+| `src/lib/importers.js` | Recognizes other trackers' exports by shape (JSON and CSV); falls back to `csvimport.js`. Built from made-up files. |
+| `src/lib/storage/retention.js` | Deleting old days only for a period the person chose, and never because the clock jumped. |
+| `src/lib/rating.js` | **Pure**: when the popup may ask for a rating (once, after 14 days with 7 days of use). |
+| `src/dashboard/{howCounted,blocking,categories,retentionNote}.js` | How a total was counted; the Blocking panel; own categories and the queue of uncategorized sites; the note about kept history. |
 | `src/lib/stats.js` | **Pure** analytics over day records (aggregation, categories, focus score + weekly trend, heatmap, streaks, trends, budgets, session stats, any-range comparison). |
 | `src/lib/charts.js` | Dependency-free SVG charts (bar, donut, heatmap, sparkline). CSP-safe; gradient ids are unique per chart. |
 | `src/lib/backup.js` | Facade over `src/lib/backup/`: `payload` (serialize, compress, encrypt), the targets `sync` (`storage.sync`, chunked by *stored* size), `endpoint` (custom REST), `folder` (local folder) and `dav` (WebDAV with versions), and `run` (`runAutoBackup`, staleness). Import from `backup.js`, not the parts. |
 | `src/lib/crypto.js` | Optional AES-256-GCM backup encryption (PBKDF2 key from passphrase), optionally gzipping first. |
 | `src/lib/compress.js` | gzip/gunzip via the platform's CompressionStream (size-capped on read), base64 helpers, the plaintext compressed wrapper. |
 | `src/lib/i18n.js` | Small core: `t()`, `localize()`, direction/locale tables, lazy per-language loading. |
-| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~680 keys each), `fetch()`ed on demand. Add keys with `dist/tools/add-strings.mjs`. |
+| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~800 keys each), `fetch()`ed on demand. Add keys with `dist/tools/add-strings.mjs`. |
 | `src/lib/messages.js` | The typed UI ⇄ worker protocol (`MessageMap`, `sendMessage`, `parseMessage`). |
 | `src/lib/csvimport.js` | Tolerant CSV parser/mapper for imports (aliased headers, RescueTime-style, hourly detail). |
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
@@ -388,6 +410,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
 | `src/lib/{platform,dataConsent}.js`, `src/dashboard/{unsupported,dataConsent}.js` | What differs in browsers without a folder picker or site-icon API, and Firefox's consent before anything is sent. Anything new that sends data must call `assertDataConsent` (HTTP goes through `backup/request.js`, which does). Feature checks only. |
+| `src/lib/releaseNotes.js`, `src/whatsnew/*` | What each version brought (keys into the locale files) and the page an update opens. Every version, a patch too, needs an entry in `RELEASES` (`releaseNotes.test.js`). `ttt_meta.updateNote` (`{version, from, at, closed}`) keeps the popup's summary until it is closed. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |
@@ -401,7 +424,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `dist/tsconfig.json`, `dist/types/` | `tsc --checkJs` setup; `chrome-storage.d.ts` fixes `storage.get()` result typing. |
 | `dist/package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
 | `dist/build-firefox.mjs`, `dist/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `store-assets/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
-| `dist/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` (store upload) and moves earlier versions' zips to `archive/old-builds/`. |
+| `dist/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` (store upload) and moves earlier versions' zips to `archive/<version>/`. |
 | `dist/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
 | `store-assets/PRIVACY.md` / `PRIVACY.he.md` / `STORE_LISTING.md` / `BROWSER_SUPPORT.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
 | `icons/*` | Generated gradient clock icons (16/32/48/128). |
@@ -589,7 +612,7 @@ stays plaintext by design (a local file the user already controls).
 
 ## Focus mode (Pomodoro + blocking)
 
-Runtime session lives in `storage.session` (`ttt_focus`), snapshotted at start so
+Runtime session lives in `storage.local` (`ttt_focus`), so it survives a browser restart; snapshotted at start so
 editing settings mid-session doesn't change it. It runs a **Pomodoro state
 machine** (`checkFocusExpiry`): `work → break → work … → done` across `totalCycles`
 (fields `phase`, `cycle`, `workMs`, `breakMs`; plus `longBreakMs`/`longBreakEvery`
@@ -610,7 +633,7 @@ every escape hatch during a work phase — `stopFocus` is refused (`{refused:tru
 the popup hides "end", the keyboard command does nothing, and the block page shows no
 snooze. Otherwise the block page offers **"allow 10 minutes"** (`snoozeFocus` sets
 `pausedUntil`; `blockingLive` honours it and `checkFocusExpiry` resumes enforcement).
-**Scheduled sessions** (`focus.schedule`) start from the 1-minute tick
+**Scheduled sessions** (`focus.schedule`) start from the 30-second tick
 (`checkFocusSchedule`; fired entries are deduped in `storage.session` so a worker
 restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 (`logFocusSession`) and summarised by `stats.focusLogStats` on the Insights tab.
@@ -694,6 +717,9 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
   resize/theme change via `rerenderCharts()`. SVG ids must be unique per chart:
   `url(#id)` resolves to the first match in the document, and a gradient inside a
   hidden tab doesn't render (this made every later chart's bars invisible until 1.5.0).
+- **Tests and sound:** Puppeteer mutes Chrome, and a muted browser reports no `audible` tabs. `launch({ sound: true })`
+  turns that off. `TT_BROWSER=<path>` runs the E2E suite in another Chromium browser (Edge passes);
+  `TT_EXTENSION_PATH` runs it on an unpacked package; `TT_TRUTH_SECONDS=300` makes the accuracy run longer.
 - **Branded Chrome ≥ 137 ignores `--load-extension`**, so the E2E suite uses *Chrome for
   Testing* (`pnpm exec puppeteer browsers install chrome`) with `enableExtensions`.
   The SW's in-memory `lastDomain`, and the real `chrome.idle` state of the machine
@@ -704,19 +730,15 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
   domain off-device, breaking the privacy promise. If you ever want real brand
   icons without that leak, use Chrome's local `_favicon/` API (needs the
   `favicon` permission) — never a third-party URL.
-- **Segment-cap invariant:** the worker cold-starts on most ticks, so `init()`
-  must NOT reset `state.since` — the open segment's elapsed time is credited by
-  the next `refresh()`. Each commit is capped at `MAX_SEGMENT_SECONDS` (120 s) so
-  a long dormancy (sleep/closed browser) can't be counted as active time. The
-  1-minute tick keeps segments short, so the cap never bites in normal use.
+- **Never reset the open segment on start.** The worker cold-starts on most ticks; `ttt_open` is what the next
+  step credits. A gap is recognized by its length and by whether the browser was restarted (a mark in `storage.session`).
 - **`getLive` is read-only.** It reports the open segment but does **not** commit
-  or reset `state.since` — only browser events and the 1-minute tick commit time.
-  This keeps the popup/dashboard live poll from amplifying writes. Reported live
-  seconds are bounded by `MAX_SEGMENT_SECONDS`. Use `flush` when you actually want
+  or reset `state.since` — only browser events and the 30-second tick commit time.
+  This keeps the popup/dashboard live poll from amplifying writes. Use `flush` when you actually want
   to force a commit (the dashboard does this once on load).
 - **`chrome.alarms.create()` with an existing name restarts its countdown**, and `init()` runs on most
   ticks (the worker cold-starts), so alarms are created only when missing (`ensureAlarm`) and the hourly
-  jobs (auto-backup, weekly summary, storage warning) also run from the 1-minute tick (`runHourlyJobs`,
+  jobs (auto-backup, weekly summary, storage warning) also run from the 30-second tick (`runHourlyJobs`,
   throttled by `meta.lastHourlyJobs`). Mocks hide this class of bug: `tracking.integration.test.js` has a
   registry-backed alarms mock and `safety.e2e.mjs` really stops the worker (`ext.restartWorker()`, which
   first drops the harness's debugger, because an attached debugger keeps an MV3 worker alive).
@@ -732,7 +754,7 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 Four layers, all from `dist/` (pnpm — see "Run"):
 
-- **Unit** — `pnpm test` (`node --test`, ~470 cases, seconds). The pure modules are
+- **Unit** — `pnpm test` (`node --test`, ~560 cases, seconds). The pure modules are
   imported directly: `utils`, `stats`, `analytics` (budgets, weekly trend, goal streak,
   comparison), `sessions`, `csvimport`, `demo`, `psl`, `categories`, `messages`, and cross-language
   key/placeholder parity across the six locale files (`i18n.test.js`).
@@ -750,7 +772,7 @@ Four layers, all from `dist/` (pnpm — see "Run"):
   required host permissions, CSP-safe pages, every import resolves), `contrast.test.js` (WCAG AA
   from the CSS tokens), `docs.test.js` (READMEs, site translations and privacy cards
   in parity; manifest/CHANGELOG/banner agree on the version), `release-notes.test.js`.
-- **End-to-end** — `pnpm test:e2e` (`--test-concurrency=1`, ~125 cases, a few
+- **End-to-end** — `pnpm test:e2e` (`--test-concurrency=1`, ~150 cases, about eight
   minutes): Puppeteer drives the *real* extension in Chrome for Testing. `smoke`
   (loads, manifest localized in every browser language, popup, every tab), `dashboard` (every tab and feature: charts, sites,
   bulk actions, settings, backup→restore, export/import, budgets, compare, demo
@@ -780,23 +802,21 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
 - **Chrome Web Store:** 2.1.0 is live (checked 2026-12-08 on chrome-stats; item ID
   `icdbdpbaikdclkmichehckncihdgaofp`). Uploads are done by hand: Chrome blocks browser extensions on the
   Store's pages. Listing pack: `store-assets/STORE_LISTING.md`.
-- **Still unverified for 2.1.0:** an upgrade of a real person's profile; Google sync between two signed-in
-  computers; a real WebDAV server (such as Nextcloud); and a folder delivered between computers by Dropbox or
-  Drive. Checked once in a visible Chrome for Testing on Windows (2026-11-29, synthetic data, native dialogs
-  driven by UI Automation): the in-place update from 2.0.1 with the new worker migrating by itself; picked
-  folders across a real browser restart (see "Common gotchas"); and Chrome's prompt for the optional server
-  access against the local no-CORS test server.
-- **A dedicated Webtime Tracker importer** — needs a real sample of their export (the
-  generic CSV import, incl. RescueTime-style files, covers migration meanwhile).
+- **Still unverified for 3.0.0:** the upgrade of a real person's profile; a laptop's sleep and a locked screen by
+  hand (both are simulated); video sites with an account, such as Netflix; real export files of other trackers;
+  Google sync between two signed-in computers; a real WebDAV server; a folder delivered between computers by
+  Dropbox or Drive. Upgrades from 1.7.0, 2.0.1 and 2.1.1, and sync and backups between 3.0.0 and 2.1.1, pass.
+- **Firefox:** `node dist/tools/firefox-check.mjs <firefox> <package folder> [<older package folder>]` checks the package
+  in a real Firefox (counting, the event page being stopped, blocking, screens, an update from an older version).
 - **Edge Add-ons listing** (same zip) and **Firefox** (the package's main flows pass in Firefox 156; not used by hand or submitted) — see
   `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";
-  1.6.0 took it from 93 to 565 entries. Keys must be registrable domains
+  1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,033 (compiled by hand, no third-party list). Keys must be registrable domains
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
-  1.6.0 (list version 2026-10-22).
-- Deferred ideas: deleting one site's history, carrying site merges and visit logs across devices,
+  3.0.0 (list version 2026-12-17).
+- Deferred ideas: carrying site merges and visit logs across devices,
   incremental backup upload, S3-style targets, a weekly email summary (only an in-browser notification
   and the HTML report exist today).
 
@@ -819,4 +839,5 @@ validated imports, escaped output, and the visible defects from the live test).
 Done in 2.0.0: tags with weekly budgets and a change-vs-previous panel, a Ctrl/Cmd+K command palette, achievements, smarter insights (`stats.smartInsights`), scheduled HTML reports (`lib/report.js`, `lib/reportjob.js`), backup to a local folder (`lib/localbackup.js`) and a WebDAV server with version history (`backup.js`), integrity checksums with verify-without-restoring and partial restore (`lib/integrity.js`), a stale-backup warning, per-product buckets for multi-product hosts (schema v4, `PRODUCT_HOSTS` in `utils.js`), snapshot-and-rollback migrations, a three-step welcome, and the split of `storage.js` / `background.js` into `storage/` and `src/worker/`. Done in 2.1.0: sync between the user's own devices (`lib/merge.js`, `lib/shared.js`,
 `lib/sync/`, the Devices screen), daily limits for tags, tag editing, popup limits, and the fixes from a review
 of 2.0 (see `CHANGELOG.md`): backup targets with their own state, a data lock, checked restores, rules that cover
-products, translated errors and the optional server access.
+products, translated errors and the optional server access. Done in 3.0.0: the measuring engine (`lib/engine.js`), blocking limits, blocked hours and the rule lock,
+own categories and the queue, the year view, deleting one site, importers by file shape, history kept by default.

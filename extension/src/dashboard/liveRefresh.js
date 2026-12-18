@@ -3,12 +3,14 @@
 import { getSettings, K } from '../lib/storage.js';
 import { canonicalJSON } from '../lib/integrity.js';
 import { settings, setSettings, setAllCache, currentTab, actions, debounce } from './core.js';
+import { announcePending, onPendingChanged } from './blocking.js';
 import { renderDevices, renderDevicesNote } from './devices.js';
 
 const DELAY_MS = 600;
 let dataChanged = false;
 let settingsMayHaveChanged = false;
 let syncChanged = false;
+let pendingRefill = false;      // the waiting list changed while a field was being typed in
 
 /** Re-rendering would wipe what someone is typing or choosing. */
 function typing() {
@@ -23,6 +25,11 @@ async function apply() {
   if (typing()) { later(); return; }
 
   let rerender = false;
+  if (pendingRefill) {
+    pendingRefill = false;
+    await actions.refresh();
+    actions.fillSettingsForm();
+  }
   if (settingsMayHaveChanged) {
     settingsMayHaveChanged = false;
     const stored = await getSettings();
@@ -57,6 +64,15 @@ export function wireLiveRefresh() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     const keys = Object.keys(changes);
+    if (changes[K.PENDING]) {
+      const { oldValue, newValue } = changes[K.PENDING];
+      getSettings().then((stored) => {
+        setSettings(stored);
+        // A change that matured, or one from another tab, must not wipe a number half typed here.
+        if (typing()) { announcePending(oldValue, newValue); pendingRefill = true; later(); return undefined; }
+        return onPendingChanged(oldValue, newValue);
+      });
+    }
     if (keys.includes(K.SETTINGS)) settingsMayHaveChanged = true;
     // Other devices' days are part of the totals too; their sync record says how fresh they are.
     if (keys.some((k) => k === K.INDEX || k === K.MERGE || k.startsWith('ttt_day_'))) dataChanged = true;

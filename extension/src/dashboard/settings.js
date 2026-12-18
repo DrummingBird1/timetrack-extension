@@ -1,5 +1,5 @@
 // Settings tab: form binding, change handlers, search filter, passphrase meter, backup status.
-import { saveSettings, getSettings, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
+import { saveSettings, getSettings, answerRetention, getMeta, getIndex, storageFootprint, clearAllData, clearSessions, countPrunable, getPreReplaceInfo } from '../lib/storage.js';
 import { getBackupState, staleTargets } from '../lib/backup.js';
 import { releaseUnusedHostAccess } from '../lib/hostAccess.js';
 import { renderServerAccess, wireServerAccess } from './serverAccess.js';
@@ -10,11 +10,14 @@ import {
   updateFocusModeFields, renderFocusCats, renderFocusDomains, addFocusDomain, renderBlacklist, addBlacklist,
   renderCategoryEditor, addCategoryMapping, renderSchedule, addScheduleEntry,
 } from './settingsEditors.js';
+import { updateRetentionNote } from './retentionNote.js';
 import { renderBudgetEditor, wireBudgets } from './budgets.js';
 import { renderTagEditor, wireTags } from './tags.js';
 import { renderLocalFolder, wireLocalFolder } from './localFolder.js';
 import { renderDav, wireDav } from './davVersions.js';
+import { renderBlocking, wireBlocking } from './blocking.js';
 import { renderDevices, wireDevices } from './devices.js';
+import { renderOwnCategories, wireCategories } from './categories.js';
 import { startRestoreFlow, exportData, exportCsv, handleImport, handleVerify, handleCsvImport, undoReplace } from './dataio.js';
 
 // ---------------- SETTINGS ----------------
@@ -23,7 +26,10 @@ export function fillSettingsForm() {
   $('#setLanguage').value = settings.language;
   $('#setTheme').value = settings.theme;
   $('#setIdle').value = settings.idleSeconds;
-  $('#setAudible').checked = settings.countAudibleBackground;
+  $('#setWatch').checked = settings.media.watch;
+  $('#setWatchMax').value = settings.media.maxMinutes;
+  $('#setBackground').checked = settings.media.background;
+  $('#setStrict').checked = settings.strictCounting;
   $('#setGroup').checked = settings.groupSubdomains;
   $('#setWeekStart').value = settings.weekStart;
   $('#setDailyLimit').value = settings.dailyLimitMinutes;
@@ -58,9 +64,11 @@ export function fillSettingsForm() {
   renderBackupStatus();
   renderUndoReplace();
   renderStorageInfo();
+  renderOwnCategories();
   renderCategoryEditor();
   renderBudgetEditor();
   renderTagEditor();
+  renderBlocking();
   renderLocalFolder();
   renderDav();
   renderDevices();
@@ -140,11 +148,16 @@ async function withdrawBeforeClearing() {
 
 export function wireSettings() {
   wireServerAccess();
+  wireCategories();
+  wireBlocking();
   const bindSwitch = (id, key, after) => $(id).addEventListener('change', async (e) => {
     await persist({ [key]: e.target.checked }); after?.();
   });
   bindSwitch('#setEnabled', 'enabled', () => actions.updateTrackState());
-  bindSwitch('#setAudible', 'countAudibleBackground');
+  $('#setWatch').addEventListener('change', (e) => persist({ media: { watch: e.target.checked } }));
+  $('#setWatchMax').addEventListener('change', (e) => persist({ media: { maxMinutes: clamp(parseInt(e.target.value, 10) || 0, 0, 1440) } }));
+  $('#setBackground').addEventListener('change', (e) => persist({ media: { background: e.target.checked } }));
+  bindSwitch('#setStrict', 'strictCounting', async () => { setAllCache(null); await actions.refresh(); });
   bindSwitch('#setGroup', 'groupSubdomains', async () => { await actions.refresh(); });
   bindSwitch('#setNotify', 'notifyLimits');
   bindSwitch('#setWeeklySummary', 'weeklySummary');
@@ -162,7 +175,7 @@ export function wireSettings() {
   $('#setTheme').addEventListener('change', async (e) => { await persist({ theme: e.target.value }); actions.applyTheme(); actions.rerenderCharts(); });
   $('#setWeekStart').addEventListener('change', (e) => persist({ weekStart: parseInt(e.target.value, 10) }));
   $('#setIdle').addEventListener('change', (e) => persist({ idleSeconds: clamp(parseInt(e.target.value, 10) || 60, 15, 3600) }));
-  $('#setDailyLimit').addEventListener('change', (e) => persist({ dailyLimitMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }));
+  $('#setDailyLimit').addEventListener('change', (e) => persist({ dailyLimitMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }).then(renderBlocking));
   $('#setDailyGoal').addEventListener('change', (e) => { persist({ dailyGoalMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }); });
   $('#setWeeklyGoal').addEventListener('change', (e) => persist({ weeklyGoalMinutes: Math.max(0, parseInt(e.target.value, 10) || 0) }));
   $('#setFocusMinutes').addEventListener('change', (e) => persist({ focus: { defaultMinutes: clamp(parseInt(e.target.value, 10) || 25, 1, 240) } }));
@@ -194,11 +207,13 @@ export function wireSettings() {
 
   $('#setRetention').addEventListener('change', async (e) => {
     const raw = parseInt(e.target.value, 10);
-    const next = raw === 0 ? 0 : clamp(raw || 365, 7, 3650);          // 0 keeps everything
+    const next = raw === 0 ? 0 : clamp(raw || settings.retentionDays || 365, 7, 3650);          // 0 keeps everything
     const doomed = await countPrunable(next);
     if (doomed > 0 && !confirm(t('confirm.retention', { d: next, n: doomed }))) { e.target.value = settings.retentionDays; return; }
     e.target.value = next;
-    await persist({ retentionDays: next });
+    setSettings(await answerRetention(next));
+    await send('settingsChanged');
+    updateRetentionNote();
     const { removed } = await send('prune');
     if (removed) toast(t('toast.pruned', { n: removed }), 'success');
   });

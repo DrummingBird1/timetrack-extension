@@ -17,7 +17,7 @@
 //     or sync that sends them, and the extension sends nothing without that consent (lib/dataConsent.js).
 //   - Strings that name Google Sync say Firefox Sync.
 //
-// An older Firefox zip in dist/ moves to archive/old-builds/ (git-ignored; never overwrites a file).
+// An older Firefox zip in dist/ moves to archive/<version>/ (git-ignored; never overwrites a file).
 
 import { deflateRawSync } from "node:zlib";
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, renameSync, existsSync } from "node:fs";
@@ -29,6 +29,7 @@ const ROOT = join(DIST, "..");
 const EXT = join(ROOT, "extension");
 const GECKO_ID = "timetrack@drummingbird1.github.io"; // proposed id, not registered on AMO yet
 const GECKO_MIN_VERSION = "140.0"; // data_collection_permissions needs Firefox 140
+const GECKO_ANDROID_MIN_VERSION = "142.0"; // ...and Firefox for Android 142 (addons-linter checks it)
 const GECKO_DATA_COLLECTION = { required: ["none"], optional: ["browsingActivity", "authenticationInfo"] };
 const SKIP = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
@@ -127,6 +128,7 @@ export function firefoxManifest(m) {
   for (const war of f.web_accessible_resources || []) delete war.use_dynamic_url; // Chrome-only key
   f.browser_specific_settings = {
     gecko: { id: GECKO_ID, strict_min_version: GECKO_MIN_VERSION, data_collection_permissions: GECKO_DATA_COLLECTION },
+    gecko_android: { strict_min_version: GECKO_ANDROID_MIN_VERSION },
   };
   return f;
 }
@@ -179,15 +181,16 @@ function build() {
   }
 
   const outName = `timetrack-firefox-v${version}.zip`;
-  const archiveDir = join(ROOT, "archive", "old-builds");
   for (const f of readdirSync(DIST)) {
     if (/^timetrack-firefox-v.*\.zip$/.test(f) && f !== outName) {
+      const oldVersion = (f.match(/^timetrack-firefox-v([\d.]+)/)?.[1] || "unknown").replace(/\.$/, "");
+      const archiveDir = join(ROOT, "archive", oldVersion);
       mkdirSync(archiveDir, { recursive: true });
       if (existsSync(join(archiveDir, f))) {
-        console.warn(`archive/old-builds/ already has ${f}; left it in dist/`);
+        console.warn(`archive/${oldVersion}/ already has ${f}; left it in dist/`);
       } else {
         renameSync(join(DIST, f), join(archiveDir, f));
-        console.log(`Archived ${f} -> archive/old-builds/`);
+        console.log(`Archived ${f} -> archive/${oldVersion}/`);
       }
     }
   }

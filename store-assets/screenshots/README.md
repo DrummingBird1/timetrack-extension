@@ -10,11 +10,13 @@ browser with deterministic synthetic browsing data — nothing is mocked up by h
 | `02-site-detail.jpg` | Dashboard → Sites: a site's drill-down with the visit-length distribution |
 | `03-insights.jpg` | Dashboard → Insights: heatmap, focus-score trend, focus history |
 | `04-popup.jpg` | The toolbar popup (live counter, focus mode, top sites) |
-| `05-focus-mode.jpg` | The focus-mode block page |
+| `05-time-limit.jpg` | The page that replaces a site when its limit for the day is used up |
 
-`he/` and `en/` are committed (the default listing locales); upload `he/*` to the
-Hebrew listing and `en/*` to the English one. Folders for the other four languages are
-git-ignored and generated on demand.
+There is a full set for every interface language, in a folder by language code (`he`, `en`, `ar`,
+`ru`, `es`, `fr`), each captured with the interface and the sample data in that language and in its
+direction (right to left in Hebrew and Arabic). Each language's listing gets its own folder's pictures,
+and the matching promo tile and marquee from `store-assets/promo/<lang>/`; a picture is never replaced
+by another language's.
 
 ## Regenerate
 
@@ -24,9 +26,8 @@ After any UI change, or a version bump (the sidebar shows the version):
 cd dist
 pnpm install
 pnpm exec puppeteer browsers install chrome     # once; Chrome for Testing
-node tools/screenshots.mjs                      # he + en
-node tools/screenshots.mjs --langs all          # all six (ar/ru/es/fr are git-ignored)
-node tools/promo-tiles.mjs                      # promo tile + marquee, from en/01-overview.jpg
+node tools/screenshots.mjs --langs all          # all six languages
+node tools/promo-tiles.mjs                      # promo tile + marquee per language, from <lang>/*.jpg
 ```
 
 Dashboard shots use a 1600×1000 layout rendered at 0.8× so a 1280×800 frame holds the

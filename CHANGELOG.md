@@ -6,6 +6,57 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-16
+
+True Time: a new way of measuring that also counts watching, limits that can close a site, blocked hours,
+categories of your own and a year at a glance. Your history is kept as it is; days recorded before this
+version simply don't show how their time was counted. No new permissions.
+
+### Added
+- **Watching counts.** Video or sound in the window you are using is counted even when you don't touch the
+  computer, up to 3 hours without any input (you can change that). Every total can show how it was counted:
+  active, watching or unsure. "Strict counting" leaves the unsure part out of what you see and of limits.
+- The popup says why counting is paused: the screen is locked, another window is in use, no input, and so on.
+- **Limits that close a site.** Each limit can only notify, as before, or close the site until the limit
+  resets, with "5 more minutes" a chosen number of times a day. **Blocked hours** close sites, categories or
+  tags at set times, also past midnight. Sites can be marked as always open for the total daily limit.
+- **Rule lock** (off by default). Loosening a rule waits 10 minutes, an hour or until tomorrow; tightening one is
+  immediate, and a waiting change can be given up. It can't stop anyone from removing the extension.
+- **Categories of your own**, with a name, colour and score; the score of any category or single site can be
+  changed. A short list of sites without a category lets you sort them with a click or a number key.
+- A one-year range, long ranges drawn by month, a map of the last 12 months, and deleting one site's history,
+  with Undo while its card is open.
+- Import of history files from other trackers in common JSON and CSV layouts, with a summary of the file
+  before anything is added. These layouts were tested with made-up files; if yours is not read, please open an issue.
+- Background listening can be recorded apart (off by default). It never enters totals, limits or the score.
+- One request for a rating in the popup, after two weeks of use. Either answer ends it for good.
+- **What's new after every update**, a patch too: a page in the extension shows what the version brought, in your
+  language, with a link to the full history; the popup shows a short summary until you close it, then keeps a
+  "What's new" link. The popup, Settings and that page link to the project's page on the Solvaris site and to
+  Ko-fi, Buy Me a Coffee and Patreon: plain links, opened only when you click them. The new texts in Arabic,
+  Russian, Spanish and French are machine translations.
+- About 470 more sites in the built-in categories (1,033 in all), compiled by hand for this project.
+- The Public Suffix List is refreshed (list version 2026-12-17), so newly added shared hosts are grouped correctly.
+
+### Changed
+- History is kept until you delete it. The old default deleted days after a year; if that default was never
+  chosen by hand, it no longer applies. A period you choose is still respected.
+- Time is saved every 30 seconds, so closing the browser loses little.
+- A running focus session survives closing the browser and an update of the browser.
+- "Keep counting while audio plays in the background" is gone: watching in the window in front always counts, and
+  recording background listening starts off, because it covers every tab and not only the open one.
+- Chrome 120 or later is needed (it was 111), because time is saved every 30 seconds.
+- Comparison with the previous period appears only when there is history for all of it.
+
+### Fixed
+- Time watching a video without touching the mouse was not counted.
+- Sleep, a closed browser and a computer clock that jumps are no longer counted as use. If you chose to delete old
+  days after a period, nothing is deleted while the clock seems to have jumped ahead by more than five weeks.
+- Going back and forth to the same site within half a minute is one visit, not several.
+
+### Project
+- The MIT license is now also a `LICENSE` file.
+
 ## [2.1.1] - 2026-12-14
 
 ### Added

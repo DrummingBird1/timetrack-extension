@@ -13,6 +13,7 @@ import { renderInsights } from './insights.js';
 import { wireCustomCompare } from './compare.js';
 import { wireDemo, updateDemoBanner } from './demo.js';
 import { wireProductNote, updateProductNote } from './productNote.js';
+import { wireRetentionNote, updateRetentionNote } from './retentionNote.js';
 import { wirePalette } from './palette.js';
 import { wireLiveRefresh } from './liveRefresh.js';
 import { renderDevicesNote } from './devices.js';
@@ -29,12 +30,12 @@ function applyTheme() {
 }
 
 async function applyLanguage() {
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   localize(document);
   const sitePath = getLang() === 'he' ? '/he/projects/timetrack/' : '/projects/timetrack/';
-  $$('.site-link').forEach((a) => a.setAttribute('href', `https://solvaris-website.pages.dev${sitePath}`));
+  $$('.site-link, .site-link-plain').forEach((a) => a.setAttribute('href', `https://solvaris-website.pages.dev${sitePath}`));
   document.title = `TimeTrack — ${t('doc.dashboard')}`;
   $('#pageTitle').textContent = t(`title.${currentTab}`);
   $('#pageSubtitle').textContent = t(`sub.${currentTab}`);
@@ -82,6 +83,7 @@ async function refresh() {
   renderCurrentTab();
   updateDemoBanner();
   updateProductNote();
+  updateRetentionNote();
   renderDevicesNote();
 }
 
@@ -168,6 +170,7 @@ async function init() {
   wireSites();
   wireDemo();
   wireProductNote();
+  wireRetentionNote();
   wirePalette();
   wireWelcome();
   wireCustomCompare();
@@ -192,6 +195,7 @@ async function init() {
   updateTrackState();
   updateDemoBanner();
   updateProductNote();
+  updateRetentionNote();
   renderDevicesNote();
   renderDataConsent();
   setInterval(updateTrackState, 30000);

@@ -1,12 +1,14 @@
-import { getDays, getSettings, updateSettingsList } from '../lib/storage.js';
+import { getDays, getLocalIndex, getMeta, getPending, getSettings, saveMeta, updateSettingsList } from '../lib/storage.js';
 import {
-  rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy,
+  rangeKeys, keysBetween, startOfWeek, formatDuration, formatClock, favicon, weekdaysShort, parseDayKey, esc, coveredBy, ruleCovers,
 } from '../lib/utils.js';
 import { aggregateDomains, topSites, dailyTotals, limitProgress, limitsFor } from '../lib/stats.js';
 import { barChart } from '../lib/charts.js';
 import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
 import { hasFaviconApi } from '../lib/platform.js';
+import { ratingUrl, shouldAskRating } from '../lib/rating.js';
+import { releaseFor, showUpdateCard, siteUrl } from '../lib/releaseNotes.js';
 import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
 /** @type {(id: string) => any} */
@@ -25,13 +27,14 @@ function iconFor(domain) {
 }
 
 async function applyLang() {
-  await setLang(settings.language || 'he');
+  await setLang(settings.language || 'he', settings.customCategories);
   document.documentElement.lang = getLang();
   document.documentElement.dir = dir();
   // The Theme setting: light/dark are explicit, auto (no attribute) follows the system.
   if (settings.theme === 'light' || settings.theme === 'dark') document.documentElement.dataset.theme = settings.theme;
   else delete document.documentElement.dataset.theme;
   localize(document);
+  $('siteLink').href = siteUrl(getLang());
 }
 
 function todaySummary(todayDay) {
@@ -54,13 +57,14 @@ async function render() {
   if (live.counting && live.currentDomain) {
     nowCard.classList.add('live');
     $('nowLabel').hidden = false;
+    $('nowLabel').textContent = t(live.mode === 'watching' ? 'popup.watchingNow' : 'popup.activeNow');
     $('nowDomain').textContent = live.currentDomain;
     $('nowFavicon').src = iconFor(live.currentDomain);
     $('nowFavicon').style.visibility = 'visible';
   } else {
     nowCard.classList.remove('live');
     $('nowLabel').hidden = true;                       // "Active now" under "Not active" read as a contradiction
-    $('nowDomain').textContent = live.enabled ? t('popup.notActive') : t('popup.paused');
+    $('nowDomain').textContent = live.enabled ? t(`live.${live.reason || 'nosite'}`, { n: live.idleSeconds }) : t('popup.paused');
     $('nowFavicon').style.visibility = 'hidden';
   }
 
@@ -96,6 +100,7 @@ async function render() {
   }
 
   await renderLimits();
+  await renderPendingNote();
   // Not awaited: the numbers above don't wait for it.
   msg('syncStatus').then((status) => {
     const text = mergeNoteText(mergeNote(status), t, locale());
@@ -135,13 +140,22 @@ async function setTracked(domain, tracked) {
   settings = await updateSettingsList('blacklist', (list) => (tracked ? list.filter((d) => d !== domain) : [...new Set([...list, domain])]));
   await msg('settingsChanged');
   const bar = $('undoBar');
-  bar.classList.toggle('hidden', tracked);
-  if (!tracked) {
-    $('undoText').textContent = t('popup.stopped', { d: domain });
+  const stopped = !tracked && settings.blacklist.includes(domain);          // not when the rule lock makes it wait
+  bar.classList.toggle('hidden', !stopped);
+  if (stopped) {
+    const limited = Object.keys(settings.siteLimits).some((rule) => ruleCovers(rule, domain) || ruleCovers(domain, rule));
+    $('undoText').textContent = t(limited ? 'popup.stoppedLimit' : 'popup.stopped', { d: domain });
     bar.dataset.domain = domain;
   }
   await render();
-  if (!tracked) $('undoBtn').focus();
+  if (stopped) $('undoBtn').focus();
+}
+
+/** A loosened rule that waits because of the rule lock. */
+async function renderPendingNote() {
+  const at = Math.min(...(await getPending()).map((change) => change.at));
+  $('pendingNote').classList.toggle('hidden', !Number.isFinite(at));
+  if (Number.isFinite(at)) $('pendingNote').textContent = t('lock.popup', { when: new Date(at).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) });
 }
 
 /** How much of each limit and budget that applies right now is used (the daily total and the current site's). */
@@ -234,6 +248,35 @@ $('openDashboard').addEventListener('click', () => {
   window.close();
 });
 
+/** After an update: what it brought, in a few lines, until the card is closed. */
+async function renderUpdate() {
+  const version = chrome.runtime.getManifest().version;
+  const note = (await getMeta()).updateNote;
+  const release = releaseFor(version);
+  if (!release || !showUpdateCard(note, version)) return;
+  $('updateTitle').textContent = t('wn.updated', { v: version, name: t(release.name) });
+  $('updateLines').replaceChildren(...release.summary.map((key) => Object.assign(document.createElement('li'), { textContent: t(key) })));
+  $('updateClose').addEventListener('click', async () => {
+    $('updateCard').classList.add('hidden');
+    await saveMeta({ updateNote: { ...note, closed: true } });
+  });
+  $('updateCard').classList.remove('hidden');
+}
+
+/** Ask for a rating once. Either button is a final answer. */
+async function renderRating() {
+  const url = ratingUrl({ id: chrome.runtime.id, manifest: chrome.runtime.getManifest() });
+  if (!shouldAskRating({ meta: await getMeta(), index: await getLocalIndex(), url })) return;
+  const answer = async (open) => {
+    $('rateCard').classList.add('hidden');
+    await saveMeta({ ratingAnswered: Date.now() });
+    if (open) { await chrome.tabs.create({ url }); window.close(); }
+  };
+  $('rateYes').addEventListener('click', () => answer(true));
+  $('rateNo').addEventListener('click', () => answer(false));
+  $('rateCard').classList.remove('hidden');
+}
+
 // If real favicons were enabled but the optional `favicon` permission was later
 // revoked from Chrome, fall back to generated avatars so icons never break.
 async function ensureFaviconPermission() {
@@ -248,8 +291,10 @@ async function init() {
   settings = await getSettings();
   await ensureFaviconPermission();
   await applyLang();
+  await renderUpdate();                         // first: it needs nothing from the worker, which may still be migrating
   await render();
   await renderFocus();
+  await renderRating();
 }
 
 init();

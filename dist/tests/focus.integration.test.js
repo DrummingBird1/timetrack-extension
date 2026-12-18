@@ -173,6 +173,22 @@ test('strict mode: a work phase cannot be ended or snoozed; a break can be ended
   await storage.saveSettings({ focus: { strict: false } });
 });
 
+test('strict mode: a break that ended while nobody looked is work again, so stopping is refused', async () => {
+  await storage.saveSettings({ focus: { mode: 'block', defaultMinutes: 10, breakMinutes: 1, cycles: 2, strict: true } });
+  await send({ type: 'startFocus' });
+  clock += 10 * 60_000 + 1000;                       // work #1 ends → break
+  assert.equal((await send({ type: 'getFocus' })).phase, 'break');
+  clock += 60_000 + 2000;                            // the break ended 2 s ago; nothing has looked since
+  const stop = await send({ type: 'stopFocus' });
+  assert.equal(stop.refused, true, 'work #2 is under way, and strict');
+  const f = await send({ type: 'getFocus' });
+  assert.equal(f.active, true);
+  assert.equal(f.phase, 'work');
+  clock += 11 * 60_000;                              // work #2 ends: the session is done
+  assert.equal((await send({ type: 'getFocus' })).active, false);
+  await storage.saveSettings({ focus: { strict: false } });
+});
+
 test('snooze: pauses blocking for a while, then blocking resumes', async () => {
   await storage.saveSettings({ focus: { mode: 'block', blockDomains: ['facebook.com'], blockCategories: [], defaultMinutes: 60, cycles: 1, strict: false } });
   tabsList = [{ id: 1, url: 'https://facebook.com/feed' }];
@@ -196,26 +212,31 @@ test('snooze: pauses blocking for a while, then blocking resumes', async () => {
   await storage.saveSettings({ focus: { blockDomains: [] } });
 });
 
+/** Let time pass with the worker looking in every minute, as its tick does (a silent gap is time asleep). */
+async function work(ms) {
+  for (let left = ms; left > 0; left -= 60_000) { clock += Math.min(left, 60_000); await send({ type: 'getFocus' }); }
+}
+
 test('history: finished and early-ended sessions are logged; trivial ones are not', async () => {
   await storage.clearFocusLog();
   await storage.saveSettings({ focus: { mode: 'block', blockDomains: [], defaultMinutes: 10, breakMinutes: 1, cycles: 2, strict: false } });
 
   await send({ type: 'startFocus' });
-  clock += 10 * 60_000 + 1000;                       // work #1 done → break
+  await work(10 * 60_000 + 1000);                     // work #1 done → break
   await send({ type: 'getFocus' });
   clock += 61_000;                                   // break done → work #2
   await send({ type: 'getFocus' });
-  clock += 4 * 60_000;                               // 4 minutes into work #2, then the user stops
+  await work(4 * 60_000);                               // 4 minutes into work #2, then the user stops
   await send({ type: 'stopFocus' });
 
   await send({ type: 'startFocus' });
   await send({ type: 'stopFocus' });                 // stopped immediately: noise, not logged
 
   await send({ type: 'startFocus', minutes: 5 });
-  clock += 5 * 60_000 + 1000;
+  await work(5 * 60_000 + 1000);
   await send({ type: 'getFocus' });                  // (cycles: 2 → break), finish everything
   clock += 61_000; await send({ type: 'getFocus' });
-  clock += 5 * 60_000 + 1000; await send({ type: 'getFocus' });
+  await work(5 * 60_000 + 1000); await send({ type: 'getFocus' });
 
   const log = await storage.getFocusLog();
   assert.equal(log.length, 2, 'two real sessions');
