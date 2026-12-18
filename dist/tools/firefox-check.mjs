@@ -154,7 +154,7 @@ try {
     const tab = await m.tab(`${BASE}src/popup/popup.html`);
     await until(() => m.script("return !!document.querySelector('#updateCard:not(.hidden) li')"), 'the summary in the popup');
     const hrefs = await m.script("return [...document.querySelectorAll('a[href]')].map((a) => a.href)");
-    for (const l of ['solvaris-website.pages.dev', 'ko-fi.com/idanlights', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris', 'whatsnew.html']) assert.ok(hrefs.some((h) => h.includes(l)), l);
+    for (const l of ['solvaris-website.pages.dev', 'ko-fi.com/solvaris1', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris', 'whatsnew.html']) assert.ok(hrefs.some((h) => h.includes(l)), l);
     await m.send('WebDriver:CloseWindow'); await m.use(probe);
     return `from ${note.from}`;
   });

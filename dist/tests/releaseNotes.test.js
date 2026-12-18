@@ -39,7 +39,7 @@ test('only a real update counts, and the summary stays until it is closed', () =
 });
 
 test('the four links: the project page and three ways to support it, plain and without parameters', () => {
-  assert.deepEqual(SUPPORT_LINKS.map(([, url]) => url), ['https://ko-fi.com/idanlights', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris']);
+  assert.deepEqual(SUPPORT_LINKS.map(([, url]) => url), ['https://ko-fi.com/solvaris1', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris']);
   assert.equal(siteUrl('en'), 'https://solvaris-website.pages.dev/projects/timetrack/');
   assert.equal(siteUrl('he'), 'https://solvaris-website.pages.dev/he/projects/timetrack/');
   for (const page of ['extension/src/popup/popup.html', 'extension/src/dashboard/dashboard.html']) {

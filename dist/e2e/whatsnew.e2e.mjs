@@ -9,7 +9,7 @@ import path from 'node:path';
 import { launch, waitFor, hasRelease, unpackRelease, EXT_PATH } from './harness.mjs';
 
 const OLD = '9eb3ffb';             // the 2.1.1 release commit (it has no tag of its own)
-const LINKS = ['solvaris-website.pages.dev', 'ko-fi.com/idanlights', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris'];
+const LINKS = ['solvaris-website.pages.dev', 'ko-fi.com/solvaris1', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris'];
 const links = (page, scope = 'body') => page.$$eval(`${scope} a[href]`, (as) => as.map((a) => /** @type {any} */ (a).href));
 
 test('updating from 2.1.1 opens what\'s new once, with a summary in the popup and the four links', { skip: hasRelease(OLD) ? false : 'the 2.1.1 commit is not available here' }, async () => {

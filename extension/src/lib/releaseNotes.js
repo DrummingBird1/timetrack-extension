@@ -3,7 +3,7 @@
 
 export const HISTORY_URL = 'https://github.com/DrummingBird1/timetrack-extension/blob/main/CHANGELOG.md';
 export const SUPPORT_LINKS = /** @type {const} */ ([
-  ['Ko-fi', 'https://ko-fi.com/idanlights'],
+  ['Ko-fi', 'https://ko-fi.com/solvaris1'],
   ['Buy Me a Coffee', 'https://buymeacoffee.com/solvaris'],
   ['Patreon', 'https://www.patreon.com/c/Solvaris'],
 ]);
