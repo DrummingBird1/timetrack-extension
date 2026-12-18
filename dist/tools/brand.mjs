@@ -3,9 +3,9 @@
 //   node tools/promo-tiles.mjs  -> store-assets/promo/<lang>/promo-*.png
 //   node make-release-banner.mjs, and the mark in the README banner, hero and site (see tools/brand-apply.mjs)
 //
-// The mark is a clock face drawn as a progress ring: a faint track, a bright arc that is "time so far",
-// a single hand, and a glowing head where the arc ends. At 16-32 px the detail drops out (no track, one hand)
-// so it stays legible in the toolbar.
+// The mark is a stopwatch: a white face with a cyan wedge of "time so far" from twelve o'clock, a crown on top
+// and a small side button, on a violet-to-blue tile. At 16-32 px the side button drops out and the face grows a
+// little, so the shape stays solid in the toolbar. (Chosen 2026-12-18 for 3.0.0; it replaced a progress-ring clock.)
 
 export const PALETTE = {
   violet: '#8b5cf6',
@@ -30,31 +30,29 @@ let counter = 0;
  */
 export function markSvg(size, { small = false, flat = false } = {}) {
   const id = `m${++counter}`;
-  const sw = small ? 9 : 7;                 // ring stroke
-  const track = small ? '' : `<circle cx="44" cy="44" r="26" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="${sw}"/>`;
-  const hand2 = small ? '' : '<path d="M44 44 L52.5 49" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>';
+  const r = small ? 27 : 26;                 // face
+  const w = small ? 22 : 21;                 // wedge radius
+  // The wedge runs from 12 o'clock clockwise to about 4 o'clock (105 degrees).
+  const a = (105 * Math.PI) / 180;
+  const ex = (44 + w * Math.sin(a)).toFixed(1);
+  const ey = (49 - w * Math.cos(a)).toFixed(1);
   const tile = flat ? '' : `
-    <rect width="88" height="88" rx="24" fill="url(#${id}b)"/>
-    <rect width="88" height="88" rx="24" fill="url(#${id}g)"/>`;
+    <rect width="88" height="88" rx="22" fill="url(#${id}b)"/>
+    <rect width="88" height="88" rx="22" fill="url(#${id}g)"/>`;
   return `<svg width="${size}" height="${size}" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <linearGradient id="${id}b" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="${PALETTE.violet}"/><stop offset="0.58" stop-color="${PALETTE.indigo}"/><stop offset="1" stop-color="#3b82f6"/>
+      <stop offset="0" stop-color="${PALETTE.violet}"/><stop offset="0.55" stop-color="${PALETTE.indigo}"/><stop offset="1" stop-color="#3b82f6"/>
     </linearGradient>
-    <radialGradient id="${id}g" cx="0.22" cy="0.14" r="0.75">
-      <stop offset="0" stop-color="#fff" stop-opacity="0.38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="${id}h" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="${PALETTE.cyan}" stop-opacity="0.9"/><stop offset="1" stop-color="${PALETTE.cyan}" stop-opacity="0"/>
+    <radialGradient id="${id}g" cx="0.25" cy="0.12" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
   </defs>${tile}
-  ${track}
-  <path d="M44 18 A26 26 0 1 1 18 44" fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round"/>
-  <circle cx="18" cy="44" r="${small ? 7 : 9}" fill="url(#${id}h)"/>
-  <circle cx="18" cy="44" r="${small ? 4 : 4.6}" fill="${PALETTE.cyan}" stroke="#fff" stroke-width="${small ? 2 : 2.4}"/>
-  <path d="M44 44 L44 29.5" stroke="#fff" stroke-width="${small ? 7 : 6}" stroke-linecap="round"/>
-  ${hand2}
-  <circle cx="44" cy="44" r="${small ? 4.5 : 4}" fill="#fff"/>
+  <rect x="38" y="${small ? 10 : 11}" width="12" height="${small ? 9 : 8}" rx="3" fill="#fff"/>
+  ${small ? '' : '<path d="M63 22 L68 17" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}
+  <circle cx="44" cy="49" r="${r}" fill="#fff"/>
+  <path d="M44 49 L44 ${49 - w} A${w} ${w} 0 0 1 ${ex} ${ey} Z" fill="${PALETTE.cyan}"/>
+  <circle cx="44" cy="49" r="${small ? 5 : 4}" fill="${PALETTE.indigo}"/>
 </svg>`;
 }
 
