@@ -157,6 +157,22 @@ test('a window in the background stops counting, and its sound is recorded apart
   near(sim.local._store.get(`ttt_day_${DAY}`).bg['example.com'], 300, 2);
 });
 
+test('a muted tab is not watching, and its sound is not recorded from the background', async () => {
+  // Chrome keeps `audible` true for a tab the person muted; nothing can be heard there.
+  await freshStart(NOON, settings({ media: { background: true } }));
+  Object.assign(sim.tab, { audible: true, mutedInfo: { muted: true } });
+  await send('flush');
+  await pass(3600);
+  await send('flush');
+  assert.ok(stored(DAY).t < 600, `an hour of a muted video counted ${stored(DAY).t} s`);
+  assert.ok(!stored(DAY).w, 'nothing is watched without sound');
+  await focusWindow(false);
+  await pass(300, { active: true });
+  await send('flush');
+  assert.ok(!sim.local._store.get(`ttt_day_${DAY}`).bg?.['example.com'], 'muted sound from another window is not recorded');
+  delete sim.tab.mutedInfo;
+});
+
 test('a missed "idle" event is caught by the next tick', async () => {
   await freshStart(NOON);
   const { fire } = sim.events.idle;

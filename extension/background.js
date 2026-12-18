@@ -113,6 +113,9 @@ async function wakeAt(when) {
   else await chrome.alarms.clear?.(DUE_ALARM);
 }
 
+/** A tab that plays sound someone can hear: `audible` stays true for a tab muted by the person (Chrome's docs). */
+const playsSound = (tab) => !!tab.audible && !tab.mutedInfo?.muted;
+
 async function queryActive(settings) {
   try {
     const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -121,7 +124,7 @@ async function queryActive(settings) {
     if (tab.incognito) return { domain: null, audible: false };   // never record private browsing, even if the user allowed the extension there
     return {
       domain: domainFromUrl(tab.url || tab.pendingUrl, settings.groupSubdomains),
-      audible: !!tab.audible,
+      audible: playsSound(tab),
     };
   } catch {
     return { domain: null, audible: false };
@@ -133,7 +136,7 @@ async function queryListening(settings) {
   if (!settings.media.background) return [];
   try {
     const tabs = await chrome.tabs.query({ audible: true });
-    return tabs.filter((tab) => !tab.incognito)
+    return tabs.filter((tab) => !tab.incognito && playsSound(tab))
       .map((tab) => domainFromUrl(tab.url || '', settings.groupSubdomains))
       .filter((domain) => domain && !coveredBy(settings.blacklist, domain));
   } catch {
@@ -210,7 +213,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     const settings = await getSettings();
     await enforceTab(tabId, changeInfo.url, settings, await openJudge(settings));
   }
-  if (tab.active && (changeInfo.url || changeInfo.status === 'complete' || changeInfo.audible !== undefined)) {
+  if (tab.active && (changeInfo.url || changeInfo.status === 'complete' || changeInfo.audible !== undefined || changeInfo.mutedInfo !== undefined)) {
     refresh();
   }
 });
