@@ -17,7 +17,7 @@
 //     or sync that sends them, and the extension sends nothing without that consent (lib/dataConsent.js).
 //   - Strings that name Google Sync say Firefox Sync.
 //
-// An older Firefox zip in dist/ moves to archive/old-builds/ (git-ignored; never overwrites a file).
+// An older Firefox zip in dist/ moves to archive/<version>/ (git-ignored; never overwrites a file).
 
 import { deflateRawSync } from "node:zlib";
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, renameSync, existsSync } from "node:fs";
@@ -179,15 +179,16 @@ function build() {
   }
 
   const outName = `timetrack-firefox-v${version}.zip`;
-  const archiveDir = join(ROOT, "archive", "old-builds");
   for (const f of readdirSync(DIST)) {
     if (/^timetrack-firefox-v.*\.zip$/.test(f) && f !== outName) {
+      const oldVersion = (f.match(/^timetrack-firefox-v([\d.]+)/)?.[1] || "unknown").replace(/\.$/, "");
+      const archiveDir = join(ROOT, "archive", oldVersion);
       mkdirSync(archiveDir, { recursive: true });
       if (existsSync(join(archiveDir, f))) {
-        console.warn(`archive/old-builds/ already has ${f}; left it in dist/`);
+        console.warn(`archive/${oldVersion}/ already has ${f}; left it in dist/`);
       } else {
         renameSync(join(DIST, f), join(archiveDir, f));
-        console.log(`Archived ${f} -> archive/old-builds/`);
+        console.log(`Archived ${f} -> archive/${oldVersion}/`);
       }
     }
   }

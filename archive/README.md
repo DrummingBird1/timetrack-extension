@@ -1,18 +1,17 @@
 # Archive
 
-Superseded assets, kept for reference — not part of the current release.
+Older versions' packages and assets, one folder per version (`archive/<version>/`). Not part of the
+current release; `dist/` and `store-assets/` keep only the latest version. Nothing here is deleted or
+overwritten. The folder is git-ignored; the few files below were committed before that rule and stay
+tracked, so `git log --follow` on any of them shows its full history.
 
-- `screenshots/` — Chrome Web Store screenshots captured against the pre-1.3
-  dashboard UI (before the untracked-sites editor, focus per-domain lists, and
-  hourly drill-down chart existed). Superseded; new store screenshots need to be
-  recaptured against the current UI per `store-assets/screenshots/README.md`.
-- `promo/` — the original promo tile (440×280) and marquee (1400×560), replaced
-  by the promotional graphics generated for the v1.3 marketing site
-  (`store-assets/promo/`).
-- `old-builds/` — extension zips from earlier releases. Not git-tracked (build
-  output), kept here purely for local tidiness: `dist/build.ps1` moves the zip of
-  every earlier version here each time it builds a new one. The official copy of
-  each release is the zip attached to its GitHub Release.
+- `1.2.0/screenshots/` — Chrome Web Store screenshots of the pre-1.3 dashboard, before the untracked-sites
+  editor, the per-domain focus lists and the hourly drill-down chart existed.
+- `1.2.0/promo/` — the original promo tile (440×280) and marquee (1400×560), replaced by the graphics made
+  for the 1.3 marketing site (`store-assets/promo/`).
+- `<version>/` — the extension zips of that version, moved here by `dist/build.ps1` and
+  `dist/build-firefox.mjs` when a newer version is built. The official copy of each release is the zip
+  attached to its GitHub Release.
 
-Git history for the moved files is preserved — `git log --follow` on any file
-here shows its full history from before the move.
+Release banners (`store-assets/promo/releases/v*.svg`) stay where they are: each release's notes link to
+its banner on `main`.

@@ -54,7 +54,7 @@ Four top-level folders, plus `.github/` and root docs (`README*.md`, `CHANGELOG.
   integration, `e2e/` real-browser), `tools/` (generators, see the file map),
   `package.json`, `tsconfig.json`, `build.ps1`, and the zip it produces
   (`timetrack-v<version>.zip`, gitignored; zips of earlier versions are moved to
-  `archive/old-builds/` by the next build). Despite the name, nothing here ships
+  `archive/<version>/` by the next build). Despite the name, nothing here ships
   inside the extension — `build.ps1` zips `extension/`'s contents only.
 - **`.github/`** — CI (`workflows/`: `test.yml`, `e2e.yml` named "Checks", `release.yml`,
   `pages.yml`), issue forms and the PR template.
@@ -421,7 +421,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `dist/tsconfig.json`, `dist/types/` | `tsc --checkJs` setup; `chrome-storage.d.ts` fixes `storage.get()` result typing. |
 | `dist/package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
 | `dist/build-firefox.mjs`, `dist/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `store-assets/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
-| `dist/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` (store upload) and moves earlier versions' zips to `archive/old-builds/`. |
+| `dist/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` (store upload) and moves earlier versions' zips to `archive/<version>/`. |
 | `dist/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
 | `store-assets/PRIVACY.md` / `PRIVACY.he.md` / `STORE_LISTING.md` / `BROWSER_SUPPORT.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
 | `icons/*` | Generated gradient clock icons (16/32/48/128). |
