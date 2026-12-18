@@ -23,11 +23,10 @@ by another language's.
 After any UI change, or a version bump (the sidebar shows the version):
 
 ```bash
-cd dev
 pnpm install
 pnpm exec puppeteer browsers install chrome     # once; Chrome for Testing
-node tools/screenshots.mjs --langs all          # all six languages
-node tools/promo-tiles.mjs                      # promo tile + marquee per language, from <lang>/*.jpg
+node scripts/screenshots.mjs --langs all          # all six languages
+node scripts/promo-tiles.mjs                      # promo tile + marquee per language, from <lang>/*.jpg
 ```
 
 Dashboard shots use a 1600×1000 layout rendered at 0.8× so a 1280×800 frame holds the

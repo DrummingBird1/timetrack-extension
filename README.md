@@ -10,11 +10,11 @@
 
 <p align="center">
   <b>English</b> ·
-  <a href="README.he.md">עברית</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a>
+  <a href="docs/readme/README.he.md">עברית</a> ·
+  <a href="docs/readme/README.ar.md">العربية</a> ·
+  <a href="docs/readme/README.ru.md">Русский</a> ·
+  <a href="docs/readme/README.es.md">Español</a> ·
+  <a href="docs/readme/README.fr.md">Français</a>
 </p>
 
 # TimeTrack — a privacy-first browsing-time tracker
@@ -26,14 +26,14 @@ analytics, goals, cloud backup, and data export.
 **[🧩 Add to Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** ·
 **[🌐 Website](https://drummingbird1.github.io/timetrack-extension/)** ·
 **[📋 Changelog](CHANGELOG.md)** ·
-**[🔒 Privacy Policy](store-assets/PRIVACY.md)**
+**[🔒 Privacy Policy](docs/PRIVACY.md)**
 
 *Built with the help of AI and reviewed by the developer.*
 
 > All data is stored **locally** on your device. Nothing is sent anywhere unless you
 > turn on a backup, or sync between your own computers, to a place you control.
 
-🗺 **Planned work: see [ROADMAP.md](ROADMAP.md).**
+🗺 **Planned work: see [ROADMAP.md](docs/ROADMAP.md).**
 
 ## ✨ Features
 
@@ -134,19 +134,18 @@ the dashboard.
 
 ## 🔧 Development
 
-No build step, no extension dependencies — pure modular JavaScript. Dev tooling lives in `dev` (unit, integration, real-browser and accessibility tests, plus a type-check):
+No build step, no extension dependencies — pure modular JavaScript. Dev tooling runs from the repository root (unit, integration, real-browser and accessibility tests, plus a type-check):
 
 ```bash
-cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
 pnpm exec puppeteer browsers install chrome  # one-time: download Chrome for Testing
 pnpm test:e2e                                # real-browser tests
-pwsh build.ps1                               # builds the upload zip from extension/
+pwsh scripts/build.ps1                       # builds the upload zips into dist/
 ```
 
-For architecture, the data model, and a full file map, see **[AGENTS.md](AGENTS.md)**; to contribute (or add a language), see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+For architecture, the data model, and a full file map, see **[AGENTS.md](AGENTS.md)**; to contribute (or add a language), see **[CONTRIBUTING.md](docs/CONTRIBUTING.md)**.
 
 ## 📁 Structure
 
@@ -161,9 +160,11 @@ extension/               ← the shippable extension (load/upload this folder)
   src/dashboard/            — the full dashboard
   src/blocked/              — the focus-mode block page
   icons/                  — icons
-store-assets/            ← store assets: privacy policy, listing copy, images
-  site/                  — marketing website source (published to GitHub Pages)
-dev/                     ← dev tooling: tests, package.json, build.ps1
+store-assets/            ← store assets: listing copy, screenshots, promo images, icons
+docs/                    ← documents: privacy policy, contributing, roadmap; translated READMEs in docs/readme/
+site/                    ← marketing website source (published to GitHub Pages)
+scripts/                 ← build scripts and generators
+tests/                   ← unit, integration and real-browser (e2e/) tests
 dist/                    ← the packages to upload, one folder per browser: chrome/, edge/, firefox/ (git-ignored)
 archive/                 ← superseded assets (old images/build versions)
 ```

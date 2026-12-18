@@ -2,7 +2,7 @@
 
 <!-- descriptions-reviewed-for: 3.0.0 -->
 <!-- Iron rule: every release re-reads the descriptions (short, detailed, READMEs, site copy) against what the extension now offers,
-     fixes what is stale, and only then bumps the version above. dev/tests/docs.test.js fails until it matches manifest.json. -->
+     fixes what is stale, and only then bumps the version above. tests/docs.test.js fails until it matches manifest.json. -->
 
 Everything you need to paste into the Developer Dashboard, plus the answers the
 review form expects. Store-listing text can be entered per language in the
@@ -46,7 +46,7 @@ language's summary is 60-132 characters.
 ### Detailed description
 
 Plain text: the Store's description box has no Markdown. English is written here and is the primary text;
-`listing-text/description-en.txt` is generated from it with `node dev/tools/listing-text.mjs`, and
+`listing-text/description-en.txt` is generated from it with `node scripts/listing-text.mjs`, and
 `docs.test.js` fails if it goes stale. Every other language is its own plain-text file by language code,
 `listing-text/description-<lang>.txt` (`he`, `ar`, `ru`, `es`, `fr`), translated in full and kept to the same
 structure: one opening line, sections titled with an emoji and made of `•` bullets, then Privacy, "New in
@@ -145,7 +145,7 @@ a Coffee and Patreon). The same text is pasted into Edge Add-ons. Firefox has it
 | `web_accessible_resources` (block page) | During a focus session, during hours the user blocked, or when a limit the user chose to block runs out, redirect the tab to the extension's own block page. Uses `use_dynamic_url`, so sites cannot probe for the extension. |
 
 1.5.0, 1.6.0, 1.7.0, 2.0.0 and 2.0.1 added **no new permissions**. 2.1.0 adds the **optional** host permission
-above and no required one (enforced by `dev/tests/package.test.js`). 2.1.1 and 3.0.0 add none.
+above and no required one (enforced by `tests/package.test.js`). 2.1.1 and 3.0.0 add none.
 
 ---
 
@@ -193,10 +193,9 @@ All of these are generated from the real UI and the brand mark, so they can be
 refreshed after any UI change:
 
 ```bash
-cd dev
-node tools/screenshots.mjs --langs all   # all six languages
-node tools/promo-tiles.mjs          # tile and marquee per language, link preview (uses screenshots/<lang>/*.jpg)
-node tools/icons.mjs                # toolbar icons + icon/ (Store icon, 512 px logo, SVG)
+node scripts/screenshots.mjs --langs all   # all six languages
+node scripts/promo-tiles.mjs          # tile and marquee per language, link preview (uses screenshots/<lang>/*.jpg)
+node scripts/icons.mjs                # toolbar icons + icon/ (Store icon, 512 px logo, SVG)
 ```
 
 Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the English one.
@@ -248,7 +247,7 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 ### Already hardened
 
 - `web_accessible_resources` uses `"use_dynamic_url": true`; the focus-mode redirect
-  is covered by `dev/e2e/focus.e2e.mjs`.
+  is covered by `tests/e2e/focus.e2e.mjs`.
 - The manifest's name, description and shortcut labels are localized through
   `extension/_locales/` (six languages, `default_locale` is `en`), which is also what lets
   the dashboard offer a per-language listing. The in-app UI is separate: it switches language
@@ -257,4 +256,4 @@ Upload `screenshots/he/*` to the Hebrew listing and `screenshots/en/*` to the En
 
 ### Other browsers
 
-See [`BROWSER_SUPPORT.md`](BROWSER_SUPPORT.md) (Edge uses the same zip; the Firefox texts are in [`FIREFOX_LISTING.md`](FIREFOX_LISTING.md)).
+See [`BROWSER_SUPPORT.md`](../docs/BROWSER_SUPPORT.md) (Edge uses the same zip; the Firefox texts are in [`FIREFOX_LISTING.md`](FIREFOX_LISTING.md)).

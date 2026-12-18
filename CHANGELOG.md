@@ -11,6 +11,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 - Repository layout (for contributors; the extension is unchanged): the dev tooling moved from `dist/` to `dev/`,
   and `dist/` now holds only the packages to upload, one folder per browser (`dist/chrome/`, `dist/edge/`,
   `dist/firefox/`). Every asset stays in `store-assets/`; older packages and assets go to `archive/<version>/`.
+- A uniform root (for contributors; the extension is unchanged): `dev/` is split into `scripts/` (build scripts and
+  generators) and `tests/` (unit, integration, `e2e/`), with `package.json`, the lockfile and `tsconfig.json` at
+  the root, so every command runs from there. Documents moved to `docs/` (translated READMEs in `docs/readme/`),
+  the website source to `site/`, and `archive/` is no longer tracked in git.
 
 ## [3.0.0] - 2026-12-16
 
