@@ -175,10 +175,15 @@ async function renderPending() {
  * @param {any} [before] @param {any} [after]
  */
 export async function onPendingChanged(before = [], after = []) {
-  const fresh = after.filter((p) => !before.some((b) => b.id === p.id));
-  if (fresh.length && !document.hidden) setTimeout(() => toast(t('lock.toast', { when: whenText(fresh[0].at) })), 250);
+  announcePending(before, after);
   await actions.refresh();
   actions.fillSettingsForm();
+}
+
+/** Only the toast: the form is refilled later when someone is typing in it. @param {any} [before] @param {any} [after] */
+export function announcePending(before = [], after = []) {
+  const fresh = after.filter((p) => !before.some((b) => b.id === p.id));
+  if (fresh.length && !document.hidden) setTimeout(() => toast(t('lock.toast', { when: whenText(fresh[0].at) })), 250);
 }
 
 export function renderBlocking() {

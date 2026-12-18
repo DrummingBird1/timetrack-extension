@@ -93,6 +93,25 @@ test('with the rule lock, removing a limit waits on the screen, and can be given
   assert.deepEqual(ext.errors, []);
 });
 
+test('with the rule lock, a change waiting from elsewhere does not wipe a number being typed', async () => {
+  await raw({ siteLimits: { localhost: 10 }, limitActions: { 'site:localhost': 'block' }, lock: { delay: '1h' } });
+  const dash = await ext.openPage('src/dashboard/dashboard.html');
+  await dash.click('[data-tab="settings"]');
+  await dash.waitForSelector('#setDailyGoal');
+  await dash.$eval('#setDailyGoal', (e) => { /** @type {any} */ (e).focus(); /** @type {any} */ (e).value = ''; });
+  await dash.keyboard.type('47');
+  // Another page loosens a rule: it waits, and the waiting list changes under this page.
+  await ext.run(async (url) => (await import(url)).removeSettingsMapEntry('limitActions', 'site:localhost'), `${ext.base}src/lib/storage.js`);
+  await waitFor(async () => /The lock is on/.test(await text(dash, '#toast')));
+  await new Promise((r) => setTimeout(r, 1000));
+  assert.equal(await dash.$eval('#setDailyGoal', (e) => /** @type {any} */ (e).value), '47', 'the half-typed value is kept');
+  await dash.$eval('#setDailyGoal', (e) => /** @type {any} */ (e).blur());   // leaving the field saves it and lets the page catch up
+  await waitFor(async () => (await ext.getSettings()).dailyGoalMinutes === 47);
+  await waitFor(() => dash.$eval('#pendingList', (e) => /localhost/.test(e.textContent)), { message: 'the waiting change is shown once the field is left' });
+  await dash.close();
+  assert.deepEqual(ext.errors, []);
+});
+
 test('a focus session outlives the service worker', async () => {
   await raw({ focus: { blockDomains: ['localhost'], blockCategories: [], mode: 'block', defaultMinutes: 25 } });
   await ext.message('startFocus', { minutes: 25 });
