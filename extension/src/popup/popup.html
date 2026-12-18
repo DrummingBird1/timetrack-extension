@@ -22,6 +22,14 @@
   </header>
 
   <main>
+  <section id="updateCard" class="update-card hidden" aria-labelledby="updateTitle">
+    <div class="update-head">
+      <h2 id="updateTitle"></h2>
+      <button id="updateClose" class="update-close" data-i18n-aria="wn.close">×</button>
+    </div>
+    <ul id="updateLines"></ul>
+    <a id="updateMore" class="update-more" href="../whatsnew/whatsnew.html" target="_blank" data-i18n="wn.more">מה חדש בגרסה</a>
+  </section>
   <section class="now-card" id="nowCard">
     <div class="now-left">
       <img id="nowFavicon" alt="" width="20" height="20" />
@@ -114,6 +122,13 @@
         <path d="M5 12h14M13 6l6 6-6 6"/>
       </svg>
     </button>
+    <nav class="pop-links" data-i18n-aria="support.title">
+      <a href="../whatsnew/whatsnew.html" target="_blank" data-i18n="wn.title">מה חדש</a>
+      <a id="siteLink" href="https://solvaris-website.pages.dev/projects/timetrack/" target="_blank" rel="noopener noreferrer">Solvaris</a>
+      <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+      <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+      <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener noreferrer">Patreon</a>
+    </nav>
   </footer>
 
   <script type="module" src="popup.js"></script>

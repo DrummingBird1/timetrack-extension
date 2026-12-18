@@ -176,6 +176,14 @@ body {
 
 /* Footer */
 .pop-footer { margin-top: 14px; }
+.pop-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 10px; font-size: 11.5px; }
+.pop-links a, .update-more { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.update-card { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 12px; }
+.update-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.update-head h2 { font-size: 13px; margin: 0 0 6px; }
+.update-close { background: none; border: none; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.update-card ul { margin: 0 0 8px; padding-inline-start: 16px; display: flex; flex-direction: column; gap: 3px; }
+.update-more { font-weight: 700; }
 .btn-primary {
   width: 100%; border: none; cursor: pointer;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));

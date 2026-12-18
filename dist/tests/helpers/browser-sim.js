@@ -45,6 +45,7 @@ export const sim = {
   idleState: 'active',
   alarms: new Map(),
   notifications: [],
+  created: [],
   local: area(),
   session: area(),
   events: { activated: event(), updated: event(), removed: event(), focus: event(), idle: event(), alarm: event(), message: event() },
@@ -70,7 +71,7 @@ globalThis.chrome = /** @type {any} */ ({
       return q?.active ? [sim.tab] : all;
     },
     update: async (id, change) => { [sim.tab, ...sim.others].forEach((t) => { if (t.id === id) Object.assign(t, change); }); },
-    create: async () => {},
+    create: async (opts) => { sim.created.push(opts.url); },
     onActivated: sim.events.activated, onUpdated: sim.events.updated, onRemoved: sim.events.removed,
   },
   windows: { WINDOW_ID_NONE: -1, getLastFocused: async () => ({ id: 1, focused: sim.focused }), onFocusChanged: sim.events.focus },
@@ -85,7 +86,7 @@ globalThis.chrome = /** @type {any} */ ({
   action: { setBadgeBackgroundColor() {}, setBadgeText() {} },
   notifications: { create: (id, opts) => sim.notifications.push({ id, opts }), clear() {}, onButtonClicked: event() },
   runtime: {
-    id: 'sim', getURL: (p) => `chrome-extension://sim/${p}`, openOptionsPage() {},
+    id: 'sim', getURL: (p) => `chrome-extension://sim/${p}`, openOptionsPage() {}, getManifest: () => ({ version: '3.0.0' }),
     onMessage: sim.events.message, onStartup: event(), onInstalled: event(),
   },
 });
@@ -112,6 +113,7 @@ export async function freshStart(at, stored = {}) {
   sim.session._store.clear();
   sim.alarms.clear();
   sim.notifications.length = 0;
+  sim.created.length = 0;
   Object.assign(sim, { focused: true, locked: false, others: [], idleState: 'active', lastInput: 0 });
   Object.assign(sim.tab, { url: 'https://video.example.com/', audible: false });
   wall = at.getTime();

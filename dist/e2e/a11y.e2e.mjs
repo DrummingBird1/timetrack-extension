@@ -121,6 +121,23 @@ for (const [theme, language] of [['dark', 'en'], ['light', 'ar']]) {
   });
 }
 
+for (const [theme, language] of [['dark', 'en'], ['light', 'he'], ['light', 'ar']]) {
+  test(`what's new (${theme}, ${language}) and the popup's update summary have no accessibility violations`, async () => {
+    await ext.saveSettings({ theme, language });
+    const version = await ext.run(() => chrome.runtime.getManifest().version);
+    await ext.run((v) => chrome.storage.local.get('ttt_meta').then(({ ttt_meta: m }) => chrome.storage.local.set({ ttt_meta: { ...m, updateNote: { version: v, from: '2.1.1', at: Date.now() } } })), version);
+    const page = await ext.openPage('src/whatsnew/whatsnew.html');
+    await page.waitForSelector('#added li');
+    const seen = await scan(page);
+    await page.close();
+    const popup = await ext.openPage('src/popup/popup.html', { viewport: { width: 380, height: 640 } });
+    await popup.waitForSelector('#updateCard:not(.hidden) li');
+    seen.push(...await scan(popup));
+    await popup.close();
+    assert.deepEqual(seen, [], `\n${seen.join('\n')}`);
+  });
+}
+
 test('popup has no accessibility violations', async () => {
   await ext.saveSettings({ language: 'en', dailyLimitMinutes: 600 });   // with a limit row, and site rows with their buttons
   await ext.run(async (url) => {

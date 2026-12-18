@@ -8,6 +8,7 @@ import { mergeNote, mergeNoteText } from '../lib/mergeNote.js';
 import { sendMessage as msg } from '../lib/messages.js';
 import { hasFaviconApi } from '../lib/platform.js';
 import { ratingUrl, shouldAskRating } from '../lib/rating.js';
+import { releaseFor, showUpdateCard, siteUrl } from '../lib/releaseNotes.js';
 import { setLang, getLang, t, dir, locale, localize, categoryLabel } from '../lib/i18n.js';
 
 /** @type {(id: string) => any} */
@@ -33,6 +34,7 @@ async function applyLang() {
   if (settings.theme === 'light' || settings.theme === 'dark') document.documentElement.dataset.theme = settings.theme;
   else delete document.documentElement.dataset.theme;
   localize(document);
+  $('siteLink').href = siteUrl(getLang());
 }
 
 function todaySummary(todayDay) {
@@ -246,6 +248,21 @@ $('openDashboard').addEventListener('click', () => {
   window.close();
 });
 
+/** After an update: what it brought, in a few lines, until the card is closed. */
+async function renderUpdate() {
+  const version = chrome.runtime.getManifest().version;
+  const note = (await getMeta()).updateNote;
+  const release = releaseFor(version);
+  if (!release || !showUpdateCard(note, version)) return;
+  $('updateTitle').textContent = t('wn.updated', { v: version, name: t(release.name) });
+  $('updateLines').replaceChildren(...release.summary.map((key) => Object.assign(document.createElement('li'), { textContent: t(key) })));
+  $('updateClose').addEventListener('click', async () => {
+    $('updateCard').classList.add('hidden');
+    await saveMeta({ updateNote: { ...note, closed: true } });
+  });
+  $('updateCard').classList.remove('hidden');
+}
+
 /** Ask for a rating once. Either button is a final answer. */
 async function renderRating() {
   const url = ratingUrl({ id: chrome.runtime.id, manifest: chrome.runtime.getManifest() });
@@ -277,6 +294,7 @@ async function init() {
   await render();
   await renderFocus();
   await renderRating();
+  await renderUpdate();
 }
 
 init();

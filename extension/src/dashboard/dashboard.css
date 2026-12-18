@@ -537,3 +537,4 @@ input[type="color"] { width: 38px; height: 36px; padding: 3px; background: var(-
    theme's text colour so it stays readable (WCAG AA) whatever the category hue or theme. */
 .tl-cat, .cat-pill { background: color-mix(in srgb, var(--c) 14%, transparent); color: color-mix(in srgb, var(--c) 45%, var(--text)); }
 .cat-text { color: color-mix(in srgb, var(--c) 45%, var(--text)); font-weight: 600; }
+.support-more { margin-top: 10px; }

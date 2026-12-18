@@ -12,6 +12,7 @@ import { runAutoBackup, syncBackupTargets } from './src/lib/backup.js';
 import { disconnect, leaveChannel, maybeSync, previewSync, syncNow, syncStatus } from './src/lib/sync/engine.js';
 import { setLang, t, pickLanguage } from './src/lib/i18n.js';
 import { parseMessage } from './src/lib/messages.js';
+import { isUpdate } from './src/lib/releaseNotes.js';
 import { checkLimits, isSnoozable, notify, setSnoozeKey } from './src/worker/notifications.js';
 import { runHourlyJobs } from './src/worker/jobs.js';
 import { focusView, loadFocus, saveFocus, sessionLive } from './src/worker/focusState.js';
@@ -296,6 +297,13 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // Start in the browser's language when we have it (otherwise English), not always in Hebrew.
     try { await saveSettings({ language: pickLanguage(chrome.i18n.getUILanguage()) }); } catch { /* keep the default */ }
     chrome.tabs.create({ url: chrome.runtime.getURL('src/dashboard/dashboard.html#welcome') });
+  }
+  // Every update, a patch too, says what changed: a tab now, and a short version in the popup until it is
+  // closed. A reload of the same version (development) is not an update.
+  const version = chrome.runtime.getManifest().version;
+  if (isUpdate(details, version)) {
+    await saveMeta({ updateNote: { version, from: details.previousVersion, at: Date.now() } });
+    chrome.tabs.create({ url: chrome.runtime.getURL('src/whatsnew/whatsnew.html') });
   }
   await init();
 });
