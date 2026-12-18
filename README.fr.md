@@ -88,10 +88,10 @@ Cliquer sur l'icône ouvre une popup rapide ; le bouton « Ouvrir le tableau de 
 
 ## 🔧 Développement
 
-Aucune étape de build ni dépendance dans l'extension elle-même — du JavaScript modulaire pur. Les outils de développement sont dans `dist` (tests unitaires, d'intégration, en navigateur réel et d'accessibilité, plus une vérification des types) :
+Aucune étape de build ni dépendance dans l'extension elle-même — du JavaScript modulaire pur. Les outils de développement sont dans `dev` (tests unitaires, d'intégration, en navigateur réel et d'accessibilité, plus une vérification des types) :
 
 ```bash
-cd dist
+cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
@@ -117,7 +117,8 @@ extension/               ← the shippable extension (load/upload this folder)
   icons/                  — icons
 store-assets/            ← store assets: privacy policy, listing copy, images
   site/                  — marketing website source (published to GitHub Pages)
-dist/                    ← dev tooling: tests, package.json, build.ps1, and the built zip
+dev/                     ← dev tooling: tests, package.json, build.ps1
+dist/                    ← the packages to upload, one folder per browser: chrome/, edge/, firefox/ (git-ignored)
 archive/                 ← superseded assets (old images/build versions)
 ```
 

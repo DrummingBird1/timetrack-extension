@@ -23,10 +23,10 @@ jobs:
         with:
           node-version: 'lts/*'
       - name: Install dev dependencies
-        working-directory: dist
+        working-directory: dev
         run: pnpm install --frozen-lockfile
       - name: Type-check (tsc --checkJs)
-        working-directory: dist
+        working-directory: dev
         run: pnpm typecheck
 
   e2e:
@@ -41,16 +41,16 @@ jobs:
         with:
           node-version: 'lts/*'
       - name: Install dev dependencies
-        working-directory: dist
+        working-directory: dev
         run: pnpm install --frozen-lockfile
       - name: Cache Chrome for Testing
         uses: actions/cache@v4
         with:
           path: ~/.cache/puppeteer
-          key: chrome-for-testing-${{ runner.os }}-${{ hashFiles('dist/pnpm-lock.yaml') }}
+          key: chrome-for-testing-${{ runner.os }}-${{ hashFiles('dev/pnpm-lock.yaml') }}
       - name: Install Chrome for Testing
-        working-directory: dist
+        working-directory: dev
         run: pnpm exec puppeteer browsers install chrome
       - name: Run E2E suite
-        working-directory: dist
+        working-directory: dev
         run: pnpm test:e2e

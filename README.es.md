@@ -88,10 +88,10 @@ Al hacer clic en el icono se abre una ventana emergente rápida; el botón "Abri
 
 ## 🔧 Desarrollo
 
-Sin paso de compilación ni dependencias en la propia extensión — JavaScript modular puro. Las herramientas de desarrollo están en `dist` (pruebas unitarias, de integración, de navegador real y de accesibilidad, más una comprobación de tipos):
+Sin paso de compilación ni dependencias en la propia extensión — JavaScript modular puro. Las herramientas de desarrollo están en `dev` (pruebas unitarias, de integración, de navegador real y de accesibilidad, más una comprobación de tipos):
 
 ```bash
-cd dist
+cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
@@ -117,7 +117,8 @@ extension/               ← la extensión distribuible (cargue/suba esta carpet
   icons/                  — iconos
 store-assets/            ← recursos de la tienda: política de privacidad, texto de la ficha, imágenes
   site/                  — código fuente del sitio web de marketing (publicado en GitHub Pages)
-dist/                    ← herramientas de desarrollo: pruebas, package.json, build.ps1 y el zip generado
+dev/                     ← herramientas de desarrollo: pruebas, package.json, build.ps1
+dist/                    ← los paquetes para subir, una carpeta por navegador: chrome/, edge/, firefox/ (ignorada por git)
 archive/                 ← recursos obsoletos (imágenes/versiones de compilación antiguas)
 ```
 

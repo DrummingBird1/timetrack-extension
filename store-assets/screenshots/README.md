@@ -23,7 +23,7 @@ by another language's.
 After any UI change, or a version bump (the sidebar shows the version):
 
 ```bash
-cd dist
+cd dev
 pnpm install
 pnpm exec puppeteer browsers install chrome     # once; Chrome for Testing
 node tools/screenshots.mjs --langs all          # all six languages
