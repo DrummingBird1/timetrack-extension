@@ -135,7 +135,8 @@ which only resolves once the file exists on `main`.
    `CHANGELOG.md`, generate the banner (above). `docs.test.js` fails until all three
    agree.
 2. Regenerate the store screenshots (the sidebar shows the version):
-   `node dist/tools/screenshots.mjs` (and `promo-tiles.mjs` if the UI changed).
+   `node dist/tools/screenshots.mjs --langs all` and `promo-tiles.mjs`: every language has its own
+   set (`screenshots/<lang>/`, `promo/<lang>/`), re-taken in all of them whenever a screen changes.
 3. Merge to `main`, then push the tag `vX.Y.Z`. `release.yml` verifies tag == manifest
    version and that the banner exists, runs the unit tests, builds the zip with
    `pwsh dist/build.ps1`, composes the release notes from the CHANGELOG section

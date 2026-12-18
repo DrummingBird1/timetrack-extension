@@ -36,7 +36,7 @@ try {
     const shot = async (page, name) => { await page.addStyleTag({ content: '#toast{display:none!important}' }).catch(() => {}); await page.screenshot({ path: path.join(dir, name), ...JPEG }); console.log(`  ${lang}/${name}`); };
 
     await ext.reset();
-    const snapshot = buildSnapshot({ days: 90, seed: 21 });
+    const snapshot = buildSnapshot({ days: 90, seed: 21, market: lang });
     await ext.seed(snapshot);
     await ext.saveSettings({
       language: lang, theme: 'dark', dailyGoalMinutes: 75, dailyLimitMinutes: 60, sessionLog: true,

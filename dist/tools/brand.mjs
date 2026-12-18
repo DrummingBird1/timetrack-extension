@@ -1,6 +1,6 @@
 // The TimeTrack brand mark and palette, in one place. Everything visual is generated from this:
 //   node tools/icons.mjs        -> extension/icons/*.png
-//   node tools/promo-tiles.mjs  -> store-assets/promo/promo-*.png
+//   node tools/promo-tiles.mjs  -> store-assets/promo/<lang>/promo-*.png
 //   node make-release-banner.mjs, and the mark in the README banner, hero and site (see tools/brand-apply.mjs)
 //
 // The mark is a clock face drawn as a progress ring: a faint track, a bright arc that is "time so far",
