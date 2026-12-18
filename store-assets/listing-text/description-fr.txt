@@ -3,7 +3,7 @@ TimeTrack montre où va vraiment votre temps, en privilégiant la confidentialit
 ■ SUIVI ET ANALYSES
 • Un temps fiable : le site devant vous compte pendant que vous l'utilisez, et aussi pendant que vous regardez ou écoutez sans rien toucher. Un écran verrouillé, un ordinateur en veille et une fenêtre derrière d'autres ne comptent pas
 • Chaque total montre comment il a été compté : actif, visionnage ou incertain. Le comptage strict écarte la part incertaine
-• Catégories intelligentes pour des centaines de sites populaires dans chaque langue prise en charge, toutes modifiables, avec un score de concentration de 0 à 100, sa tendance hebdomadaire et votre meilleure semaine
+• Catégories intelligentes pour environ un millier de sites populaires dans chaque langue prise en charge, toutes modifiables, avec un score de concentration de 0 à 100, sa tendance hebdomadaire et votre meilleure semaine
 • Vos propres catégories, avec nom, couleur et score, et une courte liste de sites sans catégorie à classer en un clic
 • Carte thermique jour × heure, analyses en langage clair (usage nocturne, nouveaux sites, votre heure la plus productive) et comparaison de deux plages de dates au choix
 • Vues d'un an et de tout l'historique par mois, carte des 12 derniers mois et suppression de l'historique d'un seul site avec annulation

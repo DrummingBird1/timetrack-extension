@@ -51,7 +51,7 @@ structure (an intro, then the same titled sections and bullets); the test checks
 > ■ TRACKING & INSIGHTS
 > • Time you can trust: the site in front of you counts while you use it, and also while you watch or listen without touching anything. A locked screen, a sleeping computer and a window behind others don't count
 > • Every total shows how it was counted: active, watching or unsure. Strict counting leaves the unsure part out
-> • Smart categories for hundreds of popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
+> • Smart categories for about a thousand popular sites in every supported language, all editable, plus a 0–100 focus score with a weekly trend and your best week
 > • Categories of your own, with a name, colour and score, and a short list of sites without a category that you sort with one click
 > • Weekday × hour heatmap, plain-language insights (late-night use, new sites, your most productive hour) and a comparison of any two date ranges
 > • Year and all-time views by month, a map of the last 12 months, and deleting one site's history with Undo

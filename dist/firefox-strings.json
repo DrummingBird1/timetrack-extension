@@ -62,5 +62,13 @@
     "ru": "В Firefox Sync у расширения мало места, и облачная копия тоже его использует. Если продолжить, копия будет хранить меньше дней (примерно половину), и сразу будет записана новая. Продолжить?",
     "es": "Firefox Sync da poco sitio a la extensión, y la copia en la nube también lo usa. Si continúas, la copia guardará menos días (más o menos la mitad) y se escribirá una nueva enseguida. ¿Continuar?",
     "fr": "Firefox Sync offre peu de place à l’extension, et la sauvegarde cloud l’utilise aussi. Si vous continuez, la sauvegarde gardera moins de jours (environ la moitié) et une nouvelle sera écrite aussitôt. Continuer ?"
+  },
+  "wn.300.c3": {
+    "he": "נדרש Firefox 140 ומעלה.",
+    "en": "Firefox 140 or later is needed.",
+    "ar": "يلزم Firefox 140 أو أحدث.",
+    "ru": "Нужен Firefox 140 или новее.",
+    "es": "Se necesita Firefox 140 o posterior.",
+    "fr": "Firefox 140 ou plus récent est nécessaire."
   }
 }

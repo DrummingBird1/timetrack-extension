@@ -131,7 +131,10 @@ try {
   }
   await install(withProbe(current, 'current'));
   await sleep(3000);                                            // an update closes the extension's own tabs
-  const open = await m.send('WebDriver:GetWindowHandles'); await m.use(open[0]);
+  const open = await m.send('WebDriver:GetWindowHandles');
+  const urls = [];
+  for (const handle of open) { await m.use(handle); urls.push(await m.send('WebDriver:GetCurrentURL')); }
+  await m.use(open[0]);
   await openProbe();
   const version = JSON.parse(fs.readFileSync(path.join(current, 'manifest.json'), 'utf8')).version;
 
@@ -142,6 +145,18 @@ try {
     assert.ok(Object.keys(snap.days).length >= expected.days);
     assert.deepEqual([settings.dailyLimitMinutes, settings.siteLimits['reddit.com'], settings.tags.Work], [600, 25, ['github.com']]);
     return `${expected.days} days, schema ${expected.version} to ${snap.version}, package ${version}`;
+  });
+
+  if (expected) await check('the update opens what\'s new, the popup sums it up, and both carry the four links', async () => {
+    assert.ok(urls.some((u) => u.endsWith('/src/whatsnew/whatsnew.html')), `tabs after the update: ${urls.join(', ')}`);
+    const note = (await call('getMeta')).updateNote;
+    assert.equal(note?.version, version);
+    const tab = await m.tab(`${BASE}src/popup/popup.html`);
+    await until(() => m.script("return !!document.querySelector('#updateCard:not(.hidden) li')"), 'the summary in the popup');
+    const hrefs = await m.script("return [...document.querySelectorAll('a[href]')].map((a) => a.href)");
+    for (const l of ['solvaris-website.pages.dev', 'ko-fi.com/idanlights', 'buymeacoffee.com/solvaris', 'patreon.com/c/Solvaris', 'whatsnew.html']) assert.ok(hrefs.some((h) => h.includes(l)), l);
+    await m.send('WebDriver:CloseWindow'); await m.use(probe);
+    return `from ${note.from}`;
   });
 
   await call('saveSettings', { language: 'en', dailyLimitMinutes: 0, idleSeconds: 15 });

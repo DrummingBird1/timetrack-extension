@@ -53,7 +53,7 @@ analytics, goals, cloud backup, and data export.
     productive vs. distracting time, and your busiest hour.
   - **Settings** — full control, with a **settings search box** to find
     anything fast.
-- **Smart categories** — automatic site classification (productivity, social
+- **Smart categories** — automatic classification of about 1,000 popular sites (productivity, social
   media, entertainment, news, and more) + a **0–100 focus score**. Every
   classification is editable.
 - **Focus mode (Pomodoro)** — work→break cycles that block distracting sites,

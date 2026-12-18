@@ -3,7 +3,7 @@ TimeTrack te muestra adónde va realmente tu tiempo, con la privacidad y el alma
 ■ SEGUIMIENTO Y ANÁLISIS
 • Un tiempo en el que puedes confiar: el sitio que tienes delante cuenta mientras lo usas, y también mientras ves o escuchas algo sin tocar nada. No cuentan la pantalla bloqueada, el equipo en reposo ni una ventana detrás de otras
 • Cada total muestra cómo se contó: activo, viendo o dudoso. El recuento estricto deja fuera la parte dudosa
-• Categorías inteligentes para cientos de sitios populares en cada idioma admitido, todas editables, y una puntuación de enfoque de 0 a 100 con tendencia semanal y tu mejor semana
+• Categorías inteligentes para cerca de mil sitios populares en cada idioma admitido, todas editables, y una puntuación de enfoque de 0 a 100 con tendencia semanal y tu mejor semana
 • Categorías propias, con nombre, color y puntuación, y una lista corta de sitios sin categoría que clasificas con un clic
 • Mapa de calor día × hora, ideas en lenguaje claro (uso nocturno, sitios nuevos, tu hora más productiva) y comparación de dos rangos de fechas cualesquiera
 • Vistas de un año y de todo el historial por meses, un mapa de los últimos 12 meses y borrado del historial de un solo sitio con opción de deshacer

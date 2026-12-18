@@ -30,6 +30,12 @@ version simply don't show how their time was counted. No new permissions.
   before anything is added. These layouts were tested with made-up files; if yours is not read, please open an issue.
 - Background listening can be recorded apart (off by default). It never enters totals, limits or the score.
 - One request for a rating in the popup, after two weeks of use. Either answer ends it for good.
+- **What's new after every update**, a patch too: a page in the extension shows what the version brought, in your
+  language, with a link to the full history; the popup shows a short summary until you close it, then keeps a
+  "What's new" link. The popup, Settings and that page link to the project's page on the Solvaris site and to
+  Ko-fi, Buy Me a Coffee and Patreon: plain links, opened only when you click them. The new texts in Arabic,
+  Russian, Spanish and French are machine translations.
+- About 480 more sites in the built-in categories (1,041 in all), compiled by hand for this project.
 
 ### Changed
 - History is kept until you delete it. The old default deleted days after a year; if that default was never
