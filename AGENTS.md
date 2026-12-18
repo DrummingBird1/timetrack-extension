@@ -31,28 +31,30 @@ Current version: **3.0.0** (see `CHANGELOG.md`).
 ## Rules
 
 - All data stays local in `chrome.storage.local`. Nothing is sent anywhere unless the user enables a backup target. Do not add network calls, telemetry or analytics.
-- `extension/` is what ships; `dev/` is dev tooling; `dist/` holds only the packages to upload (git-ignored). `archive/` is not part of the current release.
+- `extension/` is what ships; `scripts/` and `tests/` are dev tooling; `dist/` holds only the packages to upload and `archive/` older versions (both git-ignored).
 - User-visible strings must exist in all six languages.
 - Changes go through a branch and a pull request; CI ("Checks") must pass; do not push to `main` and do not force-push. Do not publish a release without the owner's approval.
 
 ## Repository layout
 
-Five top-level folders, plus `.github/` and root docs (`README*.md`, `CHANGELOG.md`,
-`CONTRIBUTING.md`):
+A uniform root (R-AI-41): at the top level only `README.md`, `LICENSE`, `CHANGELOG.md` (the extension links to
+it), the agent files (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.local.md`), `package.json` with `pnpm-lock.yaml` and
+`pnpm-workspace.yaml`, `tsconfig.json` and `.gitignore`. Everything else is in fixed folders:
 
 - **`extension/`** — the shippable extension (this is what you load-unpacked and
   zip for the store). Self-contained: `manifest.json`, `background.js`, `icons/`,
   `_locales/`, `src/`.
-- **`store-assets/`** — everything for the Chrome Web Store listing itself:
-  `PRIVACY.md` (English, primary) and `PRIVACY.he.md`, `STORE_LISTING.md` (English), `BROWSER_SUPPORT.md` (Edge/Firefox notes — not
-  tested), `icon/` (the Store icon, a 512 px logo and the SVG), `promo/` (promo graphics + per-release banners), `screenshots/` (he/en
-  committed, generated), `listing-text/` (one paste-ready plain-text description per
-  language; the English one is generated from `STORE_LISTING.md`, the other five are
-  edited by hand), and `site/` (the marketing website
-  source, deployed to the `gh-pages` branch — see below).
-- **`dev/`** — dev tooling: the test suites (`tests/` unit + integration, `e2e/` real-browser),
-  `tools/` (generators, see the file map), `package.json`, `tsconfig.json`, `build.ps1` and
-  `build-firefox.mjs`. Nothing here ships inside the extension.
+- **`store-assets/`** — everything for the store listings themselves: `STORE_LISTING.md` (English) and
+  `FIREFOX_LISTING.md`, `icon/` (the Store icon, a 512 px logo and the SVG), `promo/` (promo graphics +
+  per-release banners), `screenshots/` (every language, generated), `listing-text/` (one paste-ready plain-text
+  description per language; the English one is generated from `STORE_LISTING.md`, the other five are edited by hand).
+- **`docs/`** — every other document: `PRIVACY.md` (English, primary) and `PRIVACY.he.md`, `BROWSER_SUPPORT.md`
+  (Edge/Firefox notes), `CONTRIBUTING.md`, `ROADMAP.md`, `SECURITY.md`, and the translated READMEs in `docs/readme/`.
+- **`site/`** — the marketing website source, deployed to the `gh-pages` branch (see below).
+- **`scripts/`** — the build scripts (`build.ps1`, `build-firefox.mjs`, `make-release-banner.mjs`) and the generators
+  and checks (see the file map). Nothing here ships inside the extension.
+- **`tests/`** — every test: unit and integration (`*.test.js`, `helpers/`), real-browser (`e2e/`), the typecheck's
+  `types/`, and generated data in `fixtures/` (git-ignored).
 - **`dist/`** — only the packages that get uploaded, one folder per browser (R-AI-40):
   `chrome/timetrack-v<version>.zip`, the same zip in `edge/`, and `firefox/timetrack-firefox-v<version>.zip`.
   Git-ignored and nothing else goes there; a new build moves older versions' zips to
@@ -60,14 +62,15 @@ Five top-level folders, plus `.github/` and root docs (`README*.md`, `CHANGELOG.
   `store-assets/`; old ones go to `archive/<version>/`.
 - **`.github/`** — CI (`workflows/`: `test.yml`, `e2e.yml` named "Checks", `release.yml`,
   `pages.yml`), issue forms and the PR template.
-- **`archive/`** — superseded assets kept for reference (old screenshots/promo
-  images, old build zips). Not part of the current release; see `archive/README.md`.
+- **`archive/`** — older versions' packages and assets, by version (R-AI-38). Git-ignored: it lives on the
+  owner's disk only, and the official copy of every release is the zip on its GitHub Release.
+- **`.artifacts/`** — local working files (git-ignored).
 
 Paths below are relative to `extension/`.
 
 ## Marketing site (GitHub Pages)
 
-`store-assets/site/index.html` is the source of truth for the public site at
+`site/index.html` is the source of truth for the public site at
 `https://drummingbird1.github.io/timetrack-extension/` — a single self-contained
 file (inline CSS/SVG/JS, no external requests, no build step), matching the
 extension's own no-dependency ethos. It has a runtime language switcher (a
@@ -77,25 +80,25 @@ separate, much smaller pattern from `extension/src/lib/i18n.js` (the site isn't
 part of the shippable extension bundle, so it has its own compact dictionary,
 ~25 keys vs. the extension's ~800). The privacy-policy section shows only the
 currently-selected language's card (translated per language, not just en/he
-shown side-by-side); its content mirrors `store-assets/PRIVACY.md` (and `PRIVACY.he.md`) — keep them
+shown side-by-side); its content mirrors `docs/PRIVACY.md` (and `PRIVACY.he.md`) — keep them
 in sync (across **all six languages**) when the policy changes. Any change to what
 data is stored or where it can go (e.g. the optional session log, the focus
 history) **must** update the policy, the six site cards and `STORE_LISTING.md`'s
 data disclosures together; `docs.test.js` guards the parts it can.
-**Deploying:** `.github/workflows/pages.yml` copies `store-assets/site/*` (including
+**Deploying:** `.github/workflows/pages.yml` copies `site/*` (including
 `.nojekyll`) to the `gh-pages` branch whenever that folder changes on `main`
 (or via "Run workflow"). First run (the 1.5.0 merge) succeeded and the live site matched
-`store-assets/site/index.html` byte for byte; the old manual fallback — copy the files to
+`site/index.html` byte for byte; the old manual fallback — copy the files to
 the `gh-pages` root and push — should not be needed.
 
 ## READMEs and release banners
 
 **READMEs are per-language**: `README.md` (English, primary/canonical — GitHub
 renders this one by default and it's what search engines index) plus
-`README.he.md`/`README.ar.md`/`README.ru.md`/`README.es.md`/`README.fr.md`,
+`docs/readme/README.he.md`/`README.ar.md`/`README.ru.md`/`README.es.md`/`README.fr.md`,
 all cross-linked via the language-switcher row at the top of each file. When
 the feature list or any other shared section changes, **update all six** — the
-English one first (it's the source), then propagate. `dev/tests/docs.test.js`
+English one first (it's the source), then propagate. `tests/docs.test.js`
 fails if the six files diverge in structure (sections, feature-bullet count, the
 language switcher) or mention a stale test command; it can't check that the
 translations say the same thing, so that part is still on you.
@@ -107,7 +110,7 @@ mark, palette, and wordmark across all of them; only the version number and a
 theme icon change). Generate one with:
 
 ```bash
-node dev/make-release-banner.mjs <version> <themeKey> "<tagline>"
+node scripts/make-release-banner.mjs <version> <themeKey> "<tagline>"
 ```
 
 This writes `store-assets/promo/releases/v<version>.svg`. Pick (or add) a
@@ -129,7 +132,7 @@ which only resolves once the file exists on `main`.
    characters), the detailed ones (English in `store-assets/STORE_LISTING.md`: one opening line, then sections
    titled with an emoji and made of one-line "•" bullets, then Privacy, "New in <version>" (3-5 lines) and the
    Links block: the Solvaris page and site, the privacy policy, support, Ko-fi, Buy Me a Coffee and Patreon;
-   regenerate `listing-text/description-en.txt` with `node dev/tools/listing-text.mjs`; the other five
+   regenerate `listing-text/description-en.txt` with `node scripts/listing-text.mjs`; the other five
    languages are full translations in `listing-text/description-<lang>.txt`, and Firefox has its own six in
    `listing-text/firefox/`), the six READMEs' feature lists and
    the site copy. Before every release re-read them against what the extension now
@@ -139,12 +142,12 @@ which only resolves once the file exists on `main`.
    `CHANGELOG.md`, generate the banner (above). `docs.test.js` fails until all three
    agree.
 2. Regenerate the store screenshots (the sidebar shows the version):
-   `node dev/tools/screenshots.mjs --langs all` and `promo-tiles.mjs`: every language has its own
+   `node scripts/screenshots.mjs --langs all` and `promo-tiles.mjs`: every language has its own
    set (`screenshots/<lang>/`, `promo/<lang>/`), re-taken in all of them whenever a screen changes.
 3. Merge to `main`, then push the tag `vX.Y.Z`. `release.yml` verifies tag == manifest
    version and that the banner exists, runs the unit tests, builds the zip with
-   `pwsh dev/build.ps1`, composes the release notes from the CHANGELOG section
-   (`dev/tools/release-notes.mjs`, banner pinned to the tag) and runs
+   `pwsh scripts/build.ps1`, composes the release notes from the CHANGELOG section
+   (`scripts/release-notes.mjs`, banner pinned to the tag) and runs
    `gh release create`. First run (v1.5.0) succeeded: the Release has the banner and a zip whose
    45 files are identical to `extension/`.
 4. Upload the zip to the Chrome Web Store by hand (`store-assets/STORE_LISTING.md`).
@@ -177,10 +180,9 @@ After editing code: click the **reload** icon on the extension card. For the
 service worker, use the "service worker" link on that card to open its DevTools
 and see logs. Popup/dashboard each have their own DevTools (right-click → Inspect).
 
-Dev tooling lives in `dev/` and uses **pnpm** (never npm — see the core rules above):
+Dev tooling runs from the repository root and uses **pnpm** (never npm — see the core rules above):
 
 ```bash
-cd dev
 pnpm install
 pnpm exec puppeteer browsers install chrome   # once — Chrome for Testing, for the E2E suite
 pnpm test            # unit + integration (node --test), ~560 tests, seconds
@@ -188,9 +190,8 @@ pnpm typecheck       # tsc --checkJs over the extension, 0 errors expected
 pnpm test:e2e        # real extension in Chrome for Testing, ~150 tests, about eight minutes
 ```
 
-`dev/pnpm-workspace.yaml` sets `allowBuilds: puppeteer: false` (pnpm 11 otherwise
-aborts the install on puppeteer's postinstall); don't run `pnpm install` from the repo
-root — it would create a stray root `package.json`/`node_modules`.
+`pnpm-workspace.yaml` sets `allowBuilds: puppeteer: false` (pnpm 11 otherwise
+aborts the install on puppeteer's postinstall).
 
 ## Architecture (data flow)
 
@@ -370,7 +371,7 @@ revisit only if `scale.e2e.mjs` starts failing its budget.
 (`blog.example.com` → `example.com`), except for the known product subdomains of
 multi-product hosts (`PRODUCT_HOSTS` in `utils.js`: `mail.google.com` stays its own
 bucket). The registrable domain comes from the real **Public Suffix List**, baked into
-`src/lib/psl.js` (generated by `dev/tools/build-psl.mjs`; refresh it every few
+`src/lib/psl.js` (generated by `scripts/build-psl.mjs`; refresh it every few
 months, it is a normal reviewed commit — the extension never fetches it). Because the
 private section is included, `alice.github.io` and `bob.github.io` are separate sites.
 IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
@@ -383,7 +384,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `_locales/{he,en,ar,ru,es,fr}/messages.json` | Chrome's manifest localization (5 keys each): the store title/summary and shortcut labels. Not the in-app UI strings. |
 | `background.js` | Service worker entry = tracking engine + focus state machine + message router + alarms and event wiring. The self-contained parts live in `src/worker/`: `notifications.js` (limit/budget notifications, dedupe, snooze, storage warning), `jobs.js` (hourly jobs: auto backup, weekly summary, stale-backup warning, scheduled report), `focusState.js` (focus-session state helpers). |
 | `src/lib/utils.js` | Pure helpers: dates/day-keys, domain extraction (`registrableDomain`), duration formatting, favicons. No chrome/DOM. |
-| `src/lib/psl.js` | **Generated** Public Suffix List rules (`dev/tools/build-psl.mjs`) — don't edit by hand. |
+| `src/lib/psl.js` | **Generated** Public Suffix List rules (`scripts/build-psl.mjs`) — don't edit by hand. |
 | `src/lib/storage.js` | Facade over `src/lib/storage/`, which holds all `chrome.storage.local` access, layered `keys`, `lock` -> `settings` (defaults, write lock, map-setting helpers) -> `days` (day records, index, meta, tracking commits) -> `logs` (focus log, session logs) -> `maintenance` (prune, delete, alias merge) -> `transfer` (export/import, undo, settings-only restore); `migrations` (snapshot + rollback). Import from `storage.js`, not the parts. |
 | `src/lib/snapshot.js` | **Pure** validation of everything imported (JSON export, cloud backup, CSV-built snapshot): day keys, hostnames, numbers, sessions, focus log, settings. `importAll` runs it first; `backup.*` is never taken from a file. |
 | `src/lib/categories.js` | Category definitions + default domain→category map + `categorize()`. `categoryTable(settings)` adds the person's own categories and scores; pass it wherever categories are shown or scored. |
@@ -400,7 +401,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/crypto.js` | Optional AES-256-GCM backup encryption (PBKDF2 key from passphrase), optionally gzipping first. |
 | `src/lib/compress.js` | gzip/gunzip via the platform's CompressionStream (size-capped on read), base64 helpers, the plaintext compressed wrapper. |
 | `src/lib/i18n.js` | Small core: `t()`, `localize()`, direction/locale tables, lazy per-language loading. |
-| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~800 keys each), `fetch()`ed on demand. Add keys with `dev/tools/add-strings.mjs`. |
+| `src/lib/locales/{he,en,ar,ru,es,fr}.json` | The UI strings (~800 keys each), `fetch()`ed on demand. Add keys with `scripts/add-strings.mjs`. |
 | `src/lib/messages.js` | The typed UI ⇄ worker protocol (`MessageMap`, `sendMessage`, `parseMessage`). |
 | `src/lib/csvimport.js` | Tolerant CSV parser/mapper for imports (aliased headers, RescueTime-style, hourly detail). |
 | `src/lib/achievementContext.js` | Evaluates and records achievements from storage (the worker, hourly; the dashboard announces them). The catalog stays pure in `achievements.js`. |
@@ -420,15 +421,15 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/dashboard/{overview,compare,budgets,sites,siteDetail,insights,settings,settingsEditors,dataio,demo}.js` | One module per area of the Overview / Sites / Insights / Settings tabs. |
 | `src/dashboard/devices.js` | The Settings panel for sync between devices (connect with a preview, channels, peers, disconnect) and the note above the totals. |
 | `src/blocked/*` | Focus-mode block page (with "allow 10 minutes"; none in strict mode). |
-| `dev/tests/*.test.js` | `node:test` unit + integration tests (`pnpm test`); `helpers/` holds the chrome.* mocks. |
-| `dev/e2e/*.e2e.mjs` | Puppeteer end-to-end tests against the real extension; `harness.mjs` launches Chrome for Testing with it loaded. |
-| `dev/tools/` | `brand` (the logo mark and palette, one source), `icons` (toolbar icons + `src/brand-mark.svg`), `brand-apply` (mark into the README banner, hero and site), `add-strings` (add a UI string to all six locales), `build-psl`, `fixture` (deterministic synthetic history), `screenshots` + `promo-tiles` (store graphics), `release-notes` (CHANGELOG → release body), `listing-text` (the English description in STORE_LISTING.md → `store-assets/listing-text/description-en.txt`). |
-| `dev/tsconfig.json`, `dev/types/` | `tsc --checkJs` setup; `chrome-storage.d.ts` fixes `storage.get()` result typing. |
-| `dev/package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
-| `dev/build-firefox.mjs`, `dev/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `store-assets/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
-| `dev/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` into `dist/chrome/` and `dist/edge/` (store uploads) and moves earlier versions' zips to `archive/<version>/<browser>/`. |
-| `dev/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
-| `store-assets/PRIVACY.md` / `PRIVACY.he.md` / `STORE_LISTING.md` / `BROWSER_SUPPORT.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
+| `tests/*.test.js` | `node:test` unit + integration tests (`pnpm test`); `helpers/` holds the chrome.* mocks. |
+| `tests/e2e/*.e2e.mjs` | Puppeteer end-to-end tests against the real extension; `harness.mjs` launches Chrome for Testing with it loaded. |
+| `scripts/` | `brand` (the logo mark and palette, one source), `icons` (toolbar icons + `src/brand-mark.svg`), `brand-apply` (mark into the README banner, hero and site), `add-strings` (add a UI string to all six locales), `build-psl`, `fixture` (deterministic synthetic history), `screenshots` + `promo-tiles` (store graphics), `release-notes` (CHANGELOG → release body), `listing-text` (the English description in STORE_LISTING.md → `store-assets/listing-text/description-en.txt`). |
+| `tsconfig.json`, `tests/types/` | `tsc --checkJs` setup; `chrome-storage.d.ts` fixes `storage.get()` result typing. |
+| `package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
+| `scripts/build-firefox.mjs`, `scripts/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `docs/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
+| `scripts/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` into `dist/chrome/` and `dist/edge/` (store uploads) and moves earlier versions' zips to `archive/<version>/<browser>/`. |
+| `scripts/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
+| `docs/PRIVACY.md` / `PRIVACY.he.md` / `docs/BROWSER_SUPPORT.md` / `store-assets/STORE_LISTING.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
 | `icons/*` | Generated gradient clock icons (16/32/48/128). |
 
 ## Conventions & constraints
@@ -463,7 +464,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
   lazily (the service worker can't `import()` JSON), so `setLang()` is **async** —
   always `await` it. In HTML use `data-i18n` / `data-i18n-ph` (also becomes the
   `aria-label`) / `data-i18n-title` / `data-i18n-aria` and call `localize()`; in JS use
-  `t(key, vars)`. **Add strings with `node dev/tools/add-strings.mjs new.json`**, which
+  `t(key, vars)`. **Add strings with `node scripts/add-strings.mjs new.json`**, which
   writes all six files and refuses a missing language or a `{placeholder}` mismatch;
   `i18n.test.js` fails the build if any language's key set or placeholders drift from
   `he`, and an E2E test loads every language and fails on a raw key in the UI.
@@ -754,7 +755,7 @@ restart can't double-start). Finished sessions are appended to `ttt_focuslog`
 
 ## Test
 
-Four layers, all from `dev/` (pnpm — see "Run"):
+Four layers, all from the repository root (pnpm — see "Run"):
 
 - **Unit** — `pnpm test` (`node --test`, ~560 cases, seconds). The pure modules are
   imported directly: `utils`, `stats`, `analytics` (budgets, weekly trend, goal streak,
@@ -785,16 +786,16 @@ Four layers, all from `dev/` (pnpm — see "Run"):
   here, add the regression test and run it against the old code to see it fail first
   (the unique-gradient-id test was checked that way). `pnpm typecheck` is the fifth check.
 
-Test data comes from `tools/fixture.mjs` (deterministic, seeded — never `Math.random`).
+Test data comes from `scripts/fixture.mjs` (deterministic, seeded — never `Math.random`).
 
 CI (`.github/workflows/`) runs the unit tests (`test.yml`) and typecheck + E2E
 (`e2e.yml`, check name "Checks") on every PR to `main` — both ran green on the 1.5.0 PR
 (#1, Ubuntu / UTC). `release.yml` (fires on a `v*.*.*` tag) and `pages.yml` (fires on a merge to
-`main` that touches `store-assets/site/`) cannot be executed locally; both ran successfully for the
+`main` that touches `site/`) cannot be executed locally; both ran successfully for the
 first time on 1.5.0, but a new release is still the real test of any change to them.
 
 What isn't covered: a final human look at a fresh profile, other browsers (see
-`store-assets/BROWSER_SUPPORT.md`), and anything that needs real Google Sync or a real
+`docs/BROWSER_SUPPORT.md`), and anything that needs real Google Sync or a real
 backup endpoint.
 
 ## Ideas / not-yet-done
@@ -808,15 +809,15 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   hand (both are simulated); video sites with an account, such as Netflix; real export files of other trackers;
   Google sync between two signed-in computers; a real WebDAV server; a folder delivered between computers by
   Dropbox or Drive. Upgrades from 1.7.0, 2.0.1 and 2.1.1, and sync and backups between 3.0.0 and 2.1.1, pass.
-- **Firefox:** `node dev/tools/firefox-check.mjs <firefox> <package folder> [<older package folder>]` checks the package
+- **Firefox:** `node scripts/firefox-check.mjs <firefox> <package folder> [<older package folder>]` checks the package
   in a real Firefox (counting, the event page being stopped, blocking, screens, an update from an older version).
 - **Edge Add-ons listing** (same zip) and **Firefox** (the package's main flows pass in Firefox 156; not used by hand or submitted) — see
-  `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
+  `docs/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";
   1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,033 (compiled by hand, no third-party list). Keys must be registrable domains
   (`categories.test.js` enforces it).
-- Refresh `psl.js` every few months (`node dev/tools/build-psl.mjs`); last refreshed in
+- Refresh `psl.js` every few months (`node scripts/build-psl.mjs`); last refreshed in
   3.0.0 (list version 2026-12-17).
 - Deferred ideas: carrying site merges and visit logs across devices,
   incremental backup upload, S3-style targets, a weekly email summary (only an in-browser notification

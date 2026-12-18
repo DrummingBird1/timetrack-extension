@@ -1,13 +1,13 @@
 name: Deploy site
 
-# Publishes store-assets/site/ to the gh-pages branch (which GitHub Pages serves) whenever it
+# Publishes site/ to the gh-pages branch (which GitHub Pages serves) whenever it
 # changes on main. This used to be a manual copy + push.
 
 on:
   push:
     branches: [main]
     paths:
-      - 'store-assets/site/**'
+      - 'site/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           site="$(mktemp -d)"
-          cp -a store-assets/site/. "$site"/
+          cp -a site/. "$site"/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then

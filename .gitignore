@@ -4,8 +4,14 @@ node_modules/
 *.zip
 .claude/
 
-# Older versions' packages and assets, in archive/<version>/ (the few files from before this rule stay tracked)
+# Older versions' packages and assets, in archive/<version>/ (R-AI-38): on the owner's disk only, never in git
 archive/
 
-# Only the packages to upload, one folder per browser (dist/chrome, dist/edge, dist/firefox); built by dev/build.ps1 and dev/build-firefox.mjs
+# Only the packages to upload, one folder per browser (dist/chrome, dist/edge, dist/firefox); built by scripts/build.ps1 and scripts/build-firefox.mjs
 dist/
+
+# Data the scripts generate for tests (node scripts/fixture.mjs --out tests/fixtures/...)
+tests/fixtures/
+
+# Local working files (R-AI-41)
+.artifacts/

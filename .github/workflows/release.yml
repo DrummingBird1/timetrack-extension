@@ -33,22 +33,21 @@ jobs:
             echo "::error::tag v$version does not match extension/manifest.json ($manifest)"; exit 1
           fi
           if [ ! -f "store-assets/promo/releases/v$version.svg" ]; then
-            echo "::error::missing release banner - run: node dev/make-release-banner.mjs $version <theme> \"<tagline>\""; exit 1
+            echo "::error::missing release banner - run: node scripts/make-release-banner.mjs $version <theme> \"<tagline>\""; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Unit + integration tests
-        working-directory: dev
-        run: node --test
+        run: node --test "tests/*.test.js"
 
       - name: Build the store zip
         shell: pwsh
-        run: ./dev/build.ps1
+        run: ./scripts/build.ps1
 
       - name: Release notes from the CHANGELOG
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node dev/tools/release-notes.mjs "${{ steps.meta.outputs.version }}" > release-notes.md
+        run: node scripts/release-notes.mjs "${{ steps.meta.outputs.version }}" > release-notes.md
 
       - name: Create the GitHub Release
         env:
