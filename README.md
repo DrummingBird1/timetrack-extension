@@ -134,10 +134,10 @@ the dashboard.
 
 ## 🔧 Development
 
-No build step, no extension dependencies — pure modular JavaScript. Dev tooling lives in `dist` (unit, integration, real-browser and accessibility tests, plus a type-check):
+No build step, no extension dependencies — pure modular JavaScript. Dev tooling lives in `dev` (unit, integration, real-browser and accessibility tests, plus a type-check):
 
 ```bash
-cd dist
+cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
@@ -163,7 +163,8 @@ extension/               ← the shippable extension (load/upload this folder)
   icons/                  — icons
 store-assets/            ← store assets: privacy policy, listing copy, images
   site/                  — marketing website source (published to GitHub Pages)
-dist/                    ← dev tooling: tests, package.json, build.ps1, and the built zip
+dev/                     ← dev tooling: tests, package.json, build.ps1
+dist/                    ← the packages to upload, one folder per browser: chrome/, edge/, firefox/ (git-ignored)
 archive/                 ← superseded assets (old images/build versions)
 ```
 

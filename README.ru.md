@@ -88,10 +88,10 @@
 
 ## 🔧 Разработка
 
-Никакой сборки и никаких зависимостей у самого расширения — чистый модульный JavaScript. Инструменты разработки лежат в `dist` (модульные, интеграционные, браузерные тесты и тесты доступности, а также проверка типов):
+Никакой сборки и никаких зависимостей у самого расширения — чистый модульный JavaScript. Инструменты разработки лежат в `dev` (модульные, интеграционные, браузерные тесты и тесты доступности, а также проверка типов):
 
 ```bash
-cd dist
+cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
@@ -117,7 +117,8 @@ extension/               ← the shippable extension (load/upload this folder)
   icons/                  — icons
 store-assets/            ← store assets: privacy policy, listing copy, images
   site/                  — marketing website source (published to GitHub Pages)
-dist/                    ← dev tooling: tests, package.json, build.ps1, and the built zip
+dev/                     ← dev tooling: tests, package.json, build.ps1
+dist/                    ← the packages to upload, one folder per browser: chrome/, edge/, firefox/ (git-ignored)
 archive/                 ← superseded assets (old images/build versions)
 ```
 

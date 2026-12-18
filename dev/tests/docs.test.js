@@ -106,7 +106,7 @@ test('store-assets/listing-text/ has a paste-ready description for every languag
   const generated = buildEnglishListingText(read('store-assets/STORE_LISTING.md'));
   const texts = readListingTexts();
   assert.deepEqual(Object.keys(texts).sort(), [...LANGS].sort());
-  assert.equal(texts.en, generated, 'store-assets/listing-text/description-en.txt is stale — run: node dist/tools/listing-text.mjs');
+  assert.equal(texts.en, generated, 'store-assets/listing-text/description-en.txt is stale — run: node dev/tools/listing-text.mjs');
   for (const [lang, text] of Object.entries(texts)) {
     assert.doesNotMatch(text, /^>|\*\*/m, `${lang}: Markdown leaked into the plain-text description`);
     assert.ok([...text].length <= 16000, `${lang}: the Store's description limit is 16,000 characters`);
@@ -121,7 +121,7 @@ test('manifest, CHANGELOG and the release banner agree on the current version', 
   const top = changelog.match(/^## \[(\d+\.\d+\.\d+)\]/m)[1];
   assert.equal(top, version, 'the newest CHANGELOG entry must be the manifest version');
   assert.ok(fs.existsSync(path.join(root, `store-assets/promo/releases/v${version}.svg`)),
-    `missing release banner — run: node dist/make-release-banner.mjs ${version} <theme> "<tagline>"`);
+    `missing release banner — run: node dev/make-release-banner.mjs ${version} <theme> "<tagline>"`);
 });
 
 // ----------------------------------------------------- descriptions: current, tidy, in every language
@@ -134,7 +134,7 @@ test('the descriptions were reviewed for the current version (bump the marker in
   assert.ok(m, 'STORE_LISTING.md has no "descriptions-reviewed-for" marker');
   assert.equal(m[1], manifestVersion(),
     `manifest.json is ${manifestVersion()} but the descriptions were last reviewed for ${m[1]}. Re-read them against what the extension offers now: `
-    + 'the short descriptions (_locales), the detailed ones (STORE_LISTING.md, then node dist/tools/listing-text.mjs), the six READMEs and the site copy; fix what is stale, then update the marker.');
+    + 'the short descriptions (_locales), the detailed ones (STORE_LISTING.md, then node dev/tools/listing-text.mjs), the six READMEs and the site copy; fix what is stale, then update the marker.');
 });
 
 // Rule: one full description per language in _locales, for every store; an opening line, sections titled with an
@@ -192,7 +192,7 @@ test('the short descriptions fit the Store limit and say something about the mai
 // ----------------------------------------------------- the Store icon lives with the other Store assets
 test('store-assets/icon has the Store icon, identical to the extension icon, plus the large logo', () => {
   const same = (a, b) => fs.readFileSync(path.join(root, a)).equals(fs.readFileSync(path.join(root, b)));
-  assert.ok(same('store-assets/icon/store-icon-128.png', 'extension/icons/icon128.png'), 'store-icon-128.png differs from extension/icons/icon128.png: run node dist/tools/icons.mjs');
+  assert.ok(same('store-assets/icon/store-icon-128.png', 'extension/icons/icon128.png'), 'store-icon-128.png differs from extension/icons/icon128.png: run node dev/tools/icons.mjs');
   const png = fs.readFileSync(path.join(root, 'store-assets/icon/store-icon-512.png'));
   assert.equal(png.readUInt32BE(16), 512, 'store-icon-512.png is not 512 px wide');
   assert.ok(read('store-assets/icon/logo.svg').startsWith('<svg'), 'logo.svg is missing');

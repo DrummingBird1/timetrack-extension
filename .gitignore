@@ -6,3 +6,6 @@ node_modules/
 
 # Older versions' packages and assets, in archive/<version>/ (the few files from before this rule stay tracked)
 archive/
+
+# Only the packages to upload, one folder per browser (dist/chrome, dist/edge, dist/firefox); built by dev/build.ps1 and dev/build-firefox.mjs
+dist/

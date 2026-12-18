@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 
 ## [Unreleased]
 
+### Changed
+
+- Repository layout (for contributors; the extension is unchanged): the dev tooling moved from `dist/` to `dev/`,
+  and `dist/` now holds only the packages to upload, one folder per browser (`dist/chrome/`, `dist/edge/`,
+  `dist/firefox/`). Every asset stays in `store-assets/`; older packages and assets go to `archive/<version>/`.
+
 ## [3.0.0] - 2026-12-16
 
 True Time: a new way of measuring that also counts watching, limits that can close a site, blocked hours,

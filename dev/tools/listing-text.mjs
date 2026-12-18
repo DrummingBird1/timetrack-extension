@@ -1,7 +1,7 @@
 // Writes the English store description as a copy-ready plain-text file from the "Detailed description"
 // in store-assets/STORE_LISTING.md (the primary text, in English), into store-assets/listing-text/.
 //
-//   node dist/tools/listing-text.mjs
+//   node dev/tools/listing-text.mjs
 //
 // Every other language is its own hand-edited file by language code (description-he.txt, -ar, -ru, -es, -fr),
 // kept to the same structure as the English one; readListingTexts() loads all six so the tests can compare them.

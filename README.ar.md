@@ -90,10 +90,10 @@
 
 ## 🔧 التطوير
 
-لا توجد خطوة بناء ولا تبعيات في الإضافة نفسها — جافاسكريبت نمطية خالصة. أدوات التطوير في `dist` (اختبارات الوحدة والتكامل والمتصفح الحقيقي وإمكانية الوصول، مع فحص الأنواع):
+لا توجد خطوة بناء ولا تبعيات في الإضافة نفسها — جافاسكريبت نمطية خالصة. أدوات التطوير في `dev` (اختبارات الوحدة والتكامل والمتصفح الحقيقي وإمكانية الوصول، مع فحص الأنواع):
 
 ```bash
-cd dist
+cd dev
 pnpm test                                    # unit + integration tests (no browser needed)
 pnpm install                                 # dev tooling: Puppeteer, TypeScript, axe-core
 pnpm typecheck                               # tsc --checkJs over the extension
@@ -119,7 +119,8 @@ extension/               ← the shippable extension (load/upload this folder)
   icons/                  — icons
 store-assets/            ← store assets: privacy policy, listing copy, images
   site/                  — marketing website source (published to GitHub Pages)
-dist/                    ← dev tooling: tests, package.json, build.ps1, and the built zip
+dev/                     ← dev tooling: tests, package.json, build.ps1
+dist/                    ← the packages to upload, one folder per browser: chrome/, edge/, firefox/ (git-ignored)
 archive/                 ← superseded assets (old images/build versions)
 ```
 

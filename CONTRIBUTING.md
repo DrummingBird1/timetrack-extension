@@ -10,10 +10,10 @@ practical "how do I change something" guide.
 ## Set up
 
 You need Node 20+ and [pnpm](https://pnpm.io/). The extension itself needs nothing installed;
-`dist/` holds dev-only tooling.
+`dev/` holds dev-only tooling; `dist/` holds only the built packages, one folder per browser.
 
 ```bash
-cd dist
+cd dev
 pnpm install                                 # Puppeteer, TypeScript, axe-core (dev only)
 pnpm exec puppeteer browsers install chrome  # one-time: Chrome for Testing for the E2E suite
 ```
@@ -24,7 +24,7 @@ the `extension/` folder.
 ## Before you open a pull request
 
 ```bash
-cd dist
+cd dev
 pnpm test         # unit + integration tests — fast, no browser
 pnpm typecheck    # tsc --checkJs (also fails on unused imports)
 pnpm test:e2e     # real Chrome: popup, dashboard, focus mode, accessibility (axe-core)
@@ -47,7 +47,7 @@ that every language is present and the placeholders match:
 ```bash
 # new-strings.json
 # { "my.key": { "he": "…", "en": "…", "ar": "…", "ru": "…", "es": "…", "fr": "…" } }
-cd dist && node tools/add-strings.mjs new-strings.json
+cd dev && node tools/add-strings.mjs new-strings.json
 ```
 
 In HTML use `data-i18n="my.key"` (text), `data-i18n-ph` (placeholder; also used as the
@@ -69,7 +69,7 @@ say so in the PR so a native speaker can review.
    (documents stay English-primary: other languages are separate files by language code).
 5. Add the language to the marketing site (`store-assets/site/index.html`: the `STR` dictionary,
    a `privacy-card`, the picker) and a `README.<code>.md`; the language switcher in every README links to it.
-6. Update the `LANGS` list in `dist/tests/i18n.test.js` and `dist/tests/docs.test.js`.
+6. Update the `LANGS` list in `dev/tests/i18n.test.js` and `dev/tests/docs.test.js`.
 
 The tests tell you what you missed.
 
@@ -90,7 +90,7 @@ The tests tell you what you missed.
 ## Releases (maintainers)
 
 1. Bump `extension/manifest.json`, add the CHANGELOG entry, and generate the banner:
-   `node dist/make-release-banner.mjs <version> <theme> "<tagline>"`.
+   `node dev/make-release-banner.mjs <version> <theme> "<tagline>"`.
 2. Merge to `main`, then push a `v<version>` tag — `.github/workflows/release.yml` builds the zip
    and creates the GitHub Release (with the banner) from the CHANGELOG section.
 3. Changes to `store-assets/site/` deploy to GitHub Pages automatically on merge to `main`.
@@ -102,7 +102,7 @@ The store zip is built from `extension/`, but it is the zip's contents that user
 uploading, build it, extract it somewhere, and point the end-to-end suite at that copy:
 
 ```powershell
-pwsh dist/build.ps1                                   # → dist/timetrack-v<version>.zip
-Expand-Archive dist/timetrack-v<version>.zip $env:TEMP/timetrack-zip-check
-cd dist; $env:TT_EXTENSION_PATH = "$env:TEMP/timetrack-zip-check"; pnpm test:e2e
+pwsh dev/build.ps1                                   # → dist/chrome/timetrack-v<version>.zip
+Expand-Archive dist/chrome/timetrack-v<version>.zip $env:TEMP/timetrack-zip-check
+cd dev; $env:TT_EXTENSION_PATH = "$env:TEMP/timetrack-zip-check"; pnpm test:e2e
 ```

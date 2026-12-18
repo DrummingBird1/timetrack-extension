@@ -18,7 +18,7 @@ full run and passed when their file was repeated: Edge keeps profile files open 
 one test saved its settings before the install step had finished (the launcher now waits for it).
 
 To publish: Microsoft Partner Center → Edge Add-ons (free, no registration fee),
-upload `dist/timetrack-v<version>.zip`, reuse the store text and screenshots from
+upload `dist/chrome/timetrack-v<version>.zip`, reuse the store text and screenshots from
 [`STORE_LISTING.md`](STORE_LISTING.md).
 
 Things to check on a real Edge before submitting:
@@ -30,9 +30,9 @@ Things to check on a real Edge before submitting:
 
 ## Firefox
 
-`node dist/build-firefox.mjs` (or `pnpm build:firefox` in `dist/`) makes `dist/timetrack-firefox-v<version>.zip`
+`node dev/build-firefox.mjs` (or `pnpm build:firefox` in `dev/`) makes `dist/firefox/timetrack-firefox-v<version>.zip`
 from the same `extension/` folder. Its main flows were checked on 2026-11-29 in a real Firefox 156.0.1 (headless,
-Windows, a throwaway profile, synthetic data); `dist/tests/firefox.test.js` covers the differences with stand-in
+Windows, a throwaway profile, synthetic data); `dev/tests/firefox.test.js` covers the differences with stand-in
 APIs. 3.0.0 was checked again on 2026-12-16 (below).
 
 ### What the build changes
@@ -43,7 +43,7 @@ APIs. 3.0.0 was checked again on 2026-12-16 (below).
 | `browser_specific_settings.gecko`: id `timetrack@drummingbird1.github.io`, minimum Firefox 140 | required by addons.mozilla.org and by `storage.sync`; 140 has the built-in data consent |
 | `data_collection_permissions`: required `none`; optional `browsingActivity`, `authenticationInfo` | see below |
 | no `favicon` permission, no `use_dynamic_url`, no `minimum_chrome_version` | Chrome only. Without `use_dynamic_url` the block page has a stable address per profile |
-| a few UI strings reworded (`dist/firefox-strings.json`) | "Google Sync" is Firefox Sync there |
+| a few UI strings reworded (`dev/firefox-strings.json`) | "Google Sync" is Firefox Sync there |
 
 Android is not declared and not supported.
 
@@ -83,7 +83,7 @@ the panel. The runs used Marionette: Puppeteer's WebDriver BiDi refuses to open 
 
 ### 3.0.0, checked in Firefox 153 (the build Playwright ships; headless, Windows)
 
-`node dist/tools/firefox-check.mjs` repeats all of this: updating from 2.1.1 keeps history, limits and tags; 75.0 s on a
+`node dev/tools/firefox-check.mjs` repeats all of this: updating from 2.1.1 keeps history, limits and tags; 75.0 s on a
 page with sound were recorded as 75.0; counting goes on after the event page is stopped; a limit and blocked hours
 close a site, and "5 more minutes" opens it; every tab, the year view and the popup open; no extension errors.
 The computer was in use, so most of that time was "active"; a page watched with nobody there was checked in Chrome and Edge only.
@@ -97,7 +97,7 @@ The computer was in use, so most of that time was "active"; a page watched with 
 - Removing the permission in the add-on manager (tested through the API only).
 - The E2E suite does not run in Firefox.
 
-`addons-linter` (a dev dependency in `dist/`; `pnpm exec addons-linter timetrack-firefox-v<version>.zip`) 10.18.0 on 3.0.0:
+`addons-linter` (a dev dependency in `dev/`; `pnpm exec addons-linter timetrack-firefox-v<version>.zip`) 10.18.0 on 3.0.0:
 0 errors, 57 warnings, all "unsafe assignment to innerHTML": stored strings are escaped with `utils.esc()` (see
 `AGENTS.md`, and the hostile-strings tests in `safety.e2e.mjs`). The manifest sets the Firefox for Android minimum to
 142, which `data_collection_permissions` needs there.

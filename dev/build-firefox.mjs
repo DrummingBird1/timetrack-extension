@@ -1,6 +1,6 @@
-// Builds a Firefox package from the extension/ folder: dist/timetrack-firefox-v<version>.zip
+// Builds a Firefox package from the extension/ folder: dist/firefox/timetrack-firefox-v<version>.zip
 //
-//   node dist/build-firefox.mjs        (or:  cd dist && npm run build:firefox)
+//   node dev/build-firefox.mjs        (or:  cd dev && pnpm build:firefox)
 //
 // Same files as the Chrome zip (build.ps1), with manifest.json rewritten for Firefox, a few UI strings
 // reworded (firefox-strings.json) and manifest.json at the zip root. No dependencies, nothing in
@@ -17,15 +17,16 @@
 //     or sync that sends them, and the extension sends nothing without that consent (lib/dataConsent.js).
 //   - Strings that name Google Sync say Firefox Sync.
 //
-// An older Firefox zip in dist/ moves to archive/<version>/ (git-ignored; never overwrites a file).
+// An older Firefox zip in dist/firefox/ moves to archive/<version>/firefox/ (git-ignored; never overwrites a file).
 
 import { deflateRawSync } from "node:zlib";
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, renameSync, existsSync } from "node:fs";
 import { join, dirname, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const DIST = dirname(fileURLToPath(import.meta.url));
-const ROOT = join(DIST, "..");
+const DEV = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(DEV, "..");
+const OUT = join(ROOT, "dist", "firefox");
 const EXT = join(ROOT, "extension");
 const GECKO_ID = "timetrack@drummingbird1.github.io"; // proposed id, not registered on AMO yet
 const GECKO_MIN_VERSION = "140.0"; // data_collection_permissions needs Firefox 140
@@ -135,7 +136,7 @@ export function firefoxManifest(m) {
 
 /* ---------- the reworded UI strings ---------- */
 /** One locale file with the Firefox wording on top. Only keys that exist may be reworded. */
-export function firefoxLocale(lang, strings, overrides = JSON.parse(readFileSync(join(DIST, "firefox-strings.json"), "utf8"))) {
+export function firefoxLocale(lang, strings, overrides = JSON.parse(readFileSync(join(DEV, "firefox-strings.json"), "utf8"))) {
   const out = { ...strings };
   for (const [key, byLang] of Object.entries(overrides)) {
     if (!(key in strings)) throw new Error(`firefox-strings.json: unknown key "${key}"`);
@@ -181,22 +182,23 @@ function build() {
   }
 
   const outName = `timetrack-firefox-v${version}.zip`;
-  for (const f of readdirSync(DIST)) {
+  mkdirSync(OUT, { recursive: true });
+  for (const f of readdirSync(OUT)) {
     if (/^timetrack-firefox-v.*\.zip$/.test(f) && f !== outName) {
       const oldVersion = (f.match(/^timetrack-firefox-v([\d.]+)/)?.[1] || "unknown").replace(/\.$/, "");
-      const archiveDir = join(ROOT, "archive", oldVersion);
+      const archiveDir = join(ROOT, "archive", oldVersion, "firefox");
       mkdirSync(archiveDir, { recursive: true });
       if (existsSync(join(archiveDir, f))) {
-        console.warn(`archive/${oldVersion}/ already has ${f}; left it in dist/`);
+        console.warn(`archive/${oldVersion}/firefox/ already has ${f}; left it in dist/firefox/`);
       } else {
-        renameSync(join(DIST, f), join(archiveDir, f));
-        console.log(`Archived ${f} -> archive/${oldVersion}/`);
+        renameSync(join(OUT, f), join(archiveDir, f));
+        console.log(`Archived ${f} -> archive/${oldVersion}/firefox/`);
       }
     }
   }
   const zip = makeZip(entries);
-  writeFileSync(join(DIST, outName), zip);
-  console.log(`Created dist/${outName} (${(zip.length / 1024).toFixed(1)} KB, ${entries.length} files) for version ${version}`);
+  writeFileSync(join(OUT, outName), zip);
+  console.log(`Created dist/firefox/${outName} (${(zip.length / 1024).toFixed(1)} KB, ${entries.length} files) for version ${version}`);
   console.log("Firefox build (needs Firefox 140+). Check it in a real Firefox before submitting.");
 }
 

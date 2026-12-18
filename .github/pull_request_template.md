@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `pnpm test`, `pnpm typecheck` and `pnpm test:e2e` pass (from `dist/`)
+- [ ] `pnpm test`, `pnpm typecheck` and `pnpm test:e2e` pass (from `dev/`)
 - [ ] New or changed UI text is in **all six** languages (`node tools/add-strings.mjs`)
 - [ ] No new permission, remote code or inline script — or the change is called out here
 - [ ] Anything newly recorded is opt-in or documented in `PRIVACY.md`, `PRIVACY.he.md` and the site's six privacy cards
