@@ -46,6 +46,7 @@ test('updating from 2.1.1 opens what\'s new once, with a summary in the popup an
     const popupLinks = await links(popup);
     for (const l of [...LINKS, 'whatsnew.html']) assert.ok(popupLinks.some((h) => h.includes(l)), `popup: ${l}`);
     await popup.click('#updateClose');
+    await waitFor(() => popup.evaluate(() => chrome.storage.local.get('ttt_meta').then(({ ttt_meta: m }) => m.updateNote?.closed)), { message: 'the card closed and saved' });
     await popup.reload();
     await popup.waitForSelector('#todayTotal');
     assert.equal(await popup.$eval('#updateCard', (e) => e.classList.contains('hidden')), true, 'closed for good');
