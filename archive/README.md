@@ -9,8 +9,8 @@ tracked, so `git log --follow` on any of them shows its full history.
   editor, the per-domain focus lists and the hourly drill-down chart existed.
 - `1.2.0/promo/` — the original promo tile (440×280) and marquee (1400×560), replaced by the graphics made
   for the 1.3 marketing site (`store-assets/promo/`).
-- `<version>/` — the extension zips of that version, moved here by `dist/build.ps1` and
-  `dist/build-firefox.mjs` when a newer version is built. The official copy of each release is the zip
+- `<version>/<browser>/` — the extension zips of that version (`chrome/`, `edge/`, `firefox/`), moved here from
+  `dist/<browser>/` by `dev/build.ps1` and `dev/build-firefox.mjs` when a newer version is built. The official copy of each release is the zip
   attached to its GitHub Release.
 
 Release banners (`store-assets/promo/releases/v*.svg`) stay where they are: each release's notes link to
