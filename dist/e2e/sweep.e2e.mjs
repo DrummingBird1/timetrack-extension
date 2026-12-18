@@ -23,7 +23,8 @@ const overflowing = () => {
   for (const el of document.querySelectorAll('body *')) {
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || !el.getClientRects().length) continue;
-    if (s.textOverflow === 'ellipsis') continue;                       // cut on purpose, with a title or a full text elsewhere
+    if (s.textOverflow === 'ellipsis') continue;
+    if (el.closest('.sr-only') || s.clip !== 'auto' || s.clipPath !== 'none') continue;   // hidden on purpose, for screen readers                       // cut on purpose, with a title or a full text elsewhere
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (own && s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName.toLowerCase()}#${el.id}.${el.className}: ${el.textContent.trim().slice(0, 40)}`);
   }
@@ -59,9 +60,7 @@ for (const lang of ['en', 'he', 'ar', 'ru']) {
     await whatsnew.waitForSelector('#added li');
     assert.deepEqual(await whatsnew.evaluate(overflowing), [], `${lang}: what's new at 150%`);
     await whatsnew.close();
-    const blocked = await ext.openPage('src/blocked/blocked.html');
-    await new Promise((r) => setTimeout(r, 300));
-    await blocked.close();
+    // The block page is opened only for a tab it blocks (blocking.e2e.mjs, a11y.e2e.mjs check it there): bare, it leaves at once.
 
     assert.deepEqual(ext.errors, [], `${lang}: console errors`);
   });
