@@ -123,6 +123,13 @@ test('background sound is kept apart, and not while the screen is locked', () =>
   assert.equal(r.t['a.com'], 30);
 });
 
+test('when the watch cap cuts a segment, other tabs\' sound in it is still recorded whole', () => {
+  const opts = { ...OPTIONS, media: { ...OPTIONS.media, background: true, maxMinutes: 1 } };
+  const heard = { audible: true, idle: 'idle', background: ['radio.com'] };
+  const r = run(opts).at(0, { ...heard, idle: 'active' }).at(45, heard).at(45, heard).at(45, heard);
+  assert.equal(r.bg['radio.com'], 135);
+});
+
 test('time is cut at full hours and at midnight, also across a clock change', () => {
   const start = new Date(2026, 5, 10, 23, 59, 30).getTime();
   assert.deepEqual(splitByHour(start, 60_000).map((p) => [p.dateKey, p.hour, p.seconds, p.startSec]),

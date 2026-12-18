@@ -154,6 +154,7 @@ export function step(state, ctx, clock, options) {
   // 1) What the closed segment is worth, in whole tenths. The rest is carried into the next one.
   let credit = Math.floor(ms / UNIT_MS) * UNIT_MS;
   let carry = gap ? 0 : ms - credit;
+  const heardMs = credit;                 // other tabs' sound went on even when the watch cap cuts this tab's
   if (state.mode === 'watching' && options.media.maxMinutes > 0) {
     const room = Math.max(0, options.media.maxMinutes * 60_000 - state.watchedMs);
     if (credit > room) { credit = Math.floor(room / UNIT_MS) * UNIT_MS; carry = 0; }
@@ -202,7 +203,7 @@ export function step(state, ctx, clock, options) {
       pieces: own > 0 ? splitByHour(start, own) : [],
       unsure: unsureMs > 0 ? splitByDay(end - unsureMs, unsureMs) : [],
       visit,
-      background: { domains: state.background, pieces: state.background.length && credit > 0 ? splitByHour(start, credit) : [] },
+      background: { domains: state.background, pieces: state.background.length && heardMs > 0 ? splitByHour(start, heardMs) : [] },
     },
   };
 }
