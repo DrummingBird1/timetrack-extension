@@ -90,3 +90,8 @@ test('categorize: user override beats the default, unknown domains fall back to 
   assert.equal(categorize('no-such-site.example'), 'other');
   assert.equal(categorize(''), 'other');
 });
+
+test('3.0: about a thousand built-in sites, the new ones resolving like the old', () => {
+  assert.ok(Object.keys(DEFAULT_DOMAIN_CATEGORY).length >= 1000);
+  for (const [host, category] of [['www.overleaf.com', 'productivity'], ['www.quizlet.com', 'reference'], ['app.slack.com', 'communication'], ['www.lesechos.fr', 'news'], ['www.revolut.com', 'finance'], ['www.ozon.ru', 'shopping'], ['bsky.app', 'social'], ['www.crunchyroll.com', 'entertainment']]) assert.equal(grouped(host), category, host);
+});

@@ -808,7 +808,7 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";
-  1.6.0 took it from 93 to 565 entries. Keys must be registrable domains
+  1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,041 (compiled by hand, no third-party list). Keys must be registrable domains
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
   1.6.0 (list version 2026-10-22).
