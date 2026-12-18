@@ -813,7 +813,7 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,033 (compiled by hand, no third-party list). Keys must be registrable domains
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
-  1.6.0 (list version 2026-10-22).
+  3.0.0 (list version 2026-12-17).
 - Deferred ideas: carrying site merges and visit logs across devices,
   incremental backup upload, S3-style targets, a weekly email summary (only an in-browser notification
   and the HTML report exist today).

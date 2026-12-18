@@ -36,6 +36,7 @@ version simply don't show how their time was counted. No new permissions.
   Ko-fi, Buy Me a Coffee and Patreon: plain links, opened only when you click them. The new texts in Arabic,
   Russian, Spanish and French are machine translations.
 - About 470 more sites in the built-in categories (1,033 in all), compiled by hand for this project.
+- The Public Suffix List is refreshed (list version 2026-12-17), so newly added shared hosts are grouped correctly.
 
 ### Changed
 - History is kept until you delete it. The old default deleted days after a year; if that default was never
