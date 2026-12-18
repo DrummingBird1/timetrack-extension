@@ -407,6 +407,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `src/lib/merge.js` | **Pure** `combineDay`: one day across devices, shared history counted once. |
 | `src/lib/storage/{identity,remote,combined}.js` | This install's id and former ids; the cache of other devices' days; the combined view that readers use. |
 | `src/lib/{platform,dataConsent}.js`, `src/dashboard/{unsupported,dataConsent}.js` | What differs in browsers without a folder picker or site-icon API, and Firefox's consent before anything is sent. Anything new that sends data must call `assertDataConsent` (HTTP goes through `backup/request.js`, which does). Feature checks only. |
+| `src/lib/releaseNotes.js`, `src/whatsnew/*` | What each version brought (keys into the locale files) and the page an update opens. Every version, a patch too, needs an entry in `RELEASES` (`releaseNotes.test.js`). `ttt_meta.updateNote` (`{version, from, at, closed}`) keeps the popup's summary until it is closed. |
 | `src/lib/demo.js` | Removable demo data for the welcome screen (`loadDemo` / `removeDemo`). |
 | `src/popup/*` | Toolbar popup: today total, live counter, top sites, 7-day mini chart, tracking toggle, focus session. |
 | `src/dashboard/dashboard.js` | Entry: tab roles & keyboard, wiring; registers handlers in `core.js`'s `actions`. |
@@ -808,7 +809,7 @@ Kept in sync with the Trello board's **🔜 Next up** and **🗄️ Backlog** li
   `store-assets/BROWSER_SUPPORT.md`; none of it is tested.
 - Google Drive OAuth backup (see note above).
 - Keep extending `DEFAULT_DOMAIN_CATEGORY` (`categories.js`) as sites turn up under "Other";
-  1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,041 (compiled by hand, no third-party list). Keys must be registrable domains
+  1.6.0 took it from 93 to 565 entries, 3.0.0 to 1,033 (compiled by hand, no third-party list). Keys must be registrable domains
   (`categories.test.js` enforces it).
 - Refresh `psl.js` every few months (`node dist/tools/build-psl.mjs`); last refreshed in
   1.6.0 (list version 2026-10-22).

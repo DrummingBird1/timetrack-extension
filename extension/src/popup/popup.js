@@ -291,10 +291,10 @@ async function init() {
   settings = await getSettings();
   await ensureFaviconPermission();
   await applyLang();
+  await renderUpdate();                         // first: it needs nothing from the worker, which may still be migrating
   await render();
   await renderFocus();
   await renderRating();
-  await renderUpdate();
 }
 
 init();

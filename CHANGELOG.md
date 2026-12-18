@@ -35,7 +35,7 @@ version simply don't show how their time was counted. No new permissions.
   "What's new" link. The popup, Settings and that page link to the project's page on the Solvaris site and to
   Ko-fi, Buy Me a Coffee and Patreon: plain links, opened only when you click them. The new texts in Arabic,
   Russian, Spanish and French are machine translations.
-- About 480 more sites in the built-in categories (1,041 in all), compiled by hand for this project.
+- About 470 more sites in the built-in categories (1,033 in all), compiled by hand for this project.
 
 ### Changed
 - History is kept until you delete it. The old default deleted days after a year; if that default was never

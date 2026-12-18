@@ -822,17 +822,18 @@
   "wn.300.s1": "Watching a video now counts, even when you don't touch the computer.",
   "wn.300.s2": "A limit can close a site, and blocked hours close sites at times you set.",
   "wn.300.s3": "Categories of your own, a year view and import from other trackers.",
-  "wn.300.s4": "Your history is kept until you delete it.",
+  "wn.300.s4": "By default, your history is kept until you delete it.",
   "wn.300.a1": "Watching counts: video or sound in the window you use is counted, up to 3 hours without input. Every total shows how it was counted.",
   "wn.300.a2": "Limits that close a site, with \"5 more minutes\", and blocked hours for sites, categories or tags.",
   "wn.300.a3": "An optional rule lock: loosening a rule waits, tightening one is immediate.",
   "wn.300.a4": "Categories of your own, with a name, colour and score.",
   "wn.300.a5": "A one-year range, a map of the last 12 months and deleting one site's history.",
   "wn.300.a6": "Import of history files from other trackers, in common JSON and CSV layouts.",
-  "wn.300.c1": "History is kept until you delete it, instead of a year by default.",
+  "wn.300.c1": "The default is now to keep history until you delete it, instead of a year. A period you chose yourself still applies.",
   "wn.300.c2": "Time is saved every 30 seconds, and a focus session survives closing the browser.",
   "wn.300.c3": "Chrome 120 or later is needed.",
   "wn.300.f1": "Time watching a video without touching the mouse was not counted.",
   "wn.300.f2": "Sleep, a closed browser and a clock that jumps no longer count as use.",
-  "wn.300.f3": "Going back to the same site within half a minute is one visit."
+  "wn.300.f3": "Going back to the same site within half a minute is one visit.",
+  "popup.links": "Links"
 }
