@@ -1,13 +1,18 @@
 name: Deploy site
 
-# Publishes site/ to the gh-pages branch (which GitHub Pages serves) whenever it
-# changes on main. This used to be a manual copy + push.
+# Builds the website from main (node scripts/build-site.mjs: site/, docs/PRIVACY*.md, CHANGELOG.md and the
+# store screenshots) and publishes the result to the gh-pages branch, which GitHub Pages serves. Nothing built
+# is committed to main; English is at the root and Hebrew in he/.
 
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
+      - 'docs/PRIVACY*.md'
+      - 'CHANGELOG.md'
+      - 'store-assets/screenshots/**'
+      - 'scripts/build-site.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -23,12 +28,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
 
-      - name: Copy the site to the gh-pages branch
+      - name: Check and build the site
+        run: |
+          node --test tests/site.test.js tests/docs.test.js
+          node scripts/build-site.mjs --out "$RUNNER_TEMP/site"
+
+      - name: Publish the built site to the gh-pages branch
         run: |
           set -euo pipefail
-          site="$(mktemp -d)"
-          cp -a site/. "$site"/
+          site="$RUNNER_TEMP/site"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
