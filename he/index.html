@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-page-lang="he">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TimeTrack — מעקב זמן גלישה ששומר על הפרטיות</title>
+<meta name="description" content="TimeTrack מודד את זמן הגלישה הפעיל שלכם ישר בדפדפן: ניתוחים מעמיקים, מצב ריכוז וגיבוי מוצפן לבחירתכם. כל הנתונים נשארים במכשיר כברירת מחדל." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E" />
+<link rel="alternate" hreflang="en" href="https://drummingbird1.github.io/timetrack-extension/" />
+<link rel="alternate" hreflang="he" href="https://drummingbird1.github.io/timetrack-extension/he/" />
+<style>
+  :root{
+    --bg:#0c0c14; --surface:#15151f; --surface-2:#1c1c28; --surface-3:#232331;
+    --border:#2a2a3a; --text:#ececf4; --dim:#9595ad; --faint:#8d8da6;
+    --accent:#6366f1; --accent-2:#8b5cf6; --green:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,"Segoe UI","Rubik",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;
+    background-image:
+      radial-gradient(1200px 600px at 90% -10%, rgba(139,92,246,.10), transparent),
+      radial-gradient(900px 500px at -10% 10%, rgba(99,102,241,.08), transparent);
+  }
+  a{color:var(--accent-2)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  img{max-width:100%;display:block}
+
+  /* ---- header ---- */
+  header.site{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:38px;height:38px;border-radius:11px;flex-shrink:0;box-shadow:0 6px 18px rgba(99,102,241,.25);
+    background:url("data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E") center/contain no-repeat}
+  .brand strong{font-size:18px;font-weight:800;letter-spacing:-.2px}
+  nav.site-nav{display:flex;align-items:center;gap:22px;font-size:14px}
+  nav.site-nav a{color:var(--dim);text-decoration:none}
+  nav.site-nav a:hover{color:var(--text)}
+  #langSelect{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:9px;padding:7px 30px 7px 13px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239595ad'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  #langSelect:hover{border-color:var(--accent)}
+  [dir="rtl"] #langSelect{padding:7px 13px 7px 30px;background-position:left 12px center}
+  #langSelect option{background:var(--surface-2);color:var(--text)}
+
+  /* ---- hero ---- */
+  .hero{padding:56px 0 72px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .hero h1{font-size:40px;line-height:1.18;font-weight:800;letter-spacing:-.5px;margin-bottom:18px}
+  .hero p.lede{font-size:16.5px;color:var(--dim);margin-bottom:28px;max-width:480px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:11px;
+    font-size:14.5px;font-weight:700;text-decoration:none;border:1px solid transparent;
+    transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;
+    box-shadow:0 10px 26px rgba(99,102,241,.28)}
+  .btn-ghost{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+  .hero-note{font-size:12.5px;color:var(--faint)}
+  .hero-art{border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .hero-art svg{width:100%;height:auto;display:block}
+
+  /* ---- features ---- */
+  section.features{padding:20px 0 64px}
+  .section-title{font-size:26px;font-weight:800;letter-spacing:-.3px;text-align:center;margin-bottom:8px}
+  .section-sub{text-align:center;color:var(--dim);font-size:14.5px;margin-bottom:36px}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .feat-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:0;overflow:hidden}
+  .feat-card svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--border)}
+  .feat-card-body{padding:18px 20px 22px}
+  .feat-card h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
+  .feat-card p{font-size:13px;color:var(--dim)}
+
+  /* ---- screenshots ---- */
+  section.shots{padding:8px 0 64px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .shot{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:0}
+  .shot:first-child{grid-column:1/-1}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:10px 16px;font-size:13px;color:var(--dim)}
+
+  /* ---- support ---- */
+  section.support{padding:8px 0 64px;text-align:center}
+  .support-row{justify-content:center}
+  .support-more{font-size:14px}
+
+  /* ---- languages strip ---- */
+  section.langs{padding:8px 0 64px;text-align:center}
+  .lang-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .lang-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;
+    padding:8px 16px;font-size:13.5px;color:var(--text)}
+
+  /* ---- privacy ---- */
+  section.privacy{padding:20px 0 60px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:32px 34px;margin-bottom:20px}
+  .meta{font-size:13px;color:var(--dim);margin-bottom:6px}
+  .meta a{color:var(--accent)}
+  .card h2{font-size:20px;font-weight:700;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .card h2:first-child{margin-top:0}
+  .card h3{font-size:15.5px;font-weight:600;margin:20px 0 8px;color:#fff}
+  .card p{margin-bottom:12px;color:#d7d7e4;font-size:14.5px}
+  .card ul{margin:0 0 12px 22px}
+  .card li{margin-bottom:6px;color:#d7d7e4;font-size:14.5px}
+  .card strong{color:#fff}
+  .card.rtl{direction:rtl;text-align:right}
+  .card.rtl ul{margin:0 22px 12px 0}
+
+  /* ---- footer ---- */
+  footer.site{text-align:center;color:var(--faint);font-size:12.5px;padding:32px 0 48px}
+  footer.site a{color:var(--dim)}
+
+  @media (max-width: 860px){
+    .hero{grid-template-columns:1fr;gap:32px;padding-top:36px}
+    .hero h1{font-size:30px}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width: 520px){
+    .feat-grid{grid-template-columns:1fr}
+    .shot-grid{grid-template-columns:1fr}
+    nav.site-nav .nav-link{display:none}
+  }
+
+  [dir="rtl"] body, html[dir="rtl"]{direction:rtl}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <div class="brand">
+      <div class="mark"></div>
+      <strong>TimeTrack</strong>
+    </div>
+    <nav class="site-nav">
+      <a class="nav-link" href="#features" data-t="navFeatures">תכונות</a>
+      <a class="nav-link" href="#privacy" data-t="navPrivacy">פרטיות</a>
+      <a class="nav-link" href="changelog.html" data-t="navChangelog">יומן שינויים</a>
+      <a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a>
+      <select id="langSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="he" selected>עברית</option>
+        <option value="ar">العربية</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+      </select>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 data-t="heroTitle">דעו לאן הזמן שלכם באמת הולך.</h1>
+      <p class="lede" data-t="heroSubtitle">TimeTrack מודד את זמן הגלישה שלך ישירות בדפדפן, כולל צפייה — פילוח מעמיק, מגבלות שיכולות לחסום, מצב פוקוס, סנכרון בין המחשבים שלך וגיבוי בשליטתך, כשהכול נשמר מקומית כברירת מחדל.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp" data-t="ctaStore">הוספה ל-Chrome</a>
+        <a class="btn btn-ghost" href="https://github.com/DrummingBird1/timetrack-extension" data-t="ctaGithub">צפו ב-GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/DrummingBird1/timetrack-extension/releases/latest" data-t="ctaRelease">הורידו את הגרסה האחרונה</a>
+      </div>
+      <p class="hero-note" data-t="heroNote">חינמי ובקוד פתוח · לא נדרש חשבון · שום דבר לא יוצא מהמכשיר אלא אם תבחרו</p>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heroAccent" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6366f1"/>
+          </linearGradient>
+          <radialGradient id="heroGlowA" cx="0.85" cy="0.05" r="0.6">
+            <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.28"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="heroGlowB" cx="0.05" cy="0.15" r="0.5">
+            <stop offset="0" stop-color="#6366f1" stop-opacity="0.22"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="560" fill="#0c0c14"/>
+        <rect width="800" height="560" fill="url(#heroGlowA)"/>
+        <rect width="800" height="560" fill="url(#heroGlowB)"/>
+        <rect x="80" y="70" width="640" height="420" rx="18" fill="#15151f" stroke="#2a2a3a" stroke-width="1.5"/>
+        <rect x="80" y="70" width="640" height="46" rx="18" fill="#1c1c28"/>
+        <rect x="80" y="98" width="640" height="18" fill="#1c1c28"/>
+        <circle cx="112" cy="93" r="6" fill="#ef4444"/><circle cx="134" cy="93" r="6" fill="#f59e0b"/><circle cx="156" cy="93" r="6" fill="#22c55e"/>
+        <rect x="330" y="84" width="180" height="18" rx="9" fill="#232331"/>
+        <svg x="112" y="140" width="52" height="52" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <defs> <linearGradient id="m4b" x1="0.1" y1="0" x2="0.9" y2="1"> <stop offset="0" stop-color="#8b5cf6"/><stop offset="0.55" stop-color="#6366f1"/><stop offset="1" stop-color="#3b82f6"/> </linearGradient> <radialGradient id="m4g" cx="0.25" cy="0.12" r="0.8"> <stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/> </radialGradient> </defs> <rect width="88" height="88" rx="22" fill="url(#m4b)"/> <rect width="88" height="88" rx="22" fill="url(#m4g)"/> <rect x="38" y="10" width="12" height="9" rx="3" fill="#fff"/> <circle cx="44" cy="49" r="27" fill="#fff"/> <path d="M44 49 L44 27 A22 22 0 0 1 65.3 54.7 Z" fill="#22d3ee"/> <circle cx="44" cy="49" r="5" fill="#6366f1"/> </svg>
+        <rect x="176" y="146" width="150" height="16" rx="6" fill="#ececf4"/>
+        <rect x="176" y="168" width="100" height="12" rx="5" fill="#65657c"/>
+        <rect x="112" y="210" width="130" height="70" rx="13" fill="#1c1c28" stroke="#2a2a3a"/>
+        <rect x="128" y="226" width="60" height="14" rx="5" fill="#ececf4"/><rect x="128" y="248" width="90" height="10" rx="4" fill="#65657c"/>
+        <rect x="254" y="210" width="130" height="70" rx="13" fill="#1c1c28" stroke="#2a2a3a"/>
+        <rect x="270" y="226" width="60" height="14" rx="5" fill="#ececf4"/><rect x="270" y="248" width="90" height="10" rx="4" fill="#65657c"/>
+        <rect x="396" y="210" width="130" height="70" rx="13" fill="#1c1c28" stroke="#2a2a3a"/>
+        <rect x="412" y="226" width="60" height="14" rx="5" fill="#22c55e"/><rect x="412" y="248" width="90" height="10" rx="4" fill="#65657c"/>
+        <rect x="112" y="300" width="290" height="150" rx="13" fill="#1c1c28" stroke="#2a2a3a"/>
+        <rect x="132" y="390" width="20" height="40" rx="5" fill="url(#heroAccent)"/>
+        <rect x="164" y="360" width="20" height="70" rx="5" fill="url(#heroAccent)"/>
+        <rect x="196" y="405" width="20" height="25" rx="5" fill="#2a2a3a"/>
+        <rect x="228" y="345" width="20" height="85" rx="5" fill="url(#heroAccent)"/>
+        <rect x="260" y="375" width="20" height="55" rx="5" fill="url(#heroAccent)"/>
+        <rect x="292" y="400" width="20" height="30" rx="5" fill="#2a2a3a"/>
+        <rect x="324" y="355" width="20" height="75" rx="5" fill="url(#heroAccent)"/>
+        <g transform="translate(490,375)">
+          <circle r="62" fill="none" stroke="#2a2a3a" stroke-width="22"/>
+          <circle r="62" fill="none" stroke="#34d399" stroke-width="22" stroke-dasharray="180 390" transform="rotate(-90)"/>
+          <circle r="62" fill="none" stroke="#f472b6" stroke-width="22" stroke-dasharray="110 390" stroke-dashoffset="-180" transform="rotate(-90)"/>
+          <circle r="62" fill="none" stroke="#fbbf24" stroke-width="22" stroke-dasharray="100 390" stroke-dashoffset="-290" transform="rotate(-90)"/>
+        </g>
+        <rect x="600" y="300" width="120" height="150" rx="13" fill="#1c1c28" stroke="#2a2a3a"/>
+        <g transform="translate(600,300)">
+          <circle cx="20" cy="30" r="5" fill="#34d399"/><rect x="34" y="25" width="70" height="10" rx="4" fill="#9595ad"/>
+          <circle cx="20" cy="55" r="5" fill="#f472b6"/><rect x="34" y="50" width="60" height="10" rx="4" fill="#9595ad"/>
+          <circle cx="20" cy="80" r="5" fill="#fbbf24"/><rect x="34" y="75" width="50" height="10" rx="4" fill="#9595ad"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <h2 class="section-title" data-t="featuresTitle">כל מה שצריך, שום דבר מיותר</h2>
+    <p class="section-sub" data-t="featuresSub">מקומי-קודם מטבעו — פילוח מעמיק בלי לוותר על הפרטיות.</p>
+    <div class="feat-grid">
+
+      <div class="feat-card">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="fa1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+          <radialGradient id="fg1" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.22"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>
+          <rect width="360" height="300" fill="#15151f"/><rect width="360" height="300" fill="url(#fg1)"/>
+          <g transform="translate(180,132)">
+            <circle r="70" fill="none" stroke="#232331" stroke-width="14"/>
+            <circle r="70" fill="none" stroke="url(#fa1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="330 440" transform="rotate(-90)"/>
+            <text x="0" y="10" text-anchor="middle" font-family="-apple-system,Segoe UI,sans-serif" font-size="30" font-weight="700" fill="#ececf4">25:00</text>
+          </g>
+          <g transform="translate(258,64)"><circle r="26" fill="#15151f" stroke="#2a2a3a" stroke-width="2"/><circle r="20" fill="none" stroke="#ef4444" stroke-width="4"/><line x1="-11" y1="-11" x2="11" y2="11" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></g>
+          <rect x="60" y="238" width="240" height="14" rx="7" fill="#232331"/><rect x="120" y="264" width="120" height="10" rx="5" fill="#65657c"/>
+        </svg>
+        <div class="feat-card-body">
+          <h3 data-t="feat1Title">פוקוס ומגבלות שעוצרות</h3>
+          <p data-t="feat1Body">סשני פומודורו, מגבלות שיכולות לסגור אתר כשהזמן שלו נגמר, ושעות חסומות — לפי אתר, קטגוריה או תגית.</p>
+        </div>
+      </div>
+
+      <div class="feat-card">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="fg2" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stop-color="#6366f1" stop-opacity="0.20"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs>
+          <rect width="360" height="300" fill="#15151f"/><rect width="360" height="300" fill="url(#fg2)"/>
+          <g transform="translate(56,58)">
+            <g transform="translate(0,0)"><rect x="0" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.15"/><rect x="26" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.30"/><rect x="52" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.55"/><rect x="78" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.85"/><rect x="104" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.95"/><rect x="130" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.65"/><rect x="156" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.35"/><rect x="182" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.20"/><rect x="208" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.15"/><rect x="234" y="0" width="22" height="16" rx="4" fill="#232331"/></g>
+            <g transform="translate(0,20)"><rect x="0" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.20"/><rect x="26" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.50"/><rect x="52" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.80"/><rect x="78" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.95"/><rect x="104" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.90"/><rect x="130" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.70"/><rect x="156" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.45"/><rect x="182" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.25"/><rect x="208" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.15"/><rect x="234" y="0" width="22" height="16" rx="4" fill="#232331"/></g>
+            <g transform="translate(0,40)"><rect x="0" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.10"/><rect x="26" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.30"/><rect x="52" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.60"/><rect x="78" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.85"/><rect x="104" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.95"/><rect x="130" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.75"/><rect x="156" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.40"/><rect x="182" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.20"/><rect x="208" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.12"/><rect x="234" y="0" width="22" height="16" rx="4" fill="#232331"/></g>
+            <g transform="translate(0,60)"><rect x="0" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.30"/><rect x="26" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.55"/><rect x="52" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.75"/><rect x="78" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.90"/><rect x="104" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.98"/><rect x="130" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.80"/><rect x="156" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.50"/><rect x="182" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.30"/><rect x="208" y="0" width="22" height="16" rx="4" fill="#6366f1" opacity="0.18"/><rect x="234" y="0" width="22" height="16" rx="4" fill="#232331"/></g>
+          </g>
+          <rect x="70" y="222" width="220" height="14" rx="7" fill="#232331"/><rect x="130" y="248" width="100" height="10" rx="5" fill="#65657c"/>
+        </svg>
+        <div class="feat-card-body">
+          <h3 data-t="feat2Title">תובנות מעמיקות</h3>
+          <p data-t="feat2Body">מפת חום של ימים ושעות, ציון פוקוס 0–100, תגיות עם תקציבים שבועיים, הישגים, תובנות בשפה פשוטה ודוחות שבועיים או חודשיים.</p>
+        </div>
+      </div>
+
+      <div class="feat-card">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="fa3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+          <radialGradient id="fg3" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.20"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs>
+          <rect width="360" height="300" fill="#15151f"/><rect width="360" height="300" fill="url(#fg3)"/>
+          <rect x="110" y="150" width="140" height="90" rx="10" fill="#1c1c28" stroke="#2a2a3a" stroke-width="1.5"/>
+          <rect x="122" y="162" width="116" height="8" rx="4" fill="#232331"/><rect x="122" y="176" width="80" height="8" rx="4" fill="#232331"/>
+          <g transform="translate(180,120)">
+            <path d="M0,-58 L52,-38 V6 C52,44 26,66 0,78 C-26,66 -52,44 -52,6 V-38 Z" fill="url(#fa3)" stroke="#0c0c14" stroke-width="4"/>
+            <rect x="-18" y="-8" width="36" height="30" rx="7" fill="#0c0c14"/>
+            <path d="M-11,-8 V-18 a11,11 0 0 1 22,0 V-8" fill="none" stroke="#0c0c14" stroke-width="6"/>
+            <circle cx="0" cy="6" r="5" fill="#8b5cf6"/>
+          </g>
+          <rect x="70" y="238" width="220" height="14" rx="7" fill="#232331"/><rect x="118" y="264" width="124" height="10" rx="5" fill="#65657c"/>
+        </svg>
+        <div class="feat-card-body">
+          <h3 data-t="feat3Title">פרטיות מקומית קודם</h3>
+          <p data-t="feat3Body">כל הנתונים נשארים במכשיר שלך אלא אם תפעילו גיבוי או סנכרון. ללא אנליטיקס, ללא מעקב צד-שלישי, ללא קוד מרוחק — לעולם.</p>
+        </div>
+      </div>
+
+      <div class="feat-card">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="fa4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+          <radialGradient id="fg4" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stop-color="#6366f1" stop-opacity="0.20"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs>
+          <rect width="360" height="300" fill="#15151f"/><rect width="360" height="300" fill="url(#fg4)"/>
+          <g transform="translate(180,128)"><path d="M-70,20 a30,30 0 0 1 8,-59 a40,40 0 0 1 76,-10 a34,34 0 0 1 -6,69 Z" fill="url(#fa4)"/></g>
+          <g transform="translate(180,150)">
+            <circle r="30" fill="#15151f" stroke="#0c0c14" stroke-width="4"/>
+            <rect x="-15" y="-4" width="30" height="24" rx="6" fill="#ececf4"/>
+            <path d="M-9,-4 V-13 a9,9 0 0 1 18,0 V-4" fill="none" stroke="#ececf4" stroke-width="5"/>
+            <circle cx="0" cy="8" r="4" fill="#15151f"/>
+          </g>
+          <g transform="translate(94,205)" stroke="#65657c" stroke-width="3" fill="none" stroke-linecap="round"><path d="M0,0 a16,16 0 1 1 4,10"/><path d="M0,-6 L0,0 L6,0"/></g>
+          <g transform="translate(266,205) scale(-1,1)" stroke="#65657c" stroke-width="3" fill="none" stroke-linecap="round"><path d="M0,0 a16,16 0 1 1 4,10"/><path d="M0,-6 L0,0 L6,0"/></g>
+          <rect x="70" y="238" width="220" height="14" rx="7" fill="#232331"/><rect x="112" y="264" width="136" height="10" rx="5" fill="#65657c"/>
+        </svg>
+        <div class="feat-card-body">
+          <h3 data-t="feat4Title">גיבוי וסנכרון בשליטתך</h3>
+          <p data-t="feat4Body">גבו ל-Google, לשרת HTTPS או WebDAV משלכם או לתיקייה, עם הצפנת AES-256 אופציונלית. או סנכרנו בין המחשבים שלכם דרך WebDAV, תיקייה משותפת או Google Sync, כך שמגבלות ויעדים מחשבים את הסכום.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="shots" id="screenshots">
+    <h2 class="section-title" data-t="shotsTitle">ככה זה נראה</h2>
+    <p class="section-sub" data-t="shotsSub">צילומי מסך אמיתיים מהתוסף, בשפה שבחרתם.</p>
+    <div class="shot-grid">
+      <figure class="shot">
+        <img src="../img/he/01-overview.jpg" data-shot="01-overview.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot1">סקירה</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../img/he/02-site-detail.jpg" data-shot="02-site-detail.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot2">אתר אחד לעומק</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../img/he/03-insights.jpg" data-shot="03-insights.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot3">תובנות</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../img/he/04-popup.jpg" data-shot="04-popup.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot4">החלון הקופץ בסרגל הכלים</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../img/he/05-time-limit.jpg" data-shot="05-time-limit.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot5">מגבלת זמן שסוגרת את האתר</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="langs">
+    <h2 class="section-title" data-t="langsTitle">מדבר בשפה שלך</h2>
+    <p class="section-sub" data-t="langsBody">כל הממשק — לוח הבקרה, החלון המהיר, מצב הפוקוס — עובר בין שש שפות באופן חי.</p>
+    <div class="lang-chips">
+      <span class="lang-chip">עברית</span>
+      <span class="lang-chip">English</span>
+      <span class="lang-chip">العربية</span>
+      <span class="lang-chip">Русский</span>
+      <span class="lang-chip">Español</span>
+      <span class="lang-chip">Français</span>
+    </div>
+  </section>
+
+  <section class="support" id="support">
+    <h2 class="section-title" data-t="supportTitle">תמכו ב־TimeTrack</h2>
+    <p class="section-sub" data-t="supportBody">TimeTrack חינמי ובלי פרסומות. אם הוא עוזר לכם, תרומה קטנה עוזרת להמשיך לפתח אותו.</p>
+    <div class="cta-row support-row">
+      <a class="btn btn-ghost" href="https://ko-fi.com/solvaris1">Ko-fi</a>
+      <a class="btn btn-ghost" href="https://buymeacoffee.com/solvaris">Buy Me a Coffee</a>
+      <a class="btn btn-ghost" href="https://www.patreon.com/c/Solvaris">Patreon</a>
+    </div>
+    <p class="support-more"><a href="https://solvaris-website.pages.dev/he/projects/timetrack/" data-t="supportProject">TimeTrack באתר Solvaris</a></p>
+  </section>
+
+  <section class="privacy" id="privacy">
+    <h2 class="section-title" data-t="privacyTitle">מדיניות פרטיות</h2>
+    <p class="section-sub" data-t="privacySub">בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי או סנכרון בין מכשירים שאתם שולטים בהם.</p>
+
+    <div class="card">
+      <p class="meta"><strong>Effective date:</strong> 2026-12-16</p>
+      <p class="meta"><strong>Contact:</strong> via the project's GitHub repository — <a href="https://github.com/DrummingBird1/timetrack-extension/issues">open an issue</a></p>
+      <p class="meta"><a href="privacy.html" data-t="privacyPage">המדיניות המלאה בעמוד נפרד</a></p>
+    </div>
+
+    <div class="card privacy-card" data-lang="en" style="display:none">
+      <h2>English</h2>
+      <p>TimeTrack is a browser extension that tracks how much time you spend on
+      websites. Privacy is the core principle of the product: <strong>all data is
+      stored locally on your device, and nothing is sent anywhere</strong> — unless
+      you explicitly enable a backup, or sync between your own devices, to a place you control.</p>
+
+      <h3>What data is collected</h3>
+      <p>Locally, and only locally, the extension measures:</p>
+      <ul>
+        <li>The <strong>domain name</strong> of the active site (e.g. <code>youtube.com</code>) — <strong>not</strong> the full URL, query parameters, or page content.</li>
+        <li><strong>Active time</strong> and visit counts per domain, bucketed by day and hour-of-day.</li>
+        <li><strong>How the time was counted</strong> — how much of a site's time was active use, watching or listening, or uncertain. Sound playing in other tabs is recorded only if you turn that on.</li>
+        <li><strong>What is running now</strong> — the site being counted at this moment and since when, so closing the browser does not lose it; a running focus session; and your blocking rules, including a change that is waiting to take effect.</li>
+        <li><strong>Session log (optional, off by default)</strong> — if you turn it on: the start time and length of each visit to a site. It stays local and can be deleted at any time.</li>
+        <li><strong>Focus-session history</strong> — when each focus session started, how long it lasted and whether it was completed.</li>
+        <li><strong>Your settings</strong> (goals, limits, categories, theme, etc.).</li>
+        <li><strong>Achievements and a device ID</strong> — the date each milestone was first reached, and a random ID of this install that travels inside backups so a restore can tell devices apart. Neither identifies you. Its first eight characters are also part of the names of backup files written to a WebDAV server or a local folder, so each install deletes only its own files; a file name is readable there even when the file is encrypted.</li>
+      </ul>
+      <p>The extension does <strong>not</strong> collect: full browsing history (URLs),
+      page content, titles, keystrokes, passwords, location, or any personal identifier.</p>
+
+      <h3>Where data is stored</h3>
+      <p>All data lives locally via <code>chrome.storage.local</code> inside your
+      browser. We operate no server, have no access to your data, and run no
+      analytics. The extension contains no remote code and makes no involuntary
+      network requests (even site icons are generated locally).</p>
+      <p>If you choose a folder on your computer, backup files and summary reports are written there; they are ordinary files that you control.</p>
+
+      <h3>Cloud backup (optional, user-initiated only)</h3>
+      <p>If you enable backup, data is sent <strong>only</strong> to a target you
+      configure and control:</p>
+      <ul>
+        <li><strong>Your Google account</strong> via <code>chrome.storage.sync</code> — Chrome's built-in sync, tied to your account. We are not a party to it.</li>
+        <li><strong>A custom server</strong> at an HTTPS URL you provide — data goes to your server.</li>
+        <li><strong>A WebDAV server</strong> at an HTTPS address you provide — each backup is a new file there, so earlier ones are kept; data goes to your server. The user name and password are stored only on this device and sent only to that server to sign in; they are never part of a backup.</li>
+      </ul>
+      <p>You may enable <strong>AES-256 passphrase encryption</strong>; data is then
+      encrypted on your device before leaving, and the target sees only ciphertext.
+      The passphrase is stored locally and never transmitted.</p>
+
+      <h3>Sync between your devices (optional, off by default)</h3>
+      <p>If you connect your devices, each one writes its own data to a place you choose (your WebDAV server, a folder on your computer that a service such as Dropbox or Drive may copy between computers, or your Google account through Chrome sync) and reads what your other devices wrote there. We receive nothing.</p>
+      <ul>
+        <li><strong>What is sent</strong> — for each day, the domains with their active time and visit counts, and the time per hour of day (over Google sync only recent days, without per-site hours); how that time was counted and, if you record background listening, the sites that played sound (neither over Google sync); your tags and site categories, with the names, colors and scores of categories and the scores you set for sites, including what you removed in the last 180 days; the device name; and random device IDs. Limits, budgets, other settings, the visit log, focus history, passwords and tokens are not sent.</li>
+        <li><strong>Encryption</strong> — sync follows the backup encryption setting. Without it, whoever can read that place can read the sites and times. With it the contents are encrypted, but file names (with a random device ID and the month), sizes and times remain visible.</li>
+        <li><strong>What arrives</strong> — data from your other devices is also stored on this computer, apart from its own records, and is included in file, folder, WebDAV and custom-server backups (not in the Google sync backup).</li>
+        <li><strong>Stopping</strong> — disconnecting a device deletes its files from that place; a small file with its ID and name, saying that it stopped, remains. Your other devices keep the history they already received until you remove it there. "Delete all data" offers to delete those files too. Uninstalling does not delete files already written there. Excluding a site from tracking stops new records; its existing history is still synced.</li>
+      </ul>
+
+      <h3>Control and deletion</h3>
+      <p>You control all data: export (JSON/CSV), import, set automatic deletion of
+      old data, or erase everything from the Settings screen. Uninstalling the
+      extension deletes all local data.</p>
+
+      <h3>Permissions</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (local storage),
+      <code>tabs</code> (read the active tab's domain — no content access),
+      <code>idle</code> (pause counting when inactive), <code>alarms</code> (periodic
+      save/backup), <code>notifications</code> (limit and summary alerts). No host permission is required. If you back up to your own WebDAV server or custom endpoint, you can optionally allow access to that one server: Chrome asks you first, the access is used only to send and fetch your backups and device-sync files, and it is removed when you change or clear the address. No content scripts.</p>
+
+      <h3>Chrome Web Store: Limited Use</h3>
+      <p>The use of information received from Google APIs will adhere to the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+      <p>The data is used only to provide the features described in this policy. It is never sold, never used for advertising or to assess creditworthiness, and we cannot read it.</p>
+
+      <h3>Changes &amp; children</h3>
+      <p>The product is not directed at children under 13 and does not knowingly
+      collect their data. Updates to this policy will be posted on this page with a
+      revised effective date.</p>
+    </div>
+
+    <div class="card rtl privacy-card" data-lang="he" dir="rtl">
+      <h2>עברית</h2>
+      <p>TimeTrack הוא תוסף דפדפן למעקב אחר זמן הגלישה שלך. הפרטיות שלך היא עיקרון
+      הליבה של המוצר: <strong>כל הנתונים נשמרים מקומית במכשיר שלך, ושום דבר לא נשלח
+      לאף גורם</strong> — אלא אם תפעיל במפורש גיבוי, או סנכרון בין המכשירים שלך, למקום שאתה שולט בו.</p>
+
+      <h3>אילו נתונים נאספים</h3>
+      <p>התוסף מודד, באופן מקומי בלבד:</p>
+      <ul>
+        <li><strong>שם הדומיין</strong> של האתר הפעיל (לדוגמה <code>youtube.com</code>) — <strong>לא</strong> את הכתובת המלאה, לא פרמטרים, ולא את תוכן הדף.</li>
+        <li><strong>משך הזמן הפעיל</strong> וכמות הביקורים לכל דומיין, מקובצים לפי יום ולפי שעה ביום.</li>
+        <li><strong>איך הזמן נספר</strong> — כמה מהזמן באתר היה שימוש פעיל, צפייה או האזנה, או לא ודאי. צליל שמתנגן בלשוניות אחרות נרשם רק אם תפעיל את זה.</li>
+        <li><strong>מה פועל עכשיו</strong> — האתר שנספר ברגע זה ומתי התחיל, כדי שסגירת הדפדפן לא תאבד אותו; סשן פוקוס פעיל; וכללי החסימה שלך, כולל שינוי שממתין להיכנס לתוקף.</li>
+        <li><strong>יומן ביקורים (אופציונלי, כבוי כברירת מחדל)</strong> — אם תפעיל אותו: שעת ההתחלה ואורך כל ביקור באתר. נשאר מקומי, ואפשר למחוק אותו בכל עת.</li>
+        <li><strong>היסטוריית סשני פוקוס</strong> — מתי התחיל כל סשן, כמה זמן נמשך והאם הושלם.</li>
+        <li><strong>ההגדרות שלך</strong> (יעדים, מגבלות, קטגוריות, ערכת נושא וכו׳).</li>
+        <li><strong>הישגים ומזהה מכשיר</strong> — התאריך שבו הושג כל אבן דרך לראשונה, ומזהה אקראי של ההתקנה הזו שנכלל בגיבויים כדי שאפשר יהיה להבחין בין מכשירים בשחזור. אף אחד מהם לא מזהה אותך. שמונת התווים הראשונים שלו הם גם חלק משמות קובצי הגיבוי שנכתבים לשרת WebDAV או לתיקייה מקומית, כדי שכל התקנה תמחק רק את הקבצים שלה. שם הקובץ גלוי שם גם כשהקובץ מוצפן.</li>
+      </ul>
+      <p>התוסף <strong>אינו</strong> אוסף: היסטוריית גלישה מלאה (URLs), תוכן דפים,
+      כותרות, הקלדות, סיסמאות, מיקום, או כל מזהה אישי.</p>
+
+      <h3>היכן הנתונים נשמרים</h3>
+      <p>כל הנתונים נשמרים מקומית בלבד דרך <code>chrome.storage.local</code> בתוך
+      הדפדפן שלך. אין לנו שרת, אין לנו גישה לנתונים שלך, ואיננו מבצעים שום מעקב
+      אנליטי. לתוסף אין קוד חיצוני ולא מתבצעות קריאות רשת לא-רצוניות (גם האייקונים
+      נוצרים מקומית).</p>
+      <p>אם תבחר תיקייה במחשב שלך, קבצי גיבוי ודוחות מסכמים ייכתבו אליה; אלה קבצים רגילים שאתה שולט בהם.</p>
+
+      <h3>גיבוי בענן (אופציונלי, ביוזמתך בלבד)</h3>
+      <p>אם תבחר להפעיל גיבוי, הנתונים יישלחו <strong>אך ורק</strong> ליעד שאתה מגדיר ושולט בו:</p>
+      <ul>
+        <li><strong>חשבון Google שלך</strong> דרך <code>chrome.storage.sync</code> — מנגנון הסנכרון המובנה של Chrome, המשויך לחשבון שלך. איננו צד בכך.</li>
+        <li><strong>שרת מותאם אישית</strong> בכתובת HTTPS שאתה מספק — הנתונים נשלחים לשרת שלך.</li>
+        <li><strong>שרת WebDAV</strong> בכתובת HTTPS שאתה מספק — כל גיבוי נשמר שם כקובץ חדש, כך שגיבויים קודמים נשמרים; הנתונים נשלחים לשרת שלך. שם המשתמש והסיסמה נשמרים רק במכשיר הזה ונשלחים רק לשרת הזה לצורך התחברות; הם לעולם אינם חלק מגיבוי.</li>
+      </ul>
+      <p>ניתן להגדיר <strong>הצפנת AES-256 עם סיסמה</strong>; במצב זה הנתונים מוצפנים במכשיר שלך לפני היציאה, והיעד רואה רק טקסט מוצפן. הסיסמה נשמרת מקומית בלבד ולעולם אינה נשלחת.</p>
+
+      <h3>סנכרון בין המכשירים שלך (אופציונלי, כבוי כברירת מחדל)</h3>
+      <p>אם תחבר את המכשירים שלך, כל אחד כותב את הנתונים שלו למקום שבחרת (שרת WebDAV שלך, תיקייה במחשב ששירות כמו Dropbox או Drive עשוי להעתיק בין מחשבים, או חשבון Google שלך דרך הסנכרון של Chrome) וקורא את מה שהמכשירים האחרים כתבו שם. אנחנו לא מקבלים דבר.</p>
+      <ul>
+        <li><strong>מה נשלח</strong> — לכל יום, הדומיינים עם הזמן הפעיל ומספר הביקורים, והזמן לפי שעה ביום (בסנכרון של Google רק הימים האחרונים, בלי פירוט שעות לכל אתר); איך הזמן נספר, ואם מופעל רישום האזנה ברקע, האתרים שהשמיעו צליל (שניהם לא דרך Google); התגיות וקטגוריות האתרים, עם השמות, הצבעים והציונים של הקטגוריות והציונים שקבעת לאתרים, כולל מה שהוסר ב-180 הימים האחרונים; שם המכשיר; ומזהי מכשיר אקראיים. מגבלות, תקציבים, שאר ההגדרות, יומן הביקורים, היסטוריית הפוקוס, סיסמאות ואסימונים לא נשלחים.</li>
+        <li><strong>הצפנה</strong> — הסנכרון פועל לפי הגדרת הצפנת הגיבוי. בלעדיה, מי שיכול לקרוא את המקום הזה יכול לקרוא את האתרים והזמנים. איתה התוכן מוצפן, אבל שמות הקבצים (עם מזהה מכשיר אקראי והחודש), הגדלים והזמנים נשארים גלויים.</li>
+        <li><strong>מה מגיע</strong> — נתונים מהמכשירים האחרים נשמרים גם במחשב הזה, בנפרד מהרישומים שלו, ונכללים בגיבויים לקובץ, לתיקייה, ל-WebDAV ולשרת מותאם (לא בגיבוי של Google Sync).</li>
+        <li><strong>הפסקה</strong> — ניתוק מכשיר מוחק את הקבצים שלו מהמקום הזה; נשאר קובץ קטן עם המזהה והשם שלו, שאומר שהוא הפסיק. המכשירים האחרים שומרים את ההיסטוריה שכבר קיבלו עד שתסיר אותה בהם. "מחק את כל הנתונים" מציע למחוק גם את הקבצים האלה. הסרת התוסף אינה מוחקת קבצים שכבר נכתבו שם. החרגת אתר מהמעקב עוצרת רישום חדש; ההיסטוריה הקיימת שלו ממשיכה להסתנכרן.</li>
+      </ul>
+
+      <h3>שליטה ומחיקה</h3>
+      <p>אתה שולט בכל הנתונים: ייצוא (JSON/CSV), ייבוא, מחיקה אוטומטית של נתונים
+      ישנים, או מחיקת הכל מתוך מסך ההגדרות. הסרת התוסף מוחקת את כל הנתונים המקומיים.</p>
+
+      <h3>הרשאות</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (שמירה מקומית),
+      <code>tabs</code> (זיהוי דומיין הלשונית — ללא גישה לתוכן), <code>idle</code>
+      (השהיית ספירה בחוסר פעילות), <code>alarms</code> (שמירה וגיבוי תקופתיים),
+      <code>notifications</code> (התראות). לא נדרשת הרשאת host. מי שמגבה לשרת WebDAV או לשרת מותאם משלו יכול לבחור לתת גישה לשרת הזה בלבד: Chrome שואל קודם, הגישה משמשת רק לשליחה ולהורדה של הגיבויים וקובצי הסנכרון בין המכשירים, והיא מוסרת כשמשנים או מוחקים את הכתובת. אין content scripts.</p>
+
+      <h3>חנות Chrome: שימוש מוגבל (Limited Use)</h3>
+      <p>השימוש במידע שמתקבל מ-Google APIs יעמוד ב<a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">מדיניות נתוני המשתמשים של חנות האינטרנט של Chrome</a>, כולל דרישות השימוש המוגבל (Limited Use).</p>
+      <p>הנתונים משמשים רק לתכונות שמתוארות במדיניות הזו. הם לעולם לא נמכרים, לא משמשים לפרסום או להערכת כושר אשראי, ואין לנו אפשרות לקרוא אותם.</p>
+
+      <h3>שינויים וילדים</h3>
+      <p>המוצר אינו מיועד לילדים מתחת לגיל 13 ואינו אוסף מהם נתונים ביודעין. עדכונים למדיניות זו יפורסמו בעמוד זה עם תאריך תחילה מעודכן.</p>
+    </div>
+
+    <div class="card rtl privacy-card" data-lang="ar" style="display:none" dir="rtl">
+      <h2>العربية</h2>
+      <p>TimeTrack هي إضافة متصفح تتتبع مقدار الوقت الذي تقضيه في المواقع الإلكترونية. الخصوصية هي المبدأ الأساسي للمنتج: <strong>جميع البيانات تُخزَّن محليًا على جهازك، ولا يُرسَل أي شيء إلى أي مكان</strong> — ما لم تُفعّل صراحةً نسخًا احتياطيًا، أو مزامنة بين أجهزتك، إلى مكان تتحكم به بنفسك.</p>
+
+      <h3>ما هي البيانات التي تُجمَع</h3>
+      <p>محليًا، ومحليًا فقط، تقيس الإضافة:</p>
+      <ul>
+        <li><strong>اسم النطاق</strong> للموقع النشط (مثل <code>youtube.com</code>) — <strong>وليس</strong> عنوان URL الكامل، أو معاملات الاستعلام، أو محتوى الصفحة.</li>
+        <li><strong>الوقت الفعلي</strong> وعدد الزيارات لكل نطاق، مجمَّعة حسب اليوم وساعة اليوم.</li>
+        <li><strong>كيف احتُسب الوقت</strong> — كم من وقت الموقع كان استخدامًا نشطًا أو مشاهدة أو استماعًا أو غير مؤكد. ولا يُسجَّل الصوت المشغَّل في علامات تبويب أخرى إلا إذا فعّلت ذلك.</li>
+        <li><strong>ما يعمل الآن</strong> — الموقع الذي يُحتسب في هذه اللحظة ومنذ متى، كي لا يضيع عند إغلاق المتصفح؛ وجلسة تركيز جارية؛ وقواعد الحظر الخاصة بك، بما في ذلك تغيير ينتظر السريان.</li>
+        <li><strong>سجل الزيارات (اختياري، متوقف افتراضيًا)</strong> — إذا فعّلته: وقت بدء كل زيارة لموقع ومدتها. يبقى محليًا ويمكن حذفه في أي وقت.</li>
+        <li><strong>سجل جلسات التركيز</strong> — وقت بدء كل جلسة ومدتها وهل اكتملت.</li>
+        <li><strong>إعداداتك</strong> (الأهداف، الحدود، التصنيفات، السمة، وما إلى ذلك).</li>
+        <li><strong>الإنجازات ومعرّف الجهاز</strong> — تاريخ بلوغ كل إنجاز لأول مرة، ومعرّف عشوائي لهذا التثبيت يُضمَّن في النسخ الاحتياطية ليمكن التمييز بين الأجهزة عند الاستعادة. لا يحدّد أيٌّ منهما هويتك. وتظهر أحرفه الثمانية الأولى أيضًا في أسماء ملفات النسخ المكتوبة على خادم WebDAV أو في مجلد محلي، كي يحذف كل تثبيت ملفاته فقط؛ ويبقى اسم الملف مقروءًا هناك حتى عندما يكون الملف مشفّرًا.</li>
+      </ul>
+      <p>الإضافة <strong>لا</strong> تجمع: سجل التصفح الكامل (عناوين URL)، محتوى الصفحات، العناوين، ضغطات المفاتيح، كلمات المرور، الموقع الجغرافي، أو أي معرّف شخصي.</p>
+
+      <h3>أين تُخزَّن البيانات</h3>
+      <p>تعيش جميع البيانات محليًا عبر <code>chrome.storage.local</code> داخل متصفحك. نحن لا نُشغّل أي خادم، وليس لدينا وصول إلى بياناتك، ولا نُشغّل أي تحليلات. لا تحتوي الإضافة على أي كود عن بُعد ولا تُجري أي طلبات شبكة غير إرادية (حتى أيقونات المواقع تُنشأ محليًا).</p>
+      <p>إذا اخترت مجلدًا على حاسوبك، تُكتب فيه ملفات النسخ الاحتياطي والتقارير الملخصة؛ وهي ملفات عادية تتحكم بها أنت.</p>
+
+      <h3>النسخ الاحتياطي السحابي (اختياري، بمبادرة المستخدم فقط)</h3>
+      <p>إذا فعّلت النسخ الاحتياطي، تُرسَل البيانات <strong>فقط</strong> إلى وجهة تُهيّئها وتتحكم بها بنفسك:</p>
+      <ul>
+        <li><strong>حساب Google الخاص بك</strong> عبر <code>chrome.storage.sync</code> — مزامنة Chrome المدمجة، المرتبطة بحسابك. نحن لسنا طرفًا في هذه العملية.</li>
+        <li><strong>خادم مخصص</strong> على عنوان HTTPS تُقدّمه أنت — تُرسَل البيانات إلى خادمك.</li>
+        <li><strong>خادم WebDAV</strong> على عنوان HTTPS تقدّمه — يُحفظ كل نسخ احتياطي هناك كملف جديد فتبقى النسخ السابقة؛ تُرسل البيانات إلى خادمك. يُخزَّن اسم المستخدم وكلمة المرور على هذا الجهاز فقط ويُرسلان إلى ذلك الخادم وحده لتسجيل الدخول؛ ولا يكونان أبدًا جزءًا من نسخة احتياطية.</li>
+      </ul>
+      <p>يمكنك تفعيل <strong>تشفير AES-256 بعبارة مرور</strong>؛ عندئذٍ تُشفَّر البيانات على جهازك قبل مغادرته، ولا ترى الوجهة سوى نص مشفّر. تُخزَّن عبارة المرور محليًا ولا تُنقَل أبدًا.</p>
+
+      <h3>المزامنة بين أجهزتك (اختيارية، ومتوقفة افتراضيًا)</h3>
+      <p>إذا ربطت أجهزتك، يكتب كل جهاز بياناته في مكان تختاره (خادم WebDAV الخاص بك، أو مجلد على حاسوبك قد تنسخه خدمة مثل Dropbox أو Drive بين الحواسيب، أو حسابك في Google عبر مزامنة Chrome) ويقرأ ما كتبته أجهزتك الأخرى هناك. نحن لا نستلم شيئًا.</p>
+      <ul>
+        <li><strong>ما يُرسل</strong> — لكل يوم: النطاقات مع الوقت النشط وعدد الزيارات، والوقت لكل ساعة من اليوم (عبر مزامنة Google الأيام الأخيرة فقط دون ساعات لكل موقع)؛ وكيفية احتساب ذلك الوقت، والمواقع التي شغّلت صوتًا إذا كنت تسجّل الاستماع في الخلفية (كلاهما لا يُرسل عبر Google)؛ ووسومك وفئات المواقع، مع أسماء الفئات وألوانها ودرجاتها والدرجات التي حددتها للمواقع، بما فيها ما أزلته خلال آخر 180 يومًا؛ واسم الجهاز؛ ومعرّفات أجهزة عشوائية. لا تُرسل الحدود ولا الميزانيات ولا بقية الإعدادات ولا سجل الزيارات ولا سجل التركيز ولا كلمات المرور أو الرموز.</li>
+        <li><strong>التشفير</strong> — تتبع المزامنة إعداد تشفير النسخ الاحتياطي. من دونه يستطيع من يقرأ ذلك المكان قراءة المواقع والأوقات. ومعه يكون المحتوى مشفّرًا، لكن أسماء الملفات (بمعرّف جهاز عشوائي والشهر) وأحجامها وأوقاتها تبقى ظاهرة.</li>
+        <li><strong>ما يصل</strong> — تُخزَّن بيانات أجهزتك الأخرى على هذا الحاسوب أيضًا، منفصلة عن سجلاته، وتُضمَّن في النسخ الاحتياطية إلى ملف أو مجلد أو WebDAV أو خادم مخصص (لا في نسخة مزامنة Google).</li>
+        <li><strong>الإيقاف</strong> — فصل جهاز يحذف ملفاته من ذلك المكان، ويبقى ملف صغير بمعرّفه واسمه يفيد بأنه توقف. تحتفظ أجهزتك الأخرى بالسجل الذي وصلها حتى تزيله منها. ويعرض «حذف كل البيانات» حذف تلك الملفات أيضًا. إزالة الإضافة لا تحذف الملفات المكتوبة هناك. استثناء موقع من التتبع يوقف التسجيل الجديد، ويظل سجله الموجود يُزامَن.</li>
+      </ul>
+
+      <h3>التحكم والحذف</h3>
+      <p>أنت تتحكم في جميع البيانات: التصدير (JSON/CSV)، الاستيراد، ضبط الحذف التلقائي للبيانات القديمة، أو مسح كل شيء من شاشة الإعدادات. إلغاء تثبيت الإضافة يحذف جميع البيانات المحلية.</p>
+
+      <h3>الأذونات</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (تخزين محلي)، <code>tabs</code> (قراءة نطاق التبويب النشط — بلا وصول للمحتوى)، <code>idle</code> (إيقاف العد مؤقتًا عند عدم النشاط)، <code>alarms</code> (حفظ/نسخ احتياطي دوري)، <code>notifications</code> (تنبيهات الحدود والملخصات). لا يلزم أي إذن host. إذا كنت تنسخ احتياطيًا إلى خادم WebDAV أو خادم مخصص خاص بك فيمكنك اختياريًا السماح بالوصول إلى ذلك الخادم وحده: يسألك Chrome أولًا، ويُستخدم الإذن فقط لإرسال النسخ الاحتياطية وملفات مزامنة الأجهزة وجلبها، ويُزال عند تغيير العنوان أو مسحه. لا سكربتات محتوى.</p>
+
+      <h3>متجر Chrome الإلكتروني: الاستخدام المحدود (Limited Use)</h3>
+      <p>سيلتزم استخدام المعلومات المستلمة من Google APIs بـ<a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">سياسة بيانات المستخدم في متجر Chrome الإلكتروني</a>، بما في ذلك متطلبات الاستخدام المحدود (Limited Use).</p>
+      <p>تُستخدم البيانات فقط لتوفير الميزات الموصوفة في هذه السياسة. لا تُباع أبدًا، ولا تُستخدم للإعلانات أو لتقييم الجدارة الائتمانية، ولا يمكننا قراءتها.</p>
+
+      <h3>التغييرات والقُصَّر</h3>
+      <p>المنتج غير موجَّه للأطفال دون سن 13 عامًا ولا يجمع بياناتهم عن علم. ستُنشَر تحديثات هذه السياسة على هذه الصفحة بتاريخ سريان مُحدَّث.</p>
+    </div>
+
+    <div class="card privacy-card" data-lang="ru" style="display:none">
+      <h2>Русский</h2>
+      <p>TimeTrack — это расширение браузера, которое отслеживает, сколько времени вы проводите на веб-сайтах. Приватность — ключевой принцип продукта: <strong>все данные хранятся локально на вашем устройстве, и ничего никуда не отправляется</strong> — если только вы явно не включите резервное копирование или синхронизацию между своими устройствами в место, которое контролируете сами.</p>
+
+      <h3>Какие данные собираются</h3>
+      <p>Локально и только локально расширение измеряет:</p>
+      <ul>
+        <li><strong>Доменное имя</strong> активного сайта (например, <code>youtube.com</code>) — <strong>не</strong> полный URL, параметры запроса или содержимое страницы.</li>
+        <li><strong>Активное время</strong> и количество визитов по каждому домену, сгруппированные по дням и часам суток.</li>
+        <li><strong>Как посчитано время</strong> — сколько времени на сайте было активным использованием, просмотром или прослушиванием, а сколько неясно. Звук в других вкладках записывается, только если вы это включите.</li>
+        <li><strong>Что происходит сейчас</strong> — сайт, который учитывается в данный момент, и с какого времени, чтобы закрытие браузера его не потеряло; текущая сессия фокусировки; ваши правила блокировки, включая изменение, ожидающее вступления в силу.</li>
+        <li><strong>Журнал визитов (опционально, по умолчанию выключен)</strong> — если включить: время начала и длительность каждого визита на сайт. Остаётся локально и может быть удалён в любой момент.</li>
+        <li><strong>История сессий фокусировки</strong> — когда началась каждая сессия, сколько длилась и была ли завершена.</li>
+        <li><strong>Ваши настройки</strong> (цели, лимиты, категории, тема оформления и т. д.).</li>
+        <li><strong>Достижения и идентификатор устройства</strong> — дата первого достижения каждой отметки и случайный идентификатор этой установки, который попадает в копии, чтобы при восстановлении различать устройства. Ни то, ни другое не идентифицирует вас. Первые восемь его символов также входят в имена файлов копий, записываемых на сервер WebDAV или в локальную папку, чтобы каждая установка удаляла только свои файлы; имя файла видно там, даже если сам файл зашифрован.</li>
+      </ul>
+      <p>Расширение <strong>не</strong> собирает: полную историю браузера (URL-адреса), содержимое страниц, заголовки, нажатия клавиш, пароли, местоположение или какие-либо личные идентификаторы.</p>
+
+      <h3>Где хранятся данные</h3>
+      <p>Все данные хранятся локально через <code>chrome.storage.local</code> внутри вашего браузера. Мы не эксплуатируем никакой сервер, не имеем доступа к вашим данным и не используем никакую аналитику. Расширение не содержит удалённого кода и не выполняет непроизвольных сетевых запросов (даже иконки сайтов генерируются локально).</p>
+      <p>Если вы выберете папку на компьютере, туда будут записываться файлы копий и сводные отчёты; это обычные файлы, которыми вы управляете.</p>
+
+      <h3>Облачное резервное копирование (опционально, только по инициативе пользователя)</h3>
+      <p>Если вы включите резервное копирование, данные отправляются <strong>только</strong> на цель, которую вы сами настраиваете и контролируете:</p>
+      <ul>
+        <li><strong>Ваш аккаунт Google</strong> через <code>chrome.storage.sync</code> — встроенную синхронизацию Chrome, привязанную к вашему аккаунту. Мы не являемся стороной этого процесса.</li>
+        <li><strong>Собственный сервер</strong> по указанному вами адресу <code>HTTPS</code> — данные отправляются на ваш сервер.</li>
+        <li><strong>Сервер WebDAV</strong> по HTTPS-адресу, который вы укажете — каждая копия сохраняется там новым файлом, поэтому прежние остаются; данные уходят на ваш сервер. Логин и пароль хранятся только на этом устройстве и отправляются только на этот сервер для входа; они никогда не входят в резервную копию.</li>
+      </ul>
+      <p>Вы можете включить <strong>шифрование AES-256 по парольной фразе</strong>; в этом случае данные шифруются на вашем устройстве перед отправкой, и цель резервного копирования видит только зашифрованный текст. Парольная фраза хранится локально и никогда не передаётся.</p>
+
+      <h3>Синхронизация между вашими устройствами (по желанию, по умолчанию выключена)</h3>
+      <p>Если вы соедините свои устройства, каждое записывает свои данные в выбранное вами место (ваш сервер WebDAV, папка на компьютере, которую Dropbox, Drive или похожий сервис может копировать между компьютерами, или ваш аккаунт Google через синхронизацию Chrome) и читает то, что там записали другие ваши устройства. Мы ничего не получаем.</p>
+      <ul>
+        <li><strong>Что отправляется</strong> — за каждый день — домены с активным временем и числом визитов и время по часам суток (через синхронизацию Google только последние дни, без часов по сайтам); как это время посчитано и, если вы записываете фоновое прослушивание, сайты, где звучал звук (и то и другое — не через Google); ваши метки и категории сайтов с названиями, цветами и оценками категорий и заданными вами оценками сайтов, включая удалённое за последние 180 дней; имя устройства и случайные идентификаторы устройств. Лимиты, бюджеты, прочие настройки, журнал визитов, история фокуса, пароли и токены не отправляются.</li>
+        <li><strong>Шифрование</strong> — синхронизация следует настройке шифрования резервных копий. Без него любой, кто может читать это место, может прочитать сайты и время. С ним содержимое зашифровано, но имена файлов (со случайным идентификатором устройства и месяцем), размеры и время остаются видны.</li>
+        <li><strong>Что приходит</strong> — данные других ваших устройств тоже хранятся на этом компьютере отдельно от его записей и входят в копии в файл, папку, WebDAV и на собственный сервер (но не в копию через синхронизацию Google).</li>
+        <li><strong>Прекращение</strong> — отключение устройства удаляет его файлы из этого места; остаётся небольшой файл с его идентификатором и именем о том, что оно прекратило синхронизацию. Другие устройства хранят уже полученную историю, пока вы не удалите её на них. «Удалить все данные» предлагает удалить и эти файлы. Удаление расширения не удаляет уже записанные там файлы. Исключение сайта из учёта прекращает новые записи; уже накопленная история продолжает синхронизироваться.</li>
+      </ul>
+
+      <h3>Контроль и удаление</h3>
+      <p>Вы полностью контролируете свои данные: можете экспортировать их (JSON/CSV), импортировать, настроить автоматическое удаление старых данных или удалить всё с экрана Настроек. Удаление расширения удаляет все локальные данные.</p>
+
+      <h3>Разрешения</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (локальное хранилище), <code>tabs</code> (чтение домена активной вкладки — без доступа к содержимому), <code>idle</code> (приостановка учёта при бездействии), <code>alarms</code> (периодическое сохранение и резервное копирование), <code>notifications</code> (оповещения о лимитах и сводки). Разрешения на хосты не требуются. Если вы копируете данные на свой сервер WebDAV или свой адрес, вы можете по желанию разрешить доступ только к этому серверу: Chrome сначала спросит вас, доступ используется лишь для отправки и получения копий и файлов синхронизации устройств и отзывается, когда вы меняете или удаляете адрес. Без content scripts.</p>
+
+      <h3>Chrome Web Store: ограниченное использование (Limited Use)</h3>
+      <p>Использование информации, полученной от Google APIs, будет соответствовать <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Политике Chrome Web Store в отношении пользовательских данных</a>, включая требования об ограниченном использовании (Limited Use).</p>
+      <p>Данные используются только для работы функций, описанных в этой политике. Они никогда не продаются, не используются для рекламы или оценки кредитоспособности, и мы не можем их прочитать.</p>
+
+      <h3>Изменения и дети</h3>
+      <p>Продукт не предназначен для детей младше 13 лет и сознательно не собирает их данные. Обновления этой политики будут публиковаться на этой странице с указанием новой даты вступления в силу.</p>
+    </div>
+
+    <div class="card privacy-card" data-lang="es" style="display:none">
+      <h2>Español</h2>
+      <p>TimeTrack es una extensión de navegador que registra cuánto tiempo dedica a los sitios web. La privacidad es el principio fundamental del producto: <strong>todos los datos se almacenan localmente en su dispositivo y no se envía nada a ningún lugar</strong>, a menos que active explícitamente una copia de seguridad, o la sincronización entre sus dispositivos, hacia un lugar que usted controle.</p>
+
+      <h3>Qué datos se recopilan</h3>
+      <p>De forma local, y solo local, la extensión mide:</p>
+      <ul>
+        <li>El <strong>nombre de dominio</strong> del sitio activo (por ejemplo, <code>youtube.com</code>) — <strong>no</strong> la URL completa, los parámetros de consulta ni el contenido de la página.</li>
+        <li><strong>Tiempo activo</strong> y número de visitas por dominio, agrupados por día y por hora del día.</li>
+        <li><strong>Cómo se contó el tiempo</strong> — qué parte del tiempo de un sitio fue uso activo, ver o escuchar, o dudosa. El sonido de otras pestañas solo se registra si usted lo activa.</li>
+        <li><strong>Lo que está en marcha</strong> — el sitio que se está contando en este momento y desde cuándo, para no perderlo al cerrar el navegador; una sesión de enfoque en curso; y sus reglas de bloqueo, incluido un cambio pendiente de aplicarse.</li>
+        <li><strong>Registro de visitas (opcional, desactivado por defecto)</strong> — si lo activa: la hora de inicio y la duración de cada visita a un sitio. Permanece local y puede eliminarse en cualquier momento.</li>
+        <li><strong>Historial de sesiones de enfoque</strong> — cuándo empezó cada sesión, cuánto duró y si se completó.</li>
+        <li><strong>Su configuración</strong> (objetivos, límites, categorías, tema, etc.).</li>
+        <li><strong>Logros e identificador de dispositivo</strong> — la fecha en que se alcanzó cada hito por primera vez y un identificador aleatorio de esta instalación que viaja dentro de las copias para distinguir dispositivos al restaurar. Ninguno de los dos te identifica. Sus ocho primeros caracteres forman parte además del nombre de las copias escritas en un servidor WebDAV o en una carpeta local, para que cada instalación borre solo sus propios archivos; el nombre se puede leer allí aunque el archivo esté cifrado.</li>
+      </ul>
+      <p>La extensión <strong>no</strong> recopila: historial de navegación completo (URL), contenido de las páginas, títulos, pulsaciones de teclado, contraseñas, ubicación ni ningún identificador personal.</p>
+
+      <h3>Dónde se almacenan los datos</h3>
+      <p>Todos los datos residen localmente mediante <code>chrome.storage.local</code> dentro de su navegador. No operamos ningún servidor, no tenemos acceso a sus datos y no ejecutamos ningún tipo de analítica. La extensión no contiene código remoto y no realiza solicitudes de red involuntarias (incluso los iconos de los sitios se generan localmente).</p>
+      <p>Si eliges una carpeta de tu equipo, allí se escriben archivos de copia e informes resumen; son archivos normales que tú controlas.</p>
+
+      <h3>Copia de seguridad en la nube (opcional, solo por iniciativa del usuario)</h3>
+      <p>Si activa la copia de seguridad, los datos se envían <strong>únicamente</strong> al destino que usted configure y controle:</p>
+      <ul>
+        <li><strong>Su cuenta de Google</strong> mediante <code>chrome.storage.sync</code> — la sincronización integrada de Chrome, vinculada a su cuenta. No somos parte de este proceso.</li>
+        <li><strong>Un servidor personalizado</strong> en una URL <code>HTTPS</code> que usted proporcione — los datos se envían a su servidor.</li>
+        <li><strong>Un servidor WebDAV</strong> en una dirección HTTPS que tú indicas: cada copia es allí un archivo nuevo, así que se conservan las anteriores; los datos van a tu servidor. El usuario y la contraseña se guardan solo en este dispositivo y se envían únicamente a ese servidor para iniciar sesión; nunca forman parte de una copia.</li>
+      </ul>
+      <p>Puede activar el <strong>cifrado mediante frase de contraseña AES-256</strong>; en ese caso, los datos se cifran en su dispositivo antes de salir, y el destino solo recibe texto cifrado. La frase de contraseña se almacena localmente y nunca se transmite.</p>
+
+      <h3>Sincronización entre tus dispositivos (opcional, desactivada por defecto)</h3>
+      <p>Si conectas tus dispositivos, cada uno escribe sus datos en el lugar que elijas (tu servidor WebDAV, una carpeta de tu ordenador que un servicio como Dropbox o Drive puede copiar entre ordenadores, o tu cuenta de Google mediante la sincronización de Chrome) y lee lo que los demás escribieron allí. Nosotros no recibimos nada.</p>
+      <ul>
+        <li><strong>Qué se envía</strong> — de cada día, los dominios con su tiempo activo y número de visitas, y el tiempo por hora del día (con la sincronización de Google solo los días recientes, sin horas por sitio); cómo se contó ese tiempo y, si registras la escucha en segundo plano, los sitios que reprodujeron sonido (ninguno de los dos por Google); tus etiquetas y categorías de sitios, con los nombres, colores y puntuaciones de las categorías y las puntuaciones que pusiste a sitios, incluido lo que quitaste en los últimos 180 días; el nombre del dispositivo e identificadores aleatorios de dispositivo. No se envían los límites, los presupuestos, otros ajustes, el registro de visitas, el historial de concentración, contraseñas ni tokens.</li>
+        <li><strong>Cifrado</strong> — la sincronización sigue el ajuste de cifrado de las copias. Sin él, quien pueda leer ese lugar puede leer los sitios y los tiempos. Con él el contenido va cifrado, pero los nombres de archivo (con un identificador aleatorio de dispositivo y el mes), los tamaños y las horas siguen visibles.</li>
+        <li><strong>Qué llega</strong> — los datos de tus otros dispositivos se guardan también en este ordenador, separados de sus propios registros, y se incluyen en las copias a archivo, carpeta, WebDAV y servidor personalizado (no en la copia de la sincronización de Google).</li>
+        <li><strong>Cómo dejarlo</strong> — al desconectar un dispositivo se borran sus archivos de ese lugar; queda un archivo pequeño con su identificador y nombre que indica que dejó de sincronizar. Tus otros dispositivos conservan el historial ya recibido hasta que lo quites en ellos. «Borrar todos los datos» ofrece borrar también esos archivos. Desinstalar no borra los archivos ya escritos allí. Excluir un sitio del seguimiento detiene los registros nuevos; su historial existente se sigue sincronizando.</li>
+      </ul>
+
+      <h3>Control y eliminación</h3>
+      <p>Usted controla todos los datos: puede exportarlos (JSON/CSV), importarlos, configurar la eliminación automática de datos antiguos o borrarlo todo desde la pantalla de Configuración. Al desinstalar la extensión se eliminan todos los datos locales.</p>
+
+      <h3>Permisos</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (almacenamiento local), <code>tabs</code> (leer el dominio de la pestaña activa — sin acceso al contenido), <code>idle</code> (pausar el conteo cuando está inactivo), <code>alarms</code> (guardado periódico y copia de seguridad), <code>notifications</code> (alertas de límites y resúmenes). No se exige ningún permiso de host. Si haces copias en tu propio servidor WebDAV o personalizado, puedes permitir opcionalmente el acceso a ese único servidor: Chrome te pregunta antes, el acceso se usa solo para enviar y descargar tus copias y los archivos de sincronización y se retira al cambiar o borrar la dirección. Sin scripts de contenido.</p>
+
+      <h3>Chrome Web Store: uso limitado (Limited Use)</h3>
+      <p>El uso de la información recibida de las API de Google cumplirá la <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Política de Datos de Usuario de Chrome Web Store</a>, incluidos los requisitos de uso limitado (Limited Use).</p>
+      <p>Los datos se usan únicamente para ofrecer las funciones descritas en esta política. Nunca se venden, no se usan para publicidad ni para evaluar la solvencia, y no podemos leerlos.</p>
+
+      <h3>Cambios y menores de edad</h3>
+      <p>El producto no está dirigido a menores de 13 años y no recopila conscientemente sus datos. Las actualizaciones de esta política se publicarán en esta página con una fecha de vigencia revisada.</p>
+    </div>
+
+    <div class="card privacy-card" data-lang="fr" style="display:none">
+      <h2>Français</h2>
+      <p>TimeTrack est une extension de navigateur qui mesure le temps que vous passez sur les sites web. La confidentialité est le principe fondamental du produit : <strong>toutes les données sont stockées localement sur votre appareil, et rien n'est envoyé nulle part</strong> — sauf si vous activez explicitement une sauvegarde, ou la synchronisation entre vos appareils, vers un endroit que vous contrôlez.</p>
+
+      <h3>Quelles données sont collectées</h3>
+      <p>Localement, et uniquement localement, l'extension mesure :</p>
+      <ul>
+        <li>Le <strong>nom de domaine</strong> du site actif (par exemple <code>youtube.com</code>) — <strong>pas</strong> l'URL complète, les paramètres de requête, ni le contenu de la page.</li>
+        <li>Le <strong>temps actif</strong> et le nombre de visites par domaine, ventilés par jour et par heure de la journée.</li>
+        <li><strong>Comment le temps a été compté</strong> — quelle part du temps d'un site était une utilisation active, du visionnage ou de l'écoute, ou incertaine. Le son des autres onglets n'est enregistré que si vous l'activez.</li>
+        <li><strong>Ce qui est en cours</strong> — le site compté en ce moment et depuis quand, pour ne pas le perdre à la fermeture du navigateur ; une session de concentration en cours ; et vos règles de blocage, y compris une modification en attente.</li>
+        <li><strong>Journal des visites (optionnel, désactivé par défaut)</strong> — si vous l’activez : l’heure de début et la durée de chaque visite d’un site. Il reste local et peut être supprimé à tout moment.</li>
+        <li><strong>Historique des sessions de concentration</strong> — quand chaque session a commencé, sa durée et si elle est allée à son terme.</li>
+        <li><strong>Vos paramètres</strong> (objectifs, limites, catégories, thème, etc.).</li>
+        <li><strong>Réussites et identifiant d'appareil</strong> — la date à laquelle chaque étape a été atteinte pour la première fois, et un identifiant aléatoire de cette installation qui voyage dans les sauvegardes pour distinguer les appareils lors d'une restauration. Aucun des deux ne vous identifie. Ses huit premiers caractères figurent aussi dans le nom des sauvegardes écrites sur un serveur WebDAV ou dans un dossier local, afin que chaque installation ne supprime que ses propres fichiers ; ce nom reste lisible à cet endroit même si le fichier est chiffré.</li>
+      </ul>
+      <p>L'extension ne collecte <strong>pas</strong> : l'historique de navigation complet (URL), le contenu des pages, les titres, les frappes clavier, les mots de passe, la localisation, ni aucun identifiant personnel.</p>
+
+      <h3>Où les données sont stockées</h3>
+      <p>Toutes les données résident localement via <code>chrome.storage.local</code>, dans votre navigateur. Nous n'exploitons aucun serveur, n'avons aucun accès à vos données et n'utilisons aucun outil d'analyse. L'extension ne contient aucun code distant et n'effectue aucune requête réseau involontaire (même les icônes de site sont générées localement).</p>
+      <p>Si vous choisissez un dossier sur votre ordinateur, les fichiers de sauvegarde et les rapports de synthèse y sont écrits ; ce sont des fichiers ordinaires que vous contrôlez.</p>
+
+      <h3>Sauvegarde cloud (optionnelle, à l'initiative de l'utilisateur uniquement)</h3>
+      <p>Si vous activez la sauvegarde, les données ne sont envoyées <strong>qu'</strong>à une destination que vous configurez et contrôlez :</p>
+      <ul>
+        <li><strong>Votre compte Google</strong> via <code>chrome.storage.sync</code> — la synchronisation intégrée de Chrome, liée à votre compte. Nous n'intervenons à aucun moment dans ce processus.</li>
+        <li><strong>Un serveur personnalisé</strong>, à une URL HTTPS que vous fournissez — les données sont envoyées vers votre serveur.</li>
+        <li><strong>Un serveur WebDAV</strong> à une adresse HTTPS que vous fournissez : chaque sauvegarde y est un nouveau fichier, donc les précédentes sont conservées ; les données vont vers votre serveur. L'identifiant et le mot de passe restent sur cet appareil et ne sont envoyés qu'à ce serveur pour se connecter ; ils ne font jamais partie d'une sauvegarde.</li>
+      </ul>
+      <p>Vous pouvez activer le <strong>chiffrement par phrase secrète AES-256</strong> ; les données sont alors chiffrées sur votre appareil avant leur envoi, et la destination ne reçoit que du texte chiffré. La phrase secrète est stockée localement et n'est jamais transmise.</p>
+
+      <h3>Synchronisation entre vos appareils (facultative, désactivée par défaut)</h3>
+      <p>Si vous connectez vos appareils, chacun écrit ses données à l'endroit de votre choix (votre serveur WebDAV, un dossier de votre ordinateur qu'un service comme Dropbox ou Drive peut copier d'un ordinateur à l'autre, ou votre compte Google via la synchronisation de Chrome) et lit ce que les autres y ont écrit. Nous ne recevons rien.</p>
+      <ul>
+        <li><strong>Ce qui est envoyé</strong> — pour chaque jour, les domaines avec leur temps actif et leur nombre de visites, et le temps par heure de la journée (avec la synchronisation Google, seulement les jours récents, sans heures par site) ; comment ce temps a été compté et, si vous enregistrez l'écoute en arrière-plan, les sites qui ont émis du son (ni l'un ni l'autre par Google) ; vos étiquettes et catégories de sites, avec les noms, couleurs et scores des catégories et les scores que vous avez donnés à des sites, y compris ce que vous avez retiré ces 180 derniers jours ; le nom de l'appareil et des identifiants d'appareil aléatoires. Les limites, budgets, autres réglages, journal des visites, historique de concentration, mots de passe et jetons ne sont pas envoyés.</li>
+        <li><strong>Chiffrement</strong> — la synchronisation suit le réglage de chiffrement des sauvegardes. Sans lui, quiconque peut lire cet endroit peut lire les sites et les temps. Avec lui, le contenu est chiffré, mais les noms de fichiers (avec un identifiant d'appareil aléatoire et le mois), les tailles et les heures restent visibles.</li>
+        <li><strong>Ce qui arrive</strong> — les données de vos autres appareils sont aussi conservées sur cet ordinateur, à part de ses propres relevés, et figurent dans les sauvegardes vers un fichier, un dossier, WebDAV ou un serveur personnalisé (pas dans la sauvegarde par la synchronisation Google).</li>
+        <li><strong>Arrêter</strong> — déconnecter un appareil supprime ses fichiers de cet endroit ; il reste un petit fichier avec son identifiant et son nom indiquant qu'il a arrêté. Vos autres appareils gardent l'historique déjà reçu jusqu'à ce que vous l'y retiriez. « Supprimer toutes les données » propose de supprimer aussi ces fichiers. La désinstallation ne supprime pas les fichiers déjà écrits là-bas. Exclure un site du suivi arrête les nouveaux relevés ; son historique existant reste synchronisé.</li>
+      </ul>
+
+      <h3>Contrôle et suppression</h3>
+      <p>Vous contrôlez l'ensemble des données : exportez-les (JSON/CSV), importez-en, configurez la suppression automatique des anciennes données, ou effacez tout depuis l'écran des Paramètres. La désinstallation de l'extension supprime toutes les données locales.</p>
+
+      <h3>Permissions</h3>
+      <p><code>storage</code>/<code>unlimitedStorage</code> (stockage local), <code>tabs</code> (lecture du domaine de l'onglet actif — sans accès au contenu), <code>idle</code> (mise en pause du comptage en cas d'inactivité), <code>alarms</code> (enregistrement et sauvegarde périodiques), <code>notifications</code> (alertes de limite et résumés). Aucune permission host n'est exigée. Si vous sauvegardez sur votre propre serveur WebDAV ou personnalisé, vous pouvez autoriser en option l'accès à ce seul serveur : Chrome vous le demande d'abord, l'accès ne sert qu'à envoyer et récupérer vos sauvegardes et les fichiers de synchronisation et il est retiré quand vous modifiez ou effacez l'adresse. Aucun script de contenu.</p>
+
+      <h3>Chrome Web Store : utilisation limitée (Limited Use)</h3>
+      <p>L'utilisation des informations reçues des API Google respectera le <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Règlement du Chrome Web Store sur les données utilisateur</a>, y compris les exigences d'utilisation limitée (Limited Use).</p>
+      <p>Les données servent uniquement à fournir les fonctionnalités décrites dans cette politique. Elles ne sont jamais vendues, ne servent ni à la publicité ni à évaluer la solvabilité, et nous ne pouvons pas les lire.</p>
+
+      <h3>Modifications et mineurs</h3>
+      <p>Le produit ne s'adresse pas aux enfants de moins de 13 ans et ne collecte pas sciemment leurs données. Les mises à jour de cette politique seront publiées sur cette page avec une date d'entrée en vigueur révisée.</p>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p data-t="footerText">TimeTrack — מעקב זמן גלישה שמכבד פרטיות ושומר הכול מקומית.</p>
+    <p style="margin-top:6px">
+      <a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> ·
+      <a href="https://github.com/DrummingBird1/timetrack-extension/releases">Releases</a> ·
+      <a href="https://github.com/DrummingBird1/timetrack-extension/issues">Issues</a> ·
+      <a href="privacy.html" data-t="navPrivacy">פרטיות</a> ·
+      <a href="changelog.html" data-t="navChangelog">יומן שינויים</a>
+    </p>
+    <p style="margin-top:6px"><span data-t="madeBy">נוצר על ידי Solvaris</span> · <a id="madeByLink" href="https://solvaris-website.pages.dev/he/" data-t="madeByMore">עוד משחקים, תוספים וכלים</a></p>
+  </footer>
+
+</div>
+
+<script>
+  var PAGE_LANG = document.documentElement.getAttribute('data-page-lang') === 'he' ? 'he' : 'en';
+  var SHOTS = ['01-overview.jpg', '02-site-detail.jpg', '03-insights.jpg', '04-popup.jpg', '05-time-limit.jpg'];
+  var SHOT_DIRS = { en: 'en/', he: 'he/', ar: 'ar/', ru: 'ru/', es: 'es/', fr: 'fr/' };
+  var STR = {
+    en: {
+      navFeatures: 'Features', navPrivacy: 'Privacy',
+      heroTitle: 'Know where your time actually goes.',
+      heroSubtitle: "TimeTrack measures your browsing time right in your browser, watching included — deep analytics, limits that can block, focus mode, sync across your computers and backups you control, with everything stored locally by default.",
+      ctaStore: 'Add to Chrome', ctaGithub: 'View on GitHub', ctaRelease: 'Download latest release',
+      heroNote: 'Free & open source · No account required · Nothing leaves your device unless you choose',
+      featuresTitle: "Everything you need, nothing you don't",
+      featuresSub: 'Local-first by design — deep analytics without giving up your privacy.',
+      feat1Title: "Focus and limits that stop",
+      feat1Body: "Pomodoro sessions, limits that can close a site when its time is up, and blocked hours — by site, category or tag.",
+      feat2Title: 'Deep insights',
+      feat2Body: "A weekday × hour heatmap, a 0–100 focus score, tags with weekly budgets, achievements, plain-language insights, and weekly or monthly reports.",
+      feat3Title: 'Local-first privacy',
+      feat3Body: "All data stays on your device unless you turn on backup or sync. No analytics, no third-party trackers, no remote code — ever.",
+      feat4Title: "Backups and sync you control",
+      feat4Body: "Back up to Google, your own HTTPS or WebDAV server, or a folder, with optional AES-256 encryption. Or sync your own computers through WebDAV, a shared folder or Google sync, so limits and goals count the total.",
+      langsTitle: 'Speaks your language',
+      langsBody: 'The full interface — dashboard, popup, focus mode — switches live between six languages.',
+      privacyTitle: 'Privacy policy',
+      privacySub: "The short version: nothing leaves your device unless you turn on a backup or device sync that you control.",
+      footerText: 'TimeTrack — a privacy-first, local-first browsing-time tracker.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Changelog",
+      shotsTitle: "See it in action", shotsSub: "Real screenshots from the extension, in the language you picked.",
+      shot1: "Overview", shot2: "One site in detail", shot3: "Insights", shot4: "The toolbar popup", shot5: "A time limit that closes the site",
+      supportTitle: "Support TimeTrack", supportBody: "TimeTrack is free and has no ads. If it helps you, a small donation keeps it going.", supportProject: "TimeTrack on the Solvaris site", privacyPage: "The full policy on its own page",
+    },
+    he: {
+      navFeatures: 'תכונות', navPrivacy: 'פרטיות',
+      heroTitle: 'דעו לאן הזמן שלכם באמת הולך.',
+      heroSubtitle: "TimeTrack מודד את זמן הגלישה שלך ישירות בדפדפן, כולל צפייה — פילוח מעמיק, מגבלות שיכולות לחסום, מצב פוקוס, סנכרון בין המחשבים שלך וגיבוי בשליטתך, כשהכול נשמר מקומית כברירת מחדל.",
+      ctaStore: 'הוספה ל-Chrome', ctaGithub: 'צפו ב-GitHub', ctaRelease: 'הורידו את הגרסה האחרונה',
+      heroNote: 'חינמי ובקוד פתוח · לא נדרש חשבון · שום דבר לא יוצא מהמכשיר אלא אם תבחרו',
+      featuresTitle: 'כל מה שצריך, שום דבר מיותר',
+      featuresSub: 'מקומי-קודם מטבעו — פילוח מעמיק בלי לוותר על הפרטיות.',
+      feat1Title: "פוקוס ומגבלות שעוצרות",
+      feat1Body: "סשני פומודורו, מגבלות שיכולות לסגור אתר כשהזמן שלו נגמר, ושעות חסומות — לפי אתר, קטגוריה או תגית.",
+      feat2Title: 'תובנות מעמיקות',
+      feat2Body: "מפת חום של ימים ושעות, ציון פוקוס 0–100, תגיות עם תקציבים שבועיים, הישגים, תובנות בשפה פשוטה ודוחות שבועיים או חודשיים.",
+      feat3Title: 'פרטיות מקומית קודם',
+      feat3Body: "כל הנתונים נשארים במכשיר שלך אלא אם תפעילו גיבוי או סנכרון. ללא אנליטיקס, ללא מעקב צד-שלישי, ללא קוד מרוחק — לעולם.",
+      feat4Title: "גיבוי וסנכרון בשליטתך",
+      feat4Body: "גבו ל-Google, לשרת HTTPS או WebDAV משלכם או לתיקייה, עם הצפנת AES-256 אופציונלית. או סנכרנו בין המחשבים שלכם דרך WebDAV, תיקייה משותפת או Google Sync, כך שמגבלות ויעדים מחשבים את הסכום.",
+      langsTitle: 'מדבר בשפה שלך',
+      langsBody: 'כל הממשק — לוח הבקרה, החלון המהיר, מצב הפוקוס — עובר בין שש שפות באופן חי.',
+      privacyTitle: 'מדיניות פרטיות',
+      privacySub: 'בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי או סנכרון בין מכשירים שאתם שולטים בהם.',
+      footerText: 'TimeTrack — מעקב זמן גלישה שמכבד פרטיות ושומר הכול מקומית.',
+      madeBy: 'נוצר על ידי Solvaris', madeByMore: 'עוד משחקים, תוספים וכלים',
+      navChangelog: "יומן שינויים",
+      shotsTitle: "ככה זה נראה", shotsSub: "צילומי מסך אמיתיים מהתוסף, בשפה שבחרתם.",
+      shot1: "סקירה", shot2: "אתר אחד לעומק", shot3: "תובנות", shot4: "החלון הקופץ בסרגל הכלים", shot5: "מגבלת זמן שסוגרת את האתר",
+      supportTitle: "תמכו ב־TimeTrack", supportBody: "TimeTrack חינמי ובלי פרסומות. אם הוא עוזר לכם, תרומה קטנה עוזרת להמשיך לפתח אותו.", supportProject: "TimeTrack באתר Solvaris", privacyPage: "המדיניות המלאה בעמוד נפרד",
+    },
+    ar: {
+      navFeatures: 'الميزات', navPrivacy: 'الخصوصية',
+      heroTitle: 'اعرف إلى أين يذهب وقتك فعلًا.',
+      heroSubtitle: "يقيس TimeTrack وقت تصفحك مباشرةً في المتصفح، بما فيه المشاهدة — تحليلات معمّقة وحدود يمكنها الحظر ووضع تركيز ومزامنة بين حواسيبك ونسخ احتياطي بإشرافك، وكل شيء محفوظ محليًا افتراضيًا.",
+      ctaStore: 'أضِف إلى Chrome', ctaGithub: 'عرض على GitHub', ctaRelease: 'تنزيل أحدث إصدار',
+      heroNote: 'مجاني ومفتوح المصدر · لا يتطلب حسابًا · لا شيء يغادر جهازك ما لم تختر ذلك',
+      featuresTitle: 'كل ما تحتاجه، ولا شيء زائد',
+      featuresSub: 'مصمَّم ليكون محليًا أولًا — تحليلات متعمقة دون التنازل عن خصوصيتك.',
+      feat1Title: "تركيز وحدود توقف فعلًا",
+      feat1Body: "جلسات بومودورو، وحدود يمكنها إغلاق الموقع عند انتهاء وقته، وساعات محظورة — حسب الموقع أو التصنيف أو الوسم.",
+      feat2Title: 'تحليلات متعمقة',
+      feat2Body: "خريطة حرارية للأيام والساعات، ودرجة تركيز من 0 إلى 100، ووسوم بميزانيات أسبوعية، وإنجازات، ورؤى بلغة بسيطة، وتقارير أسبوعية أو شهرية.",
+      feat3Title: 'خصوصية محلية أولًا',
+      feat3Body: "تبقى جميع البيانات على جهازك ما لم تُفعّل النسخ الاحتياطي أو المزامنة. بلا تحليلات، بلا تتبع من طرف ثالث، بلا كود عن بُعد — أبدًا.",
+      feat4Title: "نسخ احتياطي ومزامنة بإشرافك",
+      feat4Body: "انسخ احتياطيًا إلى Google أو إلى خادم HTTPS أو WebDAV خاص بك أو إلى مجلد، مع تشفير AES-256 اختياري. أو زامن حواسيبك عبر WebDAV أو مجلد مشترك أو مزامنة Google، فتحتسب الحدود والأهداف المجموع.",
+      langsTitle: 'يتحدث لغتك',
+      langsBody: 'الواجهة بأكملها — لوحة التحكم، النافذة المنبثقة، وضع التركيز — تتبدّل مباشرةً بين ست لغات.',
+      privacyTitle: 'سياسة الخصوصية',
+      privacySub: 'باختصار: لا شيء يغادر جهازك ما لم تُفعّل نسخًا احتياطيًا أو مزامنة أجهزة تتحكم بها بنفسك.',
+      footerText: 'TimeTrack — متتبع لوقت التصفح يضع الخصوصية والعمل المحلي أولًا.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "سجل التغييرات",
+      shotsTitle: "شاهده أثناء العمل", shotsSub: "لقطات شاشة حقيقية من الإضافة باللغة التي اخترتها.",
+      shot1: "نظرة عامة", shot2: "موقع واحد بالتفصيل", shot3: "رؤى", shot4: "النافذة المنبثقة في شريط الأدوات", shot5: "حد زمني يغلق الموقع",
+      supportTitle: "ادعم TimeTrack", supportBody: "TimeTrack مجاني وبلا إعلانات. إن كان يفيدك، فإن تبرعًا صغيرًا يساعد على استمراره.", supportProject: "TimeTrack على موقع Solvaris", privacyPage: "السياسة الكاملة في صفحة مستقلة",
+    },
+    ru: {
+      navFeatures: 'Возможности', navPrivacy: 'Приватность',
+      heroTitle: 'Узнайте, куда на самом деле уходит ваше время.',
+      heroSubtitle: "TimeTrack измеряет ваше время прямо в браузере, включая просмотр, — глубокая аналитика, лимиты с блокировкой, режим фокуса, синхронизация между компьютерами и резервные копии под вашим контролем; по умолчанию всё хранится локально.",
+      ctaStore: 'Установить в Chrome', ctaGithub: 'Смотреть на GitHub', ctaRelease: 'Скачать последний релиз',
+      heroNote: 'Бесплатно и с открытым исходным кодом · Аккаунт не требуется · Ничего не покидает ваше устройство без вашего выбора',
+      featuresTitle: "Всё, что нужно, и ничего лишнего",
+      featuresSub: 'Локально по умолчанию — глубокая аналитика без ущерба для вашей приватности.',
+      feat1Title: "Фокус и лимиты, которые останавливают",
+      feat1Body: "Сессии Pomodoro, лимиты, которые могут закрыть сайт, когда время вышло, и часы блокировки — по сайту, категории или тегу.",
+      feat2Title: 'Глубокая аналитика',
+      feat2Body: "Тепловая карта «день × час», оценка фокуса 0–100, теги с недельными бюджетами, достижения, выводы простым языком и еженедельные или ежемесячные отчёты.",
+      feat3Title: 'Приватность и локальное хранение',
+      feat3Body: "Все данные остаются на вашем устройстве, пока вы не включите копирование или синхронизацию. Никакой аналитики, сторонних трекеров и удалённого кода — никогда.",
+      feat4Title: "Копии и синхронизация под вашим контролем",
+      feat4Body: "Копируйте в Google, на свой HTTPS- или WebDAV-сервер или в папку с необязательным шифрованием AES-256. Или синхронизируйте свои компьютеры через WebDAV, общую папку или синхронизацию Google, чтобы лимиты и цели считались по сумме.",
+      langsTitle: 'Говорит на вашем языке',
+      langsBody: 'Весь интерфейс — панель управления, всплывающее окно, режим фокусировки — мгновенно переключается между шестью языками.',
+      privacyTitle: 'Политика конфиденциальности',
+      privacySub: "Коротко: ничего не покидает ваше устройство, пока вы не включите резервное копирование или синхронизацию устройств, которые контролируете сами.",
+      footerText: 'TimeTrack — трекер времени в браузере с приоритетом приватности и локального хранения.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Изменения",
+      shotsTitle: "Как это выглядит", shotsSub: "Настоящие снимки экрана расширения на выбранном вами языке.",
+      shot1: "Обзор", shot2: "Один сайт подробно", shot3: "Аналитика", shot4: "Окно на панели инструментов", shot5: "Лимит времени, который закрывает сайт",
+      supportTitle: "Поддержать TimeTrack", supportBody: "TimeTrack бесплатный и без рекламы. Если он вам помогает, небольшое пожертвование поможет его развивать.", supportProject: "TimeTrack на сайте Solvaris", privacyPage: "Полная политика на отдельной странице",
+    },
+    es: {
+      navFeatures: 'Funciones', navPrivacy: 'Privacidad',
+      heroTitle: 'Sepa realmente en qué se le va el tiempo.',
+      heroSubtitle: "TimeTrack mide tu tiempo de navegación en el propio navegador, incluido lo que ves: análisis profundos, límites que pueden bloquear, modo concentración, sincronización entre tus ordenadores y copias que tú controlas, con todo guardado en local por defecto.",
+      ctaStore: 'Añadir a Chrome', ctaGithub: 'Ver en GitHub', ctaRelease: 'Descargar la última versión',
+      heroNote: 'Gratis y de código abierto · No requiere cuenta · Nada sale de su dispositivo salvo que usted lo decida',
+      featuresTitle: 'Todo lo que necesita, nada de lo que no',
+      featuresSub: 'Centrado en lo local por diseño: análisis detallados sin renunciar a su privacidad.',
+      feat1Title: "Enfoque y límites que paran",
+      feat1Body: "Sesiones Pomodoro, límites que pueden cerrar un sitio cuando se acaba su tiempo y horas bloqueadas, por sitio, categoría o etiqueta.",
+      feat2Title: 'Estadísticas detalladas',
+      feat2Body: "Un mapa de calor día × hora, una puntuación de enfoque de 0 a 100, etiquetas con presupuestos semanales, logros, ideas en lenguaje claro e informes semanales o mensuales.",
+      feat3Title: 'Privacidad centrada en lo local',
+      feat3Body: "Todos los datos permanecen en su dispositivo salvo que active la copia o la sincronización. Sin análisis externos, sin rastreadores de terceros, sin código remoto. Nunca.",
+      feat4Title: "Copias y sincronización que tú controlas",
+      feat4Body: "Haz copias en Google, en tu servidor HTTPS o WebDAV o en una carpeta, con cifrado AES-256 opcional. O sincroniza tus ordenadores con WebDAV, una carpeta compartida o la sincronización de Google, para que límites y objetivos cuenten el total.",
+      langsTitle: 'Habla su idioma',
+      langsBody: 'Toda la interfaz —panel de control, ventana emergente, modo enfoque— cambia en tiempo real entre seis idiomas.',
+      privacyTitle: 'Política de privacidad',
+      privacySub: 'La versión resumida: nada sale de su dispositivo a menos que active una copia de seguridad o una sincronización que usted controle.',
+      footerText: 'TimeTrack — un rastreador de tiempo de navegación centrado en la privacidad y en lo local.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Cambios",
+      shotsTitle: "Así se ve", shotsSub: "Capturas reales de la extensión, en el idioma que elegiste.",
+      shot1: "Resumen", shot2: "Un sitio en detalle", shot3: "Información", shot4: "La ventana emergente de la barra", shot5: "Un límite de tiempo que cierra el sitio",
+      supportTitle: "Apoya TimeTrack", supportBody: "TimeTrack es gratuito y sin anuncios. Si te ayuda, una pequeña donación lo mantiene en marcha.", supportProject: "TimeTrack en el sitio de Solvaris", privacyPage: "La política completa en su propia página",
+    },
+    fr: {
+      navFeatures: 'Fonctionnalités', navPrivacy: 'Confidentialité',
+      heroTitle: 'Découvrez où va vraiment votre temps.',
+      heroSubtitle: "TimeTrack mesure votre temps de navigation directement dans le navigateur, visionnage compris : analyses approfondies, limites pouvant bloquer, mode concentration, synchronisation entre vos ordinateurs et sauvegardes que vous contrôlez, le tout stocké en local par défaut.",
+      ctaStore: 'Ajouter à Chrome', ctaGithub: 'Voir sur GitHub', ctaRelease: 'Télécharger la dernière version',
+      heroNote: 'Gratuit et open source · Aucun compte requis · Rien ne quitte votre appareil, sauf si vous le décidez',
+      featuresTitle: "Tout ce qu'il vous faut, rien de superflu",
+      featuresSub: 'Pensé pour le local dès la conception — des analyses approfondies sans renoncer à votre vie privée.',
+      feat1Title: "Concentration et limites qui arrêtent",
+      feat1Body: "Sessions Pomodoro, limites pouvant fermer un site quand son temps est écoulé et heures bloquées — par site, catégorie ou tag.",
+      feat2Title: 'Analyses approfondies',
+      feat2Body: "Une carte thermique jour × heure, un score de concentration de 0 à 100, des tags avec budgets hebdomadaires, des réussites, des analyses en langage clair et des rapports hebdomadaires ou mensuels.",
+      feat3Title: 'Confidentialité axée sur le local',
+      feat3Body: "Toutes les données restent sur votre appareil, sauf si vous activez la sauvegarde ou la synchronisation. Aucune analyse, aucun traceur tiers, aucun code distant — jamais.",
+      feat4Title: "Sauvegardes et synchro sous votre contrôle",
+      feat4Body: "Sauvegardez vers Google, votre serveur HTTPS ou WebDAV ou un dossier, avec chiffrement AES-256 facultatif. Ou synchronisez vos ordinateurs via WebDAV, un dossier partagé ou la synchronisation Google : limites et objectifs portent sur le total.",
+      langsTitle: 'Parle votre langue',
+      langsBody: "L'interface complète — tableau de bord, popup, mode concentration — bascule en direct entre six langues.",
+      privacyTitle: 'Politique de confidentialité',
+      privacySub: 'En résumé : rien ne quitte votre appareil, sauf si vous activez une sauvegarde ou une synchronisation que vous contrôlez.',
+      footerText: 'TimeTrack — un suivi du temps de navigation respectueux de la vie privée, axé sur le local.',
+      madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Nouveautés",
+      shotsTitle: "En images", shotsSub: "De vraies captures de l'extension, dans la langue choisie.",
+      shot1: "Vue d'ensemble", shot2: "Un site en détail", shot3: "Analyses", shot4: "La fenêtre de la barre d'outils", shot5: "Une limite de temps qui ferme le site",
+      supportTitle: "Soutenir TimeTrack", supportBody: "TimeTrack est gratuit et sans publicité. S'il vous aide, un petit don permet de le faire vivre.", supportProject: "TimeTrack sur le site Solvaris", privacyPage: "La politique complète sur sa propre page",
+    }
+  };
+
+  var LANG_META = {
+    en: { dir: 'ltr' }, he: { dir: 'rtl' }, ar: { dir: 'rtl' },
+    ru: { dir: 'ltr' }, es: { dir: 'ltr' }, fr: { dir: 'ltr' },
+  };
+
+  function applyLang(lang) {
+    if (!STR[lang]) lang = 'en';
+    var dict = STR[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = (LANG_META[lang] || LANG_META.en).dir;
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var key = el.getAttribute('data-t');
+      if (dict[key] != null) el.textContent = dict[key];
+    });
+    document.querySelectorAll('.privacy-card').forEach(function (el) {
+      el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
+    });
+    // Screenshot addresses come only from these fixed tables, never from text read out of the page.
+    var shotDir = SHOT_DIRS[lang] || SHOT_DIRS.en;
+    document.querySelectorAll('img[data-shot]').forEach(function (img, i) {
+      if (SHOTS[i]) img.src = (PAGE_LANG === 'he' ? '../img/' : 'img/') + shotDir + SHOTS[i];
+    });
+    document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
+    var select = document.getElementById('langSelect');
+    select.value = lang;
+    try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
+  }
+
+  // English lives at the root and Hebrew in he/; the other four languages switch in place on the English page.
+  document.getElementById('langSelect').addEventListener('change', function () {
+    var lang = this.value;
+    if ((lang === 'he') !== (PAGE_LANG === 'he')) {
+      try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
+      location.href = (lang === 'he' ? 'he/' : '../') + location.hash;
+      return;
+    }
+    applyLang(lang);
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('tt-site-lang') || 'en'; } catch (e) {}
+  applyLang(PAGE_LANG === 'he' ? 'he' : (saved === 'he' || !STR[saved] ? 'en' : saved));
+</script>
+</body>
+</html>

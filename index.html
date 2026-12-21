@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-page-lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TimeTrack — a privacy-first browsing-time tracker</title>
 <meta name="description" content="TimeTrack measures your active browsing time right in your browser — deep analytics, focus mode, and optional encrypted backup. All data stays local by default." />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E" />
+<link rel="alternate" hreflang="en" href="https://drummingbird1.github.io/timetrack-extension/" />
+<link rel="alternate" hreflang="he" href="https://drummingbird1.github.io/timetrack-extension/he/" />
 <style>
   :root{
     --bg:#0c0c14; --surface:#15151f; --surface-2:#1c1c28; --surface-3:#232331;
@@ -75,6 +77,19 @@
   .feat-card h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
   .feat-card p{font-size:13px;color:var(--dim)}
 
+  /* ---- screenshots ---- */
+  section.shots{padding:8px 0 64px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .shot{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:0}
+  .shot:first-child{grid-column:1/-1}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:10px 16px;font-size:13px;color:var(--dim)}
+
+  /* ---- support ---- */
+  section.support{padding:8px 0 64px;text-align:center}
+  .support-row{justify-content:center}
+  .support-more{font-size:14px}
+
   /* ---- languages strip ---- */
   section.langs{padding:8px 0 64px;text-align:center}
   .lang-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
@@ -108,6 +123,7 @@
   }
   @media (max-width: 520px){
     .feat-grid{grid-template-columns:1fr}
+    .shot-grid{grid-template-columns:1fr}
     nav.site-nav .nav-link{display:none}
   }
 
@@ -125,6 +141,7 @@
     <nav class="site-nav">
       <a class="nav-link" href="#features" data-t="navFeatures">Features</a>
       <a class="nav-link" href="#privacy" data-t="navPrivacy">Privacy</a>
+      <a class="nav-link" href="changelog.html" data-t="navChangelog">Changelog</a>
       <a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a>
       <select id="langSelect" aria-label="Language">
         <option value="en">English</option>
@@ -296,6 +313,33 @@
     </div>
   </section>
 
+  <section class="shots" id="screenshots">
+    <h2 class="section-title" data-t="shotsTitle">See it in action</h2>
+    <p class="section-sub" data-t="shotsSub">Real screenshots from the extension, in the language you picked.</p>
+    <div class="shot-grid">
+      <figure class="shot">
+        <img src="img/en/01-overview.jpg" data-shot="01-overview.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot1">Overview</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/en/02-site-detail.jpg" data-shot="02-site-detail.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot2">One site in detail</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/en/03-insights.jpg" data-shot="03-insights.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot3">Insights</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/en/04-popup.jpg" data-shot="04-popup.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot4">The toolbar popup</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="img/en/05-time-limit.jpg" data-shot="05-time-limit.jpg" alt="" loading="lazy" width="1280" height="800" />
+        <figcaption data-t="shot5">A time limit that closes the site</figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="langs">
     <h2 class="section-title" data-t="langsTitle">Speaks your language</h2>
     <p class="section-sub" data-t="langsBody">The full interface — dashboard, popup, focus mode — switches live between six languages.</p>
@@ -309,6 +353,17 @@
     </div>
   </section>
 
+  <section class="support" id="support">
+    <h2 class="section-title" data-t="supportTitle">Support TimeTrack</h2>
+    <p class="section-sub" data-t="supportBody">TimeTrack is free and has no ads. If it helps you, a small donation keeps it going.</p>
+    <div class="cta-row support-row">
+      <a class="btn btn-ghost" href="https://ko-fi.com/solvaris1">Ko-fi</a>
+      <a class="btn btn-ghost" href="https://buymeacoffee.com/solvaris">Buy Me a Coffee</a>
+      <a class="btn btn-ghost" href="https://www.patreon.com/c/Solvaris">Patreon</a>
+    </div>
+    <p class="support-more"><a href="https://solvaris-website.pages.dev/projects/timetrack/" data-t="supportProject">TimeTrack on the Solvaris site</a></p>
+  </section>
+
   <section class="privacy" id="privacy">
     <h2 class="section-title" data-t="privacyTitle">Privacy policy</h2>
     <p class="section-sub" data-t="privacySub">The short version: nothing leaves your device unless you turn on a backup or device sync that you control.</p>
@@ -316,6 +371,7 @@
     <div class="card">
       <p class="meta"><strong>Effective date:</strong> 2026-12-16</p>
       <p class="meta"><strong>Contact:</strong> via the project's GitHub repository — <a href="https://github.com/DrummingBird1/timetrack-extension/issues">open an issue</a></p>
+      <p class="meta"><a href="privacy.html" data-t="privacyPage">The full policy on its own page</a></p>
     </div>
 
     <div class="card privacy-card" data-lang="en">
@@ -389,7 +445,7 @@
       revised effective date.</p>
     </div>
 
-    <div class="card rtl privacy-card" data-lang="he" dir="rtl">
+    <div class="card rtl privacy-card" data-lang="he" style="display:none" dir="rtl">
       <h2>עברית</h2>
       <p>TimeTrack הוא תוסף דפדפן למעקב אחר זמן הגלישה שלך. הפרטיות שלך היא עיקרון
       הליבה של המוצר: <strong>כל הנתונים נשמרים מקומית במכשיר שלך, ושום דבר לא נשלח
@@ -453,7 +509,7 @@
       <p>המוצר אינו מיועד לילדים מתחת לגיל 13 ואינו אוסף מהם נתונים ביודעין. עדכונים למדיניות זו יפורסמו בעמוד זה עם תאריך תחילה מעודכן.</p>
     </div>
 
-    <div class="card rtl privacy-card" data-lang="ar" dir="rtl">
+    <div class="card rtl privacy-card" data-lang="ar" style="display:none" dir="rtl">
       <h2>العربية</h2>
       <p>TimeTrack هي إضافة متصفح تتتبع مقدار الوقت الذي تقضيه في المواقع الإلكترونية. الخصوصية هي المبدأ الأساسي للمنتج: <strong>جميع البيانات تُخزَّن محليًا على جهازك، ولا يُرسَل أي شيء إلى أي مكان</strong> — ما لم تُفعّل صراحةً نسخًا احتياطيًا، أو مزامنة بين أجهزتك، إلى مكان تتحكم به بنفسك.</p>
 
@@ -507,7 +563,7 @@
       <p>المنتج غير موجَّه للأطفال دون سن 13 عامًا ولا يجمع بياناتهم عن علم. ستُنشَر تحديثات هذه السياسة على هذه الصفحة بتاريخ سريان مُحدَّث.</p>
     </div>
 
-    <div class="card privacy-card" data-lang="ru">
+    <div class="card privacy-card" data-lang="ru" style="display:none">
       <h2>Русский</h2>
       <p>TimeTrack — это расширение браузера, которое отслеживает, сколько времени вы проводите на веб-сайтах. Приватность — ключевой принцип продукта: <strong>все данные хранятся локально на вашем устройстве, и ничего никуда не отправляется</strong> — если только вы явно не включите резервное копирование или синхронизацию между своими устройствами в место, которое контролируете сами.</p>
 
@@ -561,7 +617,7 @@
       <p>Продукт не предназначен для детей младше 13 лет и сознательно не собирает их данные. Обновления этой политики будут публиковаться на этой странице с указанием новой даты вступления в силу.</p>
     </div>
 
-    <div class="card privacy-card" data-lang="es">
+    <div class="card privacy-card" data-lang="es" style="display:none">
       <h2>Español</h2>
       <p>TimeTrack es una extensión de navegador que registra cuánto tiempo dedica a los sitios web. La privacidad es el principio fundamental del producto: <strong>todos los datos se almacenan localmente en su dispositivo y no se envía nada a ningún lugar</strong>, a menos que active explícitamente una copia de seguridad, o la sincronización entre sus dispositivos, hacia un lugar que usted controle.</p>
 
@@ -615,7 +671,7 @@
       <p>El producto no está dirigido a menores de 13 años y no recopila conscientemente sus datos. Las actualizaciones de esta política se publicarán en esta página con una fecha de vigencia revisada.</p>
     </div>
 
-    <div class="card privacy-card" data-lang="fr">
+    <div class="card privacy-card" data-lang="fr" style="display:none">
       <h2>Français</h2>
       <p>TimeTrack est une extension de navigateur qui mesure le temps que vous passez sur les sites web. La confidentialité est le principe fondamental du produit : <strong>toutes les données sont stockées localement sur votre appareil, et rien n'est envoyé nulle part</strong> — sauf si vous activez explicitement une sauvegarde, ou la synchronisation entre vos appareils, vers un endroit que vous contrôlez.</p>
 
@@ -675,7 +731,9 @@
     <p style="margin-top:6px">
       <a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> ·
       <a href="https://github.com/DrummingBird1/timetrack-extension/releases">Releases</a> ·
-      <a href="https://github.com/DrummingBird1/timetrack-extension/issues">Issues</a>
+      <a href="https://github.com/DrummingBird1/timetrack-extension/issues">Issues</a> ·
+      <a href="privacy.html" data-t="navPrivacy">Privacy</a> ·
+      <a href="changelog.html" data-t="navChangelog">Changelog</a>
     </p>
     <p style="margin-top:6px"><span data-t="madeBy">Made by Solvaris</span> · <a id="madeByLink" href="https://solvaris-website.pages.dev" data-t="madeByMore">More games, extensions and tools</a></p>
   </footer>
@@ -683,6 +741,9 @@
 </div>
 
 <script>
+  var PAGE_LANG = document.documentElement.getAttribute('data-page-lang') === 'he' ? 'he' : 'en';
+  var SHOTS = ['01-overview.jpg', '02-site-detail.jpg', '03-insights.jpg', '04-popup.jpg', '05-time-limit.jpg'];
+  var SHOT_DIRS = { en: 'en/', he: 'he/', ar: 'ar/', ru: 'ru/', es: 'es/', fr: 'fr/' };
   var STR = {
     en: {
       navFeatures: 'Features', navPrivacy: 'Privacy',
@@ -706,6 +767,10 @@
       privacySub: "The short version: nothing leaves your device unless you turn on a backup or device sync that you control.",
       footerText: 'TimeTrack — a privacy-first, local-first browsing-time tracker.',
       madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Changelog",
+      shotsTitle: "See it in action", shotsSub: "Real screenshots from the extension, in the language you picked.",
+      shot1: "Overview", shot2: "One site in detail", shot3: "Insights", shot4: "The toolbar popup", shot5: "A time limit that closes the site",
+      supportTitle: "Support TimeTrack", supportBody: "TimeTrack is free and has no ads. If it helps you, a small donation keeps it going.", supportProject: "TimeTrack on the Solvaris site", privacyPage: "The full policy on its own page",
     },
     he: {
       navFeatures: 'תכונות', navPrivacy: 'פרטיות',
@@ -729,6 +794,10 @@
       privacySub: 'בקצרה: שום דבר לא יוצא מהמכשיר שלך אלא אם תפעילו גיבוי או סנכרון בין מכשירים שאתם שולטים בהם.',
       footerText: 'TimeTrack — מעקב זמן גלישה שמכבד פרטיות ושומר הכול מקומית.',
       madeBy: 'נוצר על ידי Solvaris', madeByMore: 'עוד משחקים, תוספים וכלים',
+      navChangelog: "יומן שינויים",
+      shotsTitle: "ככה זה נראה", shotsSub: "צילומי מסך אמיתיים מהתוסף, בשפה שבחרתם.",
+      shot1: "סקירה", shot2: "אתר אחד לעומק", shot3: "תובנות", shot4: "החלון הקופץ בסרגל הכלים", shot5: "מגבלת זמן שסוגרת את האתר",
+      supportTitle: "תמכו ב־TimeTrack", supportBody: "TimeTrack חינמי ובלי פרסומות. אם הוא עוזר לכם, תרומה קטנה עוזרת להמשיך לפתח אותו.", supportProject: "TimeTrack באתר Solvaris", privacyPage: "המדיניות המלאה בעמוד נפרד",
     },
     ar: {
       navFeatures: 'الميزات', navPrivacy: 'الخصوصية',
@@ -752,6 +821,10 @@
       privacySub: 'باختصار: لا شيء يغادر جهازك ما لم تُفعّل نسخًا احتياطيًا أو مزامنة أجهزة تتحكم بها بنفسك.',
       footerText: 'TimeTrack — متتبع لوقت التصفح يضع الخصوصية والعمل المحلي أولًا.',
       madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "سجل التغييرات",
+      shotsTitle: "شاهده أثناء العمل", shotsSub: "لقطات شاشة حقيقية من الإضافة باللغة التي اخترتها.",
+      shot1: "نظرة عامة", shot2: "موقع واحد بالتفصيل", shot3: "رؤى", shot4: "النافذة المنبثقة في شريط الأدوات", shot5: "حد زمني يغلق الموقع",
+      supportTitle: "ادعم TimeTrack", supportBody: "TimeTrack مجاني وبلا إعلانات. إن كان يفيدك، فإن تبرعًا صغيرًا يساعد على استمراره.", supportProject: "TimeTrack على موقع Solvaris", privacyPage: "السياسة الكاملة في صفحة مستقلة",
     },
     ru: {
       navFeatures: 'Возможности', navPrivacy: 'Приватность',
@@ -775,6 +848,10 @@
       privacySub: "Коротко: ничего не покидает ваше устройство, пока вы не включите резервное копирование или синхронизацию устройств, которые контролируете сами.",
       footerText: 'TimeTrack — трекер времени в браузере с приоритетом приватности и локального хранения.',
       madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Изменения",
+      shotsTitle: "Как это выглядит", shotsSub: "Настоящие снимки экрана расширения на выбранном вами языке.",
+      shot1: "Обзор", shot2: "Один сайт подробно", shot3: "Аналитика", shot4: "Окно на панели инструментов", shot5: "Лимит времени, который закрывает сайт",
+      supportTitle: "Поддержать TimeTrack", supportBody: "TimeTrack бесплатный и без рекламы. Если он вам помогает, небольшое пожертвование поможет его развивать.", supportProject: "TimeTrack на сайте Solvaris", privacyPage: "Полная политика на отдельной странице",
     },
     es: {
       navFeatures: 'Funciones', navPrivacy: 'Privacidad',
@@ -798,6 +875,10 @@
       privacySub: 'La versión resumida: nada sale de su dispositivo a menos que active una copia de seguridad o una sincronización que usted controle.',
       footerText: 'TimeTrack — un rastreador de tiempo de navegación centrado en la privacidad y en lo local.',
       madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Cambios",
+      shotsTitle: "Así se ve", shotsSub: "Capturas reales de la extensión, en el idioma que elegiste.",
+      shot1: "Resumen", shot2: "Un sitio en detalle", shot3: "Información", shot4: "La ventana emergente de la barra", shot5: "Un límite de tiempo que cierra el sitio",
+      supportTitle: "Apoya TimeTrack", supportBody: "TimeTrack es gratuito y sin anuncios. Si te ayuda, una pequeña donación lo mantiene en marcha.", supportProject: "TimeTrack en el sitio de Solvaris", privacyPage: "La política completa en su propia página",
     },
     fr: {
       navFeatures: 'Fonctionnalités', navPrivacy: 'Confidentialité',
@@ -821,6 +902,10 @@
       privacySub: 'En résumé : rien ne quitte votre appareil, sauf si vous activez une sauvegarde ou une synchronisation que vous contrôlez.',
       footerText: 'TimeTrack — un suivi du temps de navigation respectueux de la vie privée, axé sur le local.',
       madeBy: 'Made by Solvaris', madeByMore: 'More games, extensions and tools',
+      navChangelog: "Nouveautés",
+      shotsTitle: "En images", shotsSub: "De vraies captures de l'extension, dans la langue choisie.",
+      shot1: "Vue d'ensemble", shot2: "Un site en détail", shot3: "Analyses", shot4: "La fenêtre de la barre d'outils", shot5: "Une limite de temps qui ferme le site",
+      supportTitle: "Soutenir TimeTrack", supportBody: "TimeTrack est gratuit et sans publicité. S'il vous aide, un petit don permet de le faire vivre.", supportProject: "TimeTrack sur le site Solvaris", privacyPage: "La politique complète sur sa propre page",
     }
   };
 
@@ -841,19 +926,31 @@
     document.querySelectorAll('.privacy-card').forEach(function (el) {
       el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
     });
+    // Screenshot addresses come only from these fixed tables, never from text read out of the page.
+    var shotDir = SHOT_DIRS[lang] || SHOT_DIRS.en;
+    document.querySelectorAll('img[data-shot]').forEach(function (img, i) {
+      if (SHOTS[i]) img.src = (PAGE_LANG === 'he' ? '../img/' : 'img/') + shotDir + SHOTS[i];
+    });
     document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
     var select = document.getElementById('langSelect');
     select.value = lang;
     try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
   }
 
+  // English lives at the root and Hebrew in he/; the other four languages switch in place on the English page.
   document.getElementById('langSelect').addEventListener('change', function () {
-    applyLang(this.value);
+    var lang = this.value;
+    if ((lang === 'he') !== (PAGE_LANG === 'he')) {
+      try { localStorage.setItem('tt-site-lang', lang); } catch (e) {}
+      location.href = (lang === 'he' ? 'he/' : '../') + location.hash;
+      return;
+    }
+    applyLang(lang);
   });
 
   var saved = 'en';
   try { saved = localStorage.getItem('tt-site-lang') || 'en'; } catch (e) {}
-  applyLang(saved);
+  applyLang(PAGE_LANG === 'he' ? 'he' : (saved === 'he' || !STR[saved] ? 'en' : saved));
 </script>
 </body>
 </html>

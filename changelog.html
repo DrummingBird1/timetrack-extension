@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Changelog — TimeTrack</title>
+<meta name="description" content="Every TimeTrack release and what it changed." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E" />
+<link rel="alternate" hreflang="en" href="https://drummingbird1.github.io/timetrack-extension/changelog.html" />
+<link rel="alternate" hreflang="he" href="https://drummingbird1.github.io/timetrack-extension/he/changelog.html" />
+<style>
+  :root{
+    --bg:#0c0c14; --surface:#15151f; --surface-2:#1c1c28; --surface-3:#232331;
+    --border:#2a2a3a; --text:#ececf4; --dim:#9595ad; --faint:#8d8da6;
+    --accent:#6366f1; --accent-2:#8b5cf6; --green:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,"Segoe UI","Rubik",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;
+    background-image:
+      radial-gradient(1200px 600px at 90% -10%, rgba(139,92,246,.10), transparent),
+      radial-gradient(900px 500px at -10% 10%, rgba(99,102,241,.08), transparent);
+  }
+  a{color:var(--accent-2)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  img{max-width:100%;display:block}
+
+  /* ---- header ---- */
+  header.site{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:38px;height:38px;border-radius:11px;flex-shrink:0;box-shadow:0 6px 18px rgba(99,102,241,.25);
+    background:url("data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E") center/contain no-repeat}
+  .brand strong{font-size:18px;font-weight:800;letter-spacing:-.2px}
+  nav.site-nav{display:flex;align-items:center;gap:22px;font-size:14px}
+  nav.site-nav a{color:var(--dim);text-decoration:none}
+  nav.site-nav a:hover{color:var(--text)}
+  #langSelect{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:9px;padding:7px 30px 7px 13px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239595ad'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  #langSelect:hover{border-color:var(--accent)}
+  [dir="rtl"] #langSelect{padding:7px 13px 7px 30px;background-position:left 12px center}
+  #langSelect option{background:var(--surface-2);color:var(--text)}
+
+  /* ---- hero ---- */
+  .hero{padding:56px 0 72px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .hero h1{font-size:40px;line-height:1.18;font-weight:800;letter-spacing:-.5px;margin-bottom:18px}
+  .hero p.lede{font-size:16.5px;color:var(--dim);margin-bottom:28px;max-width:480px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:11px;
+    font-size:14.5px;font-weight:700;text-decoration:none;border:1px solid transparent;
+    transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;
+    box-shadow:0 10px 26px rgba(99,102,241,.28)}
+  .btn-ghost{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+  .hero-note{font-size:12.5px;color:var(--faint)}
+  .hero-art{border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .hero-art svg{width:100%;height:auto;display:block}
+
+  /* ---- features ---- */
+  section.features{padding:20px 0 64px}
+  .section-title{font-size:26px;font-weight:800;letter-spacing:-.3px;text-align:center;margin-bottom:8px}
+  .section-sub{text-align:center;color:var(--dim);font-size:14.5px;margin-bottom:36px}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .feat-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:0;overflow:hidden}
+  .feat-card svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--border)}
+  .feat-card-body{padding:18px 20px 22px}
+  .feat-card h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
+  .feat-card p{font-size:13px;color:var(--dim)}
+
+  /* ---- screenshots ---- */
+  section.shots{padding:8px 0 64px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .shot{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:0}
+  .shot:first-child{grid-column:1/-1}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:10px 16px;font-size:13px;color:var(--dim)}
+
+  /* ---- support ---- */
+  section.support{padding:8px 0 64px;text-align:center}
+  .support-row{justify-content:center}
+  .support-more{font-size:14px}
+
+  /* ---- languages strip ---- */
+  section.langs{padding:8px 0 64px;text-align:center}
+  .lang-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .lang-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;
+    padding:8px 16px;font-size:13.5px;color:var(--text)}
+
+  /* ---- privacy ---- */
+  section.privacy{padding:20px 0 60px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:32px 34px;margin-bottom:20px}
+  .meta{font-size:13px;color:var(--dim);margin-bottom:6px}
+  .meta a{color:var(--accent)}
+  .card h2{font-size:20px;font-weight:700;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .card h2:first-child{margin-top:0}
+  .card h3{font-size:15.5px;font-weight:600;margin:20px 0 8px;color:#fff}
+  .card p{margin-bottom:12px;color:#d7d7e4;font-size:14.5px}
+  .card ul{margin:0 0 12px 22px}
+  .card li{margin-bottom:6px;color:#d7d7e4;font-size:14.5px}
+  .card strong{color:#fff}
+  .card.rtl{direction:rtl;text-align:right}
+  .card.rtl ul{margin:0 22px 12px 0}
+
+  /* ---- footer ---- */
+  footer.site{text-align:center;color:var(--faint);font-size:12.5px;padding:32px 0 48px}
+  footer.site a{color:var(--dim)}
+
+  @media (max-width: 860px){
+    .hero{grid-template-columns:1fr;gap:32px;padding-top:36px}
+    .hero h1{font-size:30px}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width: 520px){
+    .feat-grid{grid-template-columns:1fr}
+    .shot-grid{grid-template-columns:1fr}
+    nav.site-nav .nav-link{display:none}
+  }
+
+  [dir="rtl"] body, html[dir="rtl"]{direction:rtl}
+</style>
+<style>
+  main.doc{margin:12px 0 40px}
+  main.doc h1{font-size:28px;font-weight:800;margin-bottom:16px}
+  main.doc ol{margin:0 0 12px 22px}
+  main.doc[dir="rtl"] ul,main.doc[dir="rtl"] ol{margin:0 22px 12px 0}
+  main.doc li{margin-bottom:6px;color:#d7d7e4;font-size:14.5px}
+  main.doc hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+  main.doc code{background:var(--surface-3);border-radius:5px;padding:1px 5px;font-size:13px}
+  .doc-note{color:var(--dim);font-size:14px;margin-bottom:12px}
+  header.site .brand{text-decoration:none;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="./"><div class="mark"></div><strong>TimeTrack</strong></a>
+    <nav class="site-nav">
+      <a href="./">Home</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="changelog.html" aria-current="page">Changelog</a>
+      <a href="he/changelog.html" hreflang="he" lang="he">עברית</a>
+    </nav>
+  </header>
+  <main class="doc card" lang="en" dir="ltr">
+<h1 id="changelog">Changelog</h1>
+<p>All notable changes to TimeTrack are documented here. Format follows <a href="https://keepachangelog.com/">Keep a Changelog</a>; this project uses <a href="https://semver.org/">Semantic Versioning</a>.</p>
+<h2 id="3.0.0">[3.0.0] - 2026-12-16</h2>
+<p>True Time: a new way of measuring that also counts watching, limits that can close a site, blocked hours, categories of your own and a year at a glance. Your history is kept as it is; days recorded before this version simply don't show how their time was counted. No new permissions.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Watching counts.</strong> Video or sound in the window you are using is counted even when you don't touch the computer, up to 3 hours without any input (you can change that). Every total can show how it was counted: active, watching or unsure. &quot;Strict counting&quot; leaves the unsure part out of what you see and of limits.</li>
+<li>The popup says why counting is paused: the screen is locked, another window is in use, no input, and so on.</li>
+<li><strong>Limits that close a site.</strong> Each limit can only notify, as before, or close the site until the limit resets, with &quot;5 more minutes&quot; a chosen number of times a day. <strong>Blocked hours</strong> close sites, categories or tags at set times, also past midnight. Sites can be marked as always open for the total daily limit.</li>
+<li><strong>Rule lock</strong> (off by default). Loosening a rule waits 10 minutes, an hour or until tomorrow; tightening one is immediate, and a waiting change can be given up. It can't stop anyone from removing the extension.</li>
+<li><strong>Categories of your own</strong>, with a name, colour and score; the score of any category or single site can be changed. A short list of sites without a category lets you sort them with a click or a number key.</li>
+<li>A one-year range, long ranges drawn by month, a map of the last 12 months, and deleting one site's history, with Undo while its card is open.</li>
+<li>Import of history files from other trackers in common JSON and CSV layouts, with a summary of the file before anything is added. These layouts were tested with made-up files; if yours is not read, please open an issue.</li>
+<li>Background listening can be recorded apart (off by default). It never enters totals, limits or the score.</li>
+<li>One request for a rating in the popup, after two weeks of use. Either answer ends it for good.</li>
+<li><strong>What's new after every update</strong>, a patch too: a page in the extension shows what the version brought, in your language, with a link to the full history; the popup shows a short summary until you close it, then keeps a &quot;What's new&quot; link. The popup, Settings and that page link to the project's page on the Solvaris site and to Ko-fi, Buy Me a Coffee and Patreon: plain links, opened only when you click them. The new texts in Arabic, Russian, Spanish and French are machine translations.</li>
+<li>About 470 more sites in the built-in categories (1,033 in all), compiled by hand for this project.</li>
+<li>The Public Suffix List is refreshed (list version 2026-12-17), so newly added shared hosts are grouped correctly.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>History is kept until you delete it. The old default deleted days after a year; if that default was never chosen by hand, it no longer applies. A period you choose is still respected.</li>
+<li>Time is saved every 30 seconds, so closing the browser loses little.</li>
+<li>A running focus session survives closing the browser and an update of the browser.</li>
+<li>&quot;Keep counting while audio plays in the background&quot; is gone: watching in the window in front always counts, and recording background listening starts off, because it covers every tab and not only the open one.</li>
+<li>Chrome 120 or later is needed (it was 111), because time is saved every 30 seconds.</li>
+<li>Comparison with the previous period appears only when there is history for all of it.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>Time watching a video without touching the mouse was not counted.</li>
+<li>Sleep, a closed browser and a computer clock that jumps are no longer counted as use. If you chose to delete old days after a period, nothing is deleted while the clock seems to have jumped ahead by more than five weeks.</li>
+<li>Going back and forth to the same site within half a minute is one visit, not several.</li>
+</ul>
+<h3 id="project">Project</h3>
+<ul>
+<li>The MIT license is now also a <code>LICENSE</code> file.</li>
+</ul>
+<h2 id="2.1.1">[2.1.1] - 2026-12-14</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>&quot;More from Solvaris&quot; link in the dashboard (under the version number; at the end of the page in a narrow window) and a &quot;Support this project&quot; panel in Settings with Ko-fi, Buy Me a Coffee and Patreon links. Plain links: no new permissions, nothing is loaded until you click.</li>
+<li>Firefox package (<code>dist/build-firefox.mjs</code>), its main flows checked in Firefox 156. In it, nothing is sent to a backup or sync destination until the user allows it in Firefox's own consent prompt, asked for from a button in Settings; folder features and real site icons, which Firefox lacks, are not shown; notifications have no snooze button; and &quot;Google Sync&quot; is called Firefox Sync. Chrome behaves as before.</li>
+</ul>
+<h2 id="2.1.0-2026-11-28">[2.1.0] — 2026-11-28</h2>
+<p>Your computers, together: optional sync between your own devices, through a place you choose, with limits and goals that count the total. Alongside it, fixes for privacy, backup and restore problems found in a review of 2.0, and a few small additions. Your tracked history is kept as it is. <strong>Upgrade soon if you use &quot;never track&quot;, focus lists or site limits on google.com or another multi-product site, or &quot;Encrypt backup&quot;:</strong> see the first fixes below. No new required permission; one optional host permission, asked for only when you press its button.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Sync between your devices</strong> (optional, off by default). Time, tags and categories from your computers are shown together, and limits, budgets and goals count the total. Sync goes through your own WebDAV folder, a folder that a service such as Dropbox or Drive keeps in step, or Google Sync (recent days only; the cloud backup then keeps about half as much). It follows backup encryption. Before connecting you see what each device brings and can leave one out; you can stop or remove a device, or disconnect, which deletes this computer's files from the channel. The popup and dashboard say when totals include other devices. Importing or restoring on a synced computer warns before anything would be counted twice.</li>
+<li>A daily time limit for a tag, with the same 80% warning, notification and snooze as the other limits.</li>
+<li>Tags can be edited and renamed; a rename keeps the tag's budget and limit, and an empty number field keeps its value (0 removes it).</li>
+<li>The popup shows how much of each limit and budget that applies right now is used, opens a site's details from its row, and can stop tracking a site, with Undo.</li>
+<li>&quot;Show the welcome tour again&quot; in Settings.</li>
+<li>&quot;Allow access to this server&quot; for a WebDAV folder or custom endpoint whose server does not allow CORS. The new host permission is optional: nothing is granted at install, Chrome asks only when you press the button, only for that one server, and the access is removed when you change or clear the address.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>Data schema 5 keeps other devices' days apart from this device's own and adds them only when shown; file, folder and server backups carry them in a separate section. Days you tracked are not changed.</li>
+<li>The privacy policy describes sync between devices.</li>
+<li>Every restore is checked against the backup's checksum first (it now also covers sessions, focus history and settings). A damaged backup is restored only if you confirm.</li>
+<li>The cloud and server restore preview starts on &quot;Merge&quot; without settings; choosing &quot;Replace&quot; shows how many days of this device it would delete. &quot;Replace&quot; from a file or CSV asks for confirmation.</li>
+<li>Backup file names include seconds and a short install ID. Each install deletes only its own old files; files of other installs, and files named the old way, are never deleted automatically.</li>
+<li>WebDAV and folder backups have the same safeguard as Google sync: an automatic backup that lost most of its days is refused, and &quot;Back up now&quot; uploads it without deleting any older file.</li>
+<li>Internal: <code>backup.js</code> is split into one module per backup target under <code>src/lib/backup/</code>. No behaviour change.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>The messages that ask for folder access again now say to choose &quot;Allow on every visit&quot;. With &quot;this time&quot; only, Chrome withdraws the access when the browser restarts and automatic folder backup stops until it is allowed again.</li>
+<li>Backup, decryption and file errors, heatmap tooltips and page titles that showed Hebrew or English in every language now follow the chosen language.</li>
+<li>A &quot;never track&quot;, focus-list or daily-limit rule on a multi-product domain covers its products again: since 2.0 a rule on google.com no longer applied to Gmail or Docs, so they were recorded. A daily limit counts everything it covers. A rule on mail.google.com still covers only Gmail. Time already recorded is not removed.</li>
+<li>The snooze button on tag-budget notifications works.</li>
+<li>&quot;Turn tracking on / off&quot; in the command palette could not turn tracking off until Settings had been opened.</li>
+<li>An open dashboard now follows changes made in the popup, by shortcut or in another tab.</li>
+<li>Achievements are checked every hour, not only when Insights is opened, and all new ones are announced.</li>
+<li>One failing backup target no longer makes every target run again each hour, which pushed good versions out of the WebDAV and folder history. Each target now has its own schedule, retry delay (1, 2, 4… hours, never longer than the interval) and &quot;no successful backup&quot; warning.</li>
+<li>&quot;Encrypt backup&quot; without a passphrase now stops the backup instead of sending it unencrypted.</li>
+<li>&quot;Back up now&quot; no longer reports success when a target failed.</li>
+<li>Uploads treat a redirect as an error (a redirected upload could be reported as successful), never send browser cookies, and report a timeout during a download as a timeout.</li>
+<li>A failed write to the local folder leaves no partial file; a failed scheduled report is shown in Settings.</li>
+<li>Time tracked while a site merge, an import or &quot;Delete all data&quot; is running is no longer lost, and deleted data can't be written back by a commit that was already under way.</li>
+<li>A focus phase that ends while the popup is open is no longer handled twice.</li>
+<li>Two edits of the same list (never-track, pinned sites, focus lists, schedule) no longer overwrite each other.</li>
+<li>Merging two sites also renames them inside tags.</li>
+<li>The copy taken before a data upgrade is deleted when the upgrade ends. The one left over from the 2.0 upgrade, which still held the backup passphrase and passwords, is deleted at the next start.</li>
+<li>&quot;Delete all data&quot; also removes notification history, achievements and old result messages.</li>
+<li>Demo data is no longer included in exports and backups.</li>
+<li>A Google sync copy that had to leave days out now carries the checksum of what it holds.</li>
+<li>A backup made with an older passphrase can be restored: you are asked for it when the stored one fails.</li>
+<li>Restoring settings changes only what the backup holds, so an older backup no longer resets newer settings.</li>
+<li>&quot;Undo replace&quot; also puts back the settings and the retention period that the replace changed.</li>
+<li>The dashboard tells the tracker to reload its settings after a restore.</li>
+</ul>
+<h2 id="2.0.1-2026-11-15">[2.0.1] — 2026-11-15</h2>
+<p>A small release so the Store shows accurate text: the one-line description that ships inside the package (in all six languages) now mentions tags and backups you control, matching what 2.0.0 can do. The detailed store description, the README feature lists and the site copy were rewritten at the same time (they are not part of the package). No code, data or permission changes.</p>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>The short store description, in Hebrew, English, Arabic, Russian, Spanish and French, covers tags and backups you control.</li>
+</ul>
+<h2 id="2.0.0-2026-11-15">[2.0.0] — 2026-11-15</h2>
+<p>The biggest release so far: your own tags and budgets, achievements, a command palette, smarter insights and reports, and a much broader backup and restore story. History is kept; one change affects how Google, Microsoft and a few other multi-product sites are counted (see &quot;Changed&quot;). No new browser permissions.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Tags.</strong> Group sites into your own tags (Work, Study, …) in Settings. The Overview shows time per tag with the change against the previous period, and a tag can have a <strong>weekly budget</strong> with the same 80% / 100% notifications as category budgets. A tag covers a site and its subdomains.</li>
+<li><strong>Command palette (Ctrl/Cmd+K).</strong> Jump to a screen, open a site's details, or run an action (turn tracking on/off, back up now, export) from the keyboard.</li>
+<li><strong>Achievements</strong> on the Insights tab: eleven milestones from your own history (tracking streaks, daily-goal streaks, tracked hours, finished focus sessions, a high weekly focus score, a first backup). Kept on this device only; the first date each was reached is remembered.</li>
+<li><strong>Smarter insights:</strong> late-night browsing, a site that is new near the top, the tag that moved most, and your most productive hour — each appears only when it passes a threshold. The &quot;today&quot; card also says what this weekday usually looks like.</li>
+<li><strong>Scheduled reports.</strong> A weekly or monthly HTML summary is written into your backup folder (no scripts, no network, right-to-left aware), or download one on demand.</li>
+<li><strong>Backup to a folder on your computer</strong> on the existing schedule (choose the folder once; encrypted when backup encryption is on; the newest N files are kept).</li>
+<li><strong>Backup to a WebDAV server with version history:</strong> every backup is a new file, earlier ones are kept, and you can restore from any of them.</li>
+<li><strong>Verify a backup file without restoring it</strong> (every export now carries a checksum), and <strong>partial restore</strong>: only a date range (never deletes other days) or only the settings.</li>
+<li><strong>A warning when backups keep failing</strong> (default 7 days; one notification a day; configurable).</li>
+<li><strong>A three-step welcome:</strong> what it is, a quick setup (language, week start, daily goal), and a few tips.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Google, Microsoft, Office, Live, Yahoo and Amazon products are counted separately</strong> (<code>mail.google.com</code>, <code>docs.google.com</code>, <code>outlook.office.com</code>, …) instead of as one site. The bare domain keeps its old meaning (Search for Google). History recorded before the upgrade stays under the general domain; the dashboard tells you once.</li>
+<li>Migrations take a snapshot first and roll back on failure (schema v4).</li>
+<li>Limit notifications are de-duplicated across browser restarts; the custom backup endpoint has a 30-second timeout; backup error messages are translated; settings writes are serialised across the worker, popup and dashboard.</li>
+<li><strong>A new logo and icons</strong> (a clock drawn as a progress ring), used in the toolbar, popup, dashboard, site and store graphics, plus a redesigned promo tile, marquee and link-preview image.</li>
+<li>Internals: <code>storage.js</code> and <code>background.js</code> are split into smaller modules (no behaviour change).</li>
+</ul>
+<h3 id="privacy">Privacy</h3>
+<ul>
+<li>Still no analytics and no remote code. New local data: your tags and budgets, the date each achievement was reached, and a random install ID that travels inside backups. New optional destinations you choose yourself: a folder on your computer and a WebDAV server. The WebDAV password stays on the device and is never part of an export or backup. The privacy policy, the store listing and the site are updated to say so.</li>
+</ul>
+<h3 id="known-limits">Known limits</h3>
+<ul>
+<li>The WebDAV server must allow cross-origin PUT, GET, DELETE and PROPFIND requests (CORS). Chrome may ask you to allow access to the backup folder again from time to time; the backup then waits and Settings shows a button to allow it.</li>
+</ul>
+<h2 id="1.7.0-2026-11-07">[1.7.0] — 2026-11-07</h2>
+<p>A reliability and data-safety release, from an audit of 1.6.0's code and a live walk-through of the real extension. Nothing here is a feature to learn: it makes automatic backups actually run, stops imports from losing or corrupting history, and fixes things that looked wrong. No new permissions and no new kind of data (the undo copy below is your own earlier data, kept on this device).</p>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Automatic backup, the weekly summary and the storage warning almost never ran.</strong> The 60-minute alarm was re-created every time the background worker started, which restarts its countdown, and the worker starts on most 1-minute ticks, so it never reached zero. Alarms are now created only when missing, and the 1-minute tick runs the hourly jobs as a safety net.</li>
+<li><strong>A failed or interrupted &quot;Replace&quot; could wipe your history.</strong> Replace now validates the file first, writes the new data in one all-or-nothing step and only then removes what the file doesn't contain. The data it replaced is kept as a one-step undo (Settings → &quot;Undo the last replace&quot;).</li>
+<li><strong>History older than your retention setting was deleted a minute after importing it.</strong> Imported history is now kept (retention switches to &quot;keep everything&quot; and you are told). Lowering retention asks first and says how many days it will delete; 0 means keep everything.</li>
+<li><strong>An imported file could change where your backups go.</strong> A settings block in a file could set the backup server address, and the next backup would send your history there. Imports no longer touch the backup settings (credentials never travelled in files). Imports are also checked field by field: bad days, domains, numbers and settings are skipped and counted, names like <code>__proto__</code> cannot become sites, and a file that is not a backup is refused.</li>
+<li><strong>An emptier device could overwrite a good cloud backup.</strong> An automatic backup that would shrink the cloud copy to under half its days (a second device, a fresh profile) is refused; &quot;Back up now&quot; still overrides. A failed backup no longer shows a fresh &quot;last backup&quot; date and is retried.</li>
+<li><strong>A wrong passphrase on restore was a dead end.</strong> You are asked again (three tries). A hostile backup file can no longer hang the page with a huge key-derivation count.</li>
+<li><strong>Private-browsing tabs were recorded</strong> when the extension was allowed in incognito. They are skipped.</li>
+<li><strong>Stored text is escaped wherever it is drawn</strong> (site names, backup status, schedule text), and only well-formed hostnames are stored, so an odd address cannot turn into markup in the dashboard.</li>
+<li><strong>The toggle switches were backwards</strong> in left-to-right languages (&quot;on&quot; put the knob on the left).</li>
+<li><strong>The Theme setting was ignored</strong> by the toolbar popup and the focus block page.</li>
+<li><strong>Period comparison colours were wrong:</strong> less productive time and a lower focus score showed green.</li>
+<li><strong>The narrow dashboard</strong> (under 920 px) stacked its tabs vertically with no labels. The focus and goal cards showed a dot instead of an icon, seven cards left an orphan, and an empty period drew bare grey charts.</li>
+<li>Smaller ones: the popup said &quot;Not active&quot; over &quot;Active now&quot;; &quot;32 m 29 s&quot; wrapped in the site detail; the block page returns to the page you were blocked from (kept per tab in session storage, so nothing in the page's own address can steer the redirect, which CodeQL flagged as an open redirect / XSS sink); the tracking streak no longer reads 0 until the first second of the day is tracked; <code>example.com.</code> is the same site as <code>example.com</code>; a custom range is capped at about ten years; a day and its index entry are written together, so a crash cannot leave an orphan day, and &quot;Clear all data&quot; also removes any that exist.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>CSV import</strong> reads files saved by Excel in Hebrew, Russian, French, Spanish and other locales (semicolon-separated, decimal commas), rejects impossible dates and implausible durations, and accepts localhost and IP addresses.</li>
+<li>One validator for every domain input box and importer (accepts localhost, IPs and international names).</li>
+<li>A first install starts in the browser's language (English when it is not one of the six) instead of always Hebrew.</li>
+<li>New checks, each verified to fail on the old behaviour: unit tests for import safety, validation, alarms and CSV; a registry-backed alarms mock; E2E tests that stop the real service worker, render hostile site names, and measure the switches, theme, comparison colours and narrow layout.</li>
+</ul>
+<p>Still open from the audit, for a later release: cross-context storage locks and a snapshotting migration runner, the Hebrew-only backup and encryption error text, a timeout and CORS handling for the custom backup endpoint, and notification de-duplication across browser restarts.</p>
+<h2 id="1.6.0-2026-10-23">[1.6.0] — 2026-10-23</h2>
+<p>Smarter defaults for the sites people actually visit, in all six UI languages. The built-in category table was written for Hebrew/English-market sites, so a Russian, Spanish, French or Arabic user saw most of their browsing under &quot;Other&quot;. The Chrome Web Store listing can now be translated too. No new permissions, no change to what is stored or where it can go (the privacy policy is unchanged).</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>The extension's name, description and shortcut labels are localized</strong> through Chrome's <code>_locales</code> (he, en, ar, ru, es, fr; <code>default_locale</code> is <code>en</code>). Chrome shows them in the browser's own language, and the Chrome Web Store dashboard only offers a per-language listing for languages the package ships, which is why it offered none before. The store pack (<code>STORE_LISTING.md</code>) now has a detailed description in all six languages (Arabic, Russian, Spanish and French are new). The in-app UI is unchanged: it still switches language live.</li>
+<li><strong>Paste-ready store descriptions:</strong> <code>store-assets/listing-text/description-&lt;lang&gt;.txt</code>, one plain-text file per language, generated from <code>STORE_LISTING.md</code> by <code>dist/tools/listing-text.mjs</code> (and checked for staleness by <code>docs.test.js</code>).</li>
+<li>Tests that keep this honest: <code>package.test.js</code> checks every <code>__MSG_</code> key exists in every language and that <code>_locales</code> covers the same languages as the UI; <code>docs.test.js</code> checks the store pack's short descriptions equal the packaged ones; the smoke E2E launches Chrome once per UI language and checks the resolved name, description and shortcut labels.</li>
+<li><strong>472 more built-in site categories (93 → 565)</strong>: news outlets, banks, shops, marketplaces, streaming and social networks common in Israel, Spanish- and French-speaking countries, Russia and the Arab world, plus more global sites (reference, developer and AI tools, messaging, gaming). Your own category overrides still win over every default.</li>
+<li><code>categories.test.js</code>: guards the table's shape (valid categories, no silently duplicated keys) and pins the subdomain keys that can't match (below) so new ones can't slip in.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Some built-in categories could never match.</strong> With the default &quot;group subdomains&quot; setting the tracker stores only the registrable domain (<code>chat.openai.com</code> is stored as <code>openai.com</code>), but 13 defaults were keyed by subdomain. <code>openai.com</code> and <code>mozilla.org</code> now have their own entries, so ChatGPT's legacy host and MDN are categorized. Gmail, Docs, Drive, Meet and Teams still show under &quot;Other&quot; with grouping on, on purpose: <code>google.com</code> is Gmail, Docs and Search at once, so there is no single honest category for it.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>The store description now matches what the extension does today</strong> in all six languages: it was missing keyboard shortcuts, searching all history, merging a renamed site's history, the 80% warnings, optional counting while audio plays and the automatic data deletion, and it said &quot;encrypted cloud backup&quot; although encryption is an opt-in setting (it now says &quot;optional AES-256 encryption&quot;).</li>
+<li><code>dist/build.ps1</code> moves the zips of earlier versions to <code>archive/old-builds/</code> when it builds a new one, instead of leaving them in <code>dist/</code>.</li>
+<li><strong>The name Chrome shows is now English by default</strong> (it was Hebrew-only): browsers set to Hebrew, Arabic, Russian, Spanish or French get that language, every other browser language gets the English name and description. The Hebrew description is the store-listing one.</li>
+<li><strong>The Public Suffix List is refreshed</strong> (list version 2026-10-22), so newly added hosting suffixes group correctly.</li>
+<li>Categories are applied when stats are computed, so the extra defaults also re-categorize your existing history: sites that used to be &quot;Other&quot; can now count as shopping or social (distracting) or as productivity, which can move the focus score a little.</li>
+</ul>
+<h2 id="1.5.0-2026-10-10">[1.5.0] — 2026-10-10</h2>
+<p>A foundations-first release: a real-browser test suite that immediately exposed several long-standing bugs (now fixed), a leaner and typed codebase, and the features that were waiting on that groundwork — budgets, smarter focus sessions, an opt-in visit log, bulk site actions, and an accessibility pass. No new permissions.</p>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Backup no longer leaks secrets.</strong> JSON exports, plaintext cloud backups and custom-endpoint payloads all contained <code>backup.passphrase</code> and <code>backup.endpointToken</code> in clear text. They are now stripped on export; restoring keeps this device's own credentials, and turns &quot;encrypt backups&quot; off if there is no passphrase rather than silently skipping encryption.</li>
+<li><strong>Cloud backup (Google Sync) failed on any realistic history</strong> with <code>kQuotaBytesPerItem quota exceeded</code>: chunks were sized by character count, but the quota counts the JSON-escaped, UTF-8 form. Chunks are now sized by their real stored size, the total is verified against the quota, and old days are trimmed in one pass.</li>
+<li><strong>Charts lost their bars</strong> when a bar chart was opened while another sat in a hidden tab: every chart reused the gradient id <code>barGrad</code>, so <code>url(#barGrad)</code> pointed at the hidden one. Ids are unique per chart.</li>
+<li><strong>Top-site bars were empty</strong> in the popup and the Overview (an inline <code>&lt;span&gt;</code> ignores width/height).</li>
+<li><strong>IP addresses were &quot;grouped&quot;</strong>: <code>192.168.1.5</code> collapsed to <code>1.5</code>. IPv4/IPv6 and dev hosts now stay whole.</li>
+<li><strong>A failed cloud backup could delete the previous one</strong>: the old copy was removed before the new one was written. The new copy is now written in one all-or-nothing step first and leftover chunks are cleaned up afterwards; a restore also verifies a checksum, so catching another device's half-synced backup gives a clear &quot;try again in a minute&quot; instead of garbage.</li>
+<li><strong>Two quick settings changes could overwrite each other</strong> (read-modify-write with no lock). Settings writes are serialized.</li>
+<li>The site's Hebrew privacy card was shorter than the other five languages (no &quot;changes &amp; children&quot; section, backup targets as prose). Now at parity.</li>
+</ul>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Cloud backup keeps ~4-6x more history.</strong> The snapshot is gzip-compressed before it is chunked (and, if encryption is on, compressed *before* encrypting — ciphertext doesn't compress). Measured in real Chrome on 3 years of synthetic browsing: 365 days now fit the 100 KB Google Sync quota where the old format kept 83 (plaintext) / 59 (encrypted). Older backups still restore.</li>
+<li><strong>Weekly category budgets</strong> with progress bars on the Overview and 80% / 100% notifications (snoozable like the other limits).</li>
+<li><strong>Analytics:</strong> weekly focus-score trend with your best week, a goal-met streak, and a comparison of any two date ranges with the biggest per-site changes.</li>
+<li><strong>Focus mode:</strong> scheduled auto-start sessions, strict mode (no early exit, no pause), &quot;Allow 10 minutes&quot; on the block page, and a session history.</li>
+<li><strong>Optional session log</strong> (off by default, schema v3): each visit's start and length, powering a per-site visit-length distribution.</li>
+<li><strong>Sites tab at scale:</strong> rows render in chunks (about 3,000 domains paint in under 200 ms) and can be selected — including &quot;everything matching the search&quot; — to set a category or limit, pin, or stop tracking in one action.</li>
+<li><strong>CSV import</strong> that recognizes aliased headers, RescueTime-style exports (with hourly detail) and any date/site/duration file, and reports skipped rows.</li>
+<li><strong>Demo data</strong> on the welcome screen, removable with one click.</li>
+<li><strong>Accessibility:</strong> zero axe-core violations on every screen in both themes and in RTL; keyboard-operable tabs, rows and dialogs (focus trap and restore); named form controls; AA text contrast; <code>prefers-reduced-motion</code>.</li>
+<li>Full <strong>Public Suffix List</strong> for grouping domains.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>Sites on shared hosting suffixes are tracked separately (<code>alice.github.io</code> and <code>bob.github.io</code> are no longer both <code>github.io</code>). Existing history is not rewritten.</li>
+<li>UI languages load lazily from per-language JSON files; the service worker no longer parses all six dictionaries on every cold start.</li>
+<li><code>dashboard.js</code> is split into focused modules.</li>
+<li>The popup/dashboard ⇄ service worker protocol is declared and validated in one place.</li>
+<li>Settings that are maps (<code>categoryMap</code>, <code>siteLimits</code>, <code>categoryBudgets</code>) are edited through dedicated helpers; <code>saveSettings</code> refuses them.</li>
+</ul>
+<h3 id="developer-experience">Developer experience</h3>
+<ul>
+<li>A real-browser E2E suite (Puppeteer + Chrome for Testing), <code>tsc --checkJs</code>, axe-core, WCAG contrast, store-readiness (permissions, CSP, imports) and documentation-parity tests; CI workflows for checks, release (tag → GitHub Release with the zip) and site deployment; CONTRIBUTING.md and issue/PR templates.</li>
+<li>Measured: reading three years of history takes ~90 ms, so pre-aggregated rollups were not built.</li>
+</ul>
+<h2 id="1.4.0-2026-08-27">[1.4.0] — 2026-08-27</h2>
+<p>The &quot;backup &amp; sites trust&quot; release — the ten items proposed in the post-1.3.0 roadmap, closing out the last of the reachability gaps between what the engine already did and what the UI actually exposed, plus two real bugs found along the way.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Preview-before-restore.</strong> Restoring from the cloud now shows a summary (day range, total time, site count, encrypted y/n) and lets you pick replace/merge, instead of a bare confirm dialog. New <code>backup.peekSync()</code> fetches and decrypts the snapshot without importing it.</li>
+<li><strong>Passphrase strength meter</strong> under the encryption passphrase field — a small hand-rolled length/character-class heuristic (<code>utils.passphraseStrength</code>), no dependency.</li>
+<li><strong>Merge-conflict counts.</strong> <code>importAll()</code> now reports how many domain-day records actually changed during a merge, surfaced in the import/restore toast.</li>
+<li><strong>80%-approaching warnings</strong> for daily and per-site time limits, alongside the existing 100%-reached notification.</li>
+<li><strong>Snooze on limit notifications</strong> — a button on both the warning and the reached notification suppresses that specific limit for an hour (the first interactive <code>chrome.notifications</code> buttons in this codebase).</li>
+<li><strong>First/last-visit timestamps</strong> in the site drill-down (<code>stats.firstLastVisit</code>).</li>
+<li><strong>Settings-wide search box</strong> — filters the whole Settings tab by text match; a panel whose header matches stays fully visible, otherwise its rows are filtered individually.</li>
+<li><strong>Pinned sites</strong> — pin any site to the top of the Sites table (<code>settings.pinnedSites</code>).</li>
+<li><strong>Domain rename / alias-merge</strong> — combine a rebranded site's history into another domain from its drill-down (<code>storage.mergeDomainAlias</code>); sums, not max-merges, since these are two distinct domains being combined, and migrates any categoryMap/siteLimits/blacklist/focus/pinned references too.</li>
+<li><strong>Storage-quota warning</strong> — one heads-up notification (deduped for a week) if local storage crosses a soft 250MB threshold.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong><code>saveSettings</code> couldn't delete a key from <code>categoryMap</code>/<code>siteLimits</code>.</strong> <code>deepMerge</code> can only add/overwrite keys it sees in a patch — a patch built by locally deleting a key and passing the smaller object left the old key untouched in storage. This silently broke the existing &quot;remove category mapping&quot; and &quot;clear site limit&quot; UI actions (arrays like <code>blacklist</code> were never affected — <code>deepMerge</code> replaces those wholesale). Fixed with a new <code>storage.saveSettingsKey(key, value)</code> that replaces one top-level settings key exactly, bypassing the recursive add-only merge for that key.</li>
+<li><strong>All <code>background.js</code> notifications were Hebrew-only</strong>, regardless of the selected UI language — every <code>notify()</code> call site used a hardcoded Hebrew string. The service worker now imports <code>i18n.js</code> and calls <code>setLang()</code> before building any notification, so focus-mode, limit, and weekly-summary notifications respect the other five languages shipped in v1.3.0.</li>
+</ul>
+<h3 id="housekeeping">Housekeeping</h3>
+<ul>
+<li>Renamed <code>store-assets/dev/</code> → <code>dist/</code> (repo root) — this is the folder holding the test suite, <code>package.json</code>, <code>build.ps1</code>, and the zip it produces for Chrome Web Store upload. Fixed the two places that hardcoded the old nesting depth: <code>build.ps1</code>'s project-root calculation (was two levels up, needed to be one) and every test file's <code>../../../extension/...</code> import (needed to be <code>../../extension/...</code>) — both verified by actually running the suite and the build from the new location, not just updating paths and assuming. Updated <code>.github/workflows/test.yml</code>, <code>CLAUDE.md</code>, <code>README.md</code>, and <code>store-assets/STORE_LISTING.md</code> to match.</li>
+<li>Moved <code>timetrack-v1.2.1.zip</code> into <code>archive/old-builds/</code> alongside the other superseded build zips.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Tests: 63 → 74. New coverage includes: the <code>saveSettingsKey</code> deletion fix (reproduces the bug against <code>saveSettings</code> first, then proves the fix), <code>mergeDomainAlias</code> (sum-not-max semantics + settings migration), <code>peekSync</code>, <code>summarizeSnapshot</code>, <code>firstLastVisit</code>, <code>passphraseStrength</code>, and integration tests driving the real 80%/100%/snooze notification flow and the storage warning through the actual background.js alarm handler.</li>
+<li>No schema change; no new permissions (notification buttons use the existing <code>notifications</code> permission).</li>
+</ul>
+<h2 id="1.3.0-2026-08-23">[1.3.0] — 2026-08-23</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Four new UI languages</strong>: Arabic, Russian, Spanish, and French, alongside the existing Hebrew (default) and English. The full interface — dashboard, popup, focus mode, block page — switches live between all six, same as before. Professionally translated (all 249 UI strings per language), with every <code>{placeholder}</code> token and emoji verified to match the source exactly.</li>
+<li><strong>Marketing website</strong> at <code>store-assets/site/</code> (deployed to GitHub Pages), replacing the previous privacy-policy-only page. Bilingual (English/Hebrew) with a live toggle; the privacy policy is now presented as a section within the same site rather than a standalone page.</li>
+<li><strong>New promotional graphics</strong> (<code>store-assets/promo/</code>): a hero illustration and four feature graphics (focus mode, insights, privacy, backup), hand-authored as SVG in the app's own visual language — dependency-free, matching the extension's existing hand-rolled-chart philosophy.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong><code>i18n.js</code>'s <code>dir()</code>/<code>locale()</code> generalized</strong> from a hardcoded Hebrew-is-the- only-RTL-language binary to a per-language lookup table (<code>LANG_META</code>), so adding a language no longer requires touching direction/locale logic by hand. Same generalization applied to <code>utils.js</code>'s <code>weekdaysShort()</code>/<code>weekdaysFull()</code> and <code>DURATION_UNITS</code>.</li>
+<li>Fixed three call sites (<code>dashboard.js</code>, <code>popup.js</code>, <code>blocked.js</code>) that set <code>document.documentElement.lang</code> via the same old he/en-only binary — they now use the normalized language from <code>i18n.getLang()</code>, so Arabic/Russian/Spanish/ French pages get a correct <code>lang</code> attribute instead of being mislabeled <code>he</code>.</li>
+</ul>
+<h3 id="housekeeping">Housekeeping</h3>
+<ul>
+<li>Old screenshots, promo images, and superseded build zips moved to a new <code>archive/</code> folder at the repo root (git history preserved for tracked files via <code>git mv</code>) — see <code>archive/README.md</code>.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Tests: 56 → 63. New <code>i18n.test.js</code> programmatically verifies all six languages have the exact same key set as the Hebrew source, identical placeholder tokens per key, and that no language is a silent untranslated copy — this is now a permanent regression guard, not a one-time manual check.</li>
+<li>No schema change; no changes to tracking/focus/backup engine logic in this release (see [1.2.1] for the most recent logic changes).</li>
+<li>Chrome Web Store screenshots still need a real in-browser capture pass before store submission (unchanged standing gap — see <code>store-assets/screenshots/README.md</code>).</li>
+</ul>
+<h2 id="1.2.1-2026-08-16">[1.2.1] — 2026-08-16</h2>
+<p>A small patch fixing two real issues found while auditing the encrypted-backup path in detail, plus closing test-coverage gaps around cloud-backup failure modes. No user-facing feature changes.</p>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong><code>crypto.js</code> error handling.</strong> A malformed/corrupted encrypted envelope (specifically a bad <code>salt</code>) used to throw a raw, unhandled error instead of the intended friendly &quot;backup corrupted&quot; message — <code>fromB64(envelope.salt)</code> was evaluated *before* the function's <code>try</code> block. Now the whole decrypt path is covered, and <code>isEncrypted()</code> also requires <code>salt</code>/<code>iv</code> to be present.</li>
+<li><strong><code>backup.js</code> corrupted-chunk restore.</strong> <code>restoreFromSync()</code> already handled a *missing* <code>chrome.storage.sync</code> chunk gracefully, but a chunk that existed with *corrupted content* threw a raw <code>SyntaxError</code> from an unguarded <code>JSON.parse</code>. Both cases now produce the same friendly error.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>PBKDF2 iterations raised to 600,000</strong> (from 150,000) for new encrypted backups, matching OWASP's current minimum for PBKDF2-HMAC-SHA256. Fully backward-compatible: every encrypted envelope already stores its own <code>iterations</code> value, and <code>decryptJSON</code> now reads that value instead of a hardcoded constant — old backups keep decrypting exactly as before.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Verified empirically, not just by reading the code: the new regression tests were run against the pre-fix source (via a temporary <code>git stash</code>) to confirm they actually fail without the fix and pass with it, before being finalized.</li>
+<li>Tests: 51 → 56 (missing vs. corrupted sync chunk, <code>restoreFromSync</code> merge mode end-to-end, legacy-iteration backward compatibility, malformed-envelope handling).</li>
+<li>Added GitHub Actions CI (<code>.github/workflows/test.yml</code>) running the suite on every push/PR to <code>main</code> — this repo had no CI before this release.</li>
+</ul>
+<h2 id="1.2.0-2026-07-17">[1.2.0] — 2026-07-17</h2>
+<p>This release closes the gaps where a setting worked in the engine but had no way to reach it from the UI, and puts the per-domain hourly data (schema v2) to use.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Untracked-sites editor.</strong> A Settings panel to manage the never-track blacklist, plus an &quot;Don't track this site&quot; action in the per-site drill-down. (The engine already honored <code>settings.blacklist</code>; now it's reachable.)</li>
+<li><strong>Focus: block/allow specific domains.</strong> The focus panel now edits <code>blockDomains</code> / <code>allowDomains</code> alongside the category chips, so you can block or allow a single site without touching a whole category.</li>
+<li><strong>Per-site hourly timeline.</strong> The site drill-down now charts a site's activity by hour-of-day (from the <code>dh</code> map), next to the existing daily timeline.</li>
+<li><strong>Sites: search all history.</strong> A toggle in the Sites tab aggregates and searches the entire index, not just the selected date range.</li>
+<li><strong>Pomodoro long break.</strong> Optional longer break every N cycles (<code>focus.longBreakMinutes</code> / <code>longBreakEvery</code>); off by default.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong><code>getLive</code> is now read-only.</strong> Periodic live-status polling from the popup and dashboard no longer commits a storage write on every poll — time is committed by browser events and the 1-minute tick. The live counter is bounded by the same segment cap used for crediting.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li><strong>Real favicons self-heal.</strong> If the optional <code>favicon</code> permission is later revoked from Chrome, the popup and dashboard fall back to the generated letter avatars on load instead of showing broken icons.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Tests now cover the new pure logic and engine paths (51 cases, up from 48): <code>domainHourly</code>, blacklist tracking, and the long-break state machine.</li>
+<li>No schema change (still <strong>v2</strong>); the new <code>focus.longBreak*</code> settings default off, so existing data and sessions are unaffected.</li>
+<li>Deferred to a later release: Google Drive OAuth backup (needs a per-user OAuth client id), site-table virtualization, an onboarding tour, and a dedicated Webtime Tracker importer (the generic CSV import already covers migration).</li>
+<li>The UI still needs a manual in-browser pass before publishing — DOM rendering, chart output and the focus tab-redirect aren't covered by the automated tests.</li>
+</ul>
+<h2 id="1.1.0-2026-07-10">[1.1.0] — 2026-07-10</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li><strong>Focus mode — Pomodoro cycles.</strong> Sessions now run configurable work→break cycles with notifications; blocking is enforced only during work phases.</li>
+<li><strong>Focus mode — allow-list.</strong> New &quot;allow only selected categories&quot; mode that blocks everything except what you permit (stronger deep-work mode), alongside the existing block-list mode.</li>
+<li><strong>Automated insights.</strong> The Overview shows plain-language insights comparing this week to last (time trend, top category, focus-score change, busiest day).</li>
+<li><strong>Per-site peak hour.</strong> Day records now keep a per-domain hourly map (<code>dh</code>, schema v2), so the site drill-down shows a site's busiest *hour*, not just day.</li>
+<li><strong>Keyboard shortcuts</strong> (<code>chrome.commands</code>): Alt+Shift+T toggle tracking, Alt+Shift+F start/stop focus, Alt+Shift+D open dashboard.</li>
+<li><strong>Real site icons (opt-in).</strong> Optional <code>favicon</code> permission uses Chrome's local icon cache; still off by default (letter avatars stay the private default).</li>
+<li><strong>CSV import.</strong> Import <code>date,domain,seconds,visits</code> CSVs — a migration path from other trackers and a round-trip for the CSV export.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>Expanded the built-in public-suffix list for more accurate subdomain grouping across many more country TLDs.</li>
+<li>Dashboard version label now reads from the manifest; live-status poll relaxed from 15s to 30s.</li>
+<li><code>web_accessible_resources</code> now uses <code>use_dynamic_url</code> to reduce fingerprinting.</li>
+</ul>
+<h3 id="fixed">Fixed</h3>
+<ul>
+<li>Focus block page: &quot;back&quot; no longer bounces onto the blocked site (which re-triggered the block); during a Pomodoro break the page releases to the site.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>Schema bumped to <strong>v2</strong> (additive <code>dh</code> field); old data needs no migration.</li>
+<li>Google Drive OAuth backup remains documented-only (needs a per-user OAuth client id) — see the note in <code>CLAUDE.md</code>.</li>
+<li>The UI still needs a manual in-browser pass before publishing (logic is covered by 48 automated tests; DOM rendering is not).</li>
+</ul>
+<h2 id="1.0.0-2026-06-21">[1.0.0] — 2026-06-21</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>Initial release: active browsing-time tracking, smart category breakdown and focus score, heatmap, trends and period comparison, per-site drill-down, daily &amp; weekly goals and per-site limits, focus mode with site blocking, encrypted cloud backup (Google sync + custom endpoint), JSON/CSV export, Hebrew/English UI, light/dark themes. Local-first, no remote code, minimal permissions.</li>
+</ul>
+  </main>
+  <footer class="site">
+    <p>TimeTrack — a privacy-first, local-first browsing-time tracker.</p>
+    <p style="margin-top:6px"><a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> · <a href="https://solvaris-website.pages.dev/projects/timetrack/">Solvaris</a></p>
+  </footer>
+</div>
+</body>
+</html>

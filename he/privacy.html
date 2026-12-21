@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>מדיניות פרטיות — TimeTrack</title>
+<meta name="description" content="איך TimeTrack מטפל בנתונים שלכם: הכול נשאר במכשיר, אלא אם תפעילו גיבוי או סנכרון שבשליטתכם." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E" />
+<link rel="alternate" hreflang="en" href="https://drummingbird1.github.io/timetrack-extension/privacy.html" />
+<link rel="alternate" hreflang="he" href="https://drummingbird1.github.io/timetrack-extension/he/privacy.html" />
+<style>
+  :root{
+    --bg:#0c0c14; --surface:#15151f; --surface-2:#1c1c28; --surface-3:#232331;
+    --border:#2a2a3a; --text:#ececf4; --dim:#9595ad; --faint:#8d8da6;
+    --accent:#6366f1; --accent-2:#8b5cf6; --green:#22c55e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,"Segoe UI","Rubik",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;
+    background-image:
+      radial-gradient(1200px 600px at 90% -10%, rgba(139,92,246,.10), transparent),
+      radial-gradient(900px 500px at -10% 10%, rgba(99,102,241,.08), transparent);
+  }
+  a{color:var(--accent-2)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  img{max-width:100%;display:block}
+
+  /* ---- header ---- */
+  header.site{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:38px;height:38px;border-radius:11px;flex-shrink:0;box-shadow:0 6px 18px rgba(99,102,241,.25);
+    background:url("data:image/svg+xml,%3Csvg%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22m3b%22%20x1%3D%220.1%22%20y1%3D%220%22%20x2%3D%220.9%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22%2F%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233b82f6%22%2F%3E%20%3C%2FlinearGradient%3E%20%3CradialGradient%20id%3D%22m3g%22%20cx%3D%220.25%22%20cy%3D%220.12%22%20r%3D%220.8%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220.32%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%20%3C%2FradialGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3b)%22%2F%3E%20%3Crect%20width%3D%2288%22%20height%3D%2288%22%20rx%3D%2222%22%20fill%3D%22url(%23m3g)%22%2F%3E%20%3Crect%20x%3D%2238%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M63%2022%20L68%2017%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%2226%22%20fill%3D%22%23fff%22%2F%3E%20%3Cpath%20d%3D%22M44%2049%20L44%2028%20A21%2021%200%200%201%2064.3%2054.4%20Z%22%20fill%3D%22%2322d3ee%22%2F%3E%20%3Ccircle%20cx%3D%2244%22%20cy%3D%2249%22%20r%3D%224%22%20fill%3D%22%236366f1%22%2F%3E%20%3C%2Fsvg%3E") center/contain no-repeat}
+  .brand strong{font-size:18px;font-weight:800;letter-spacing:-.2px}
+  nav.site-nav{display:flex;align-items:center;gap:22px;font-size:14px}
+  nav.site-nav a{color:var(--dim);text-decoration:none}
+  nav.site-nav a:hover{color:var(--text)}
+  #langSelect{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    border-radius:9px;padding:7px 30px 7px 13px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239595ad'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  #langSelect:hover{border-color:var(--accent)}
+  [dir="rtl"] #langSelect{padding:7px 13px 7px 30px;background-position:left 12px center}
+  #langSelect option{background:var(--surface-2);color:var(--text)}
+
+  /* ---- hero ---- */
+  .hero{padding:56px 0 72px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .hero h1{font-size:40px;line-height:1.18;font-weight:800;letter-spacing:-.5px;margin-bottom:18px}
+  .hero p.lede{font-size:16.5px;color:var(--dim);margin-bottom:28px;max-width:480px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:11px;
+    font-size:14.5px;font-weight:700;text-decoration:none;border:1px solid transparent;
+    transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));color:#fff;
+    box-shadow:0 10px 26px rgba(99,102,241,.28)}
+  .btn-ghost{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+  .hero-note{font-size:12.5px;color:var(--faint)}
+  .hero-art{border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  .hero-art svg{width:100%;height:auto;display:block}
+
+  /* ---- features ---- */
+  section.features{padding:20px 0 64px}
+  .section-title{font-size:26px;font-weight:800;letter-spacing:-.3px;text-align:center;margin-bottom:8px}
+  .section-sub{text-align:center;color:var(--dim);font-size:14.5px;margin-bottom:36px}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .feat-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:0;overflow:hidden}
+  .feat-card svg{width:100%;height:auto;display:block;border-bottom:1px solid var(--border)}
+  .feat-card-body{padding:18px 20px 22px}
+  .feat-card h3{font-size:15.5px;font-weight:700;margin-bottom:7px}
+  .feat-card p{font-size:13px;color:var(--dim)}
+
+  /* ---- screenshots ---- */
+  section.shots{padding:8px 0 64px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .shot{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:0}
+  .shot:first-child{grid-column:1/-1}
+  .shot img{width:100%;height:auto}
+  .shot figcaption{padding:10px 16px;font-size:13px;color:var(--dim)}
+
+  /* ---- support ---- */
+  section.support{padding:8px 0 64px;text-align:center}
+  .support-row{justify-content:center}
+  .support-more{font-size:14px}
+
+  /* ---- languages strip ---- */
+  section.langs{padding:8px 0 64px;text-align:center}
+  .lang-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .lang-chip{background:var(--surface-2);border:1px solid var(--border);border-radius:20px;
+    padding:8px 16px;font-size:13.5px;color:var(--text)}
+
+  /* ---- privacy ---- */
+  section.privacy{padding:20px 0 60px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:32px 34px;margin-bottom:20px}
+  .meta{font-size:13px;color:var(--dim);margin-bottom:6px}
+  .meta a{color:var(--accent)}
+  .card h2{font-size:20px;font-weight:700;margin:26px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .card h2:first-child{margin-top:0}
+  .card h3{font-size:15.5px;font-weight:600;margin:20px 0 8px;color:#fff}
+  .card p{margin-bottom:12px;color:#d7d7e4;font-size:14.5px}
+  .card ul{margin:0 0 12px 22px}
+  .card li{margin-bottom:6px;color:#d7d7e4;font-size:14.5px}
+  .card strong{color:#fff}
+  .card.rtl{direction:rtl;text-align:right}
+  .card.rtl ul{margin:0 22px 12px 0}
+
+  /* ---- footer ---- */
+  footer.site{text-align:center;color:var(--faint);font-size:12.5px;padding:32px 0 48px}
+  footer.site a{color:var(--dim)}
+
+  @media (max-width: 860px){
+    .hero{grid-template-columns:1fr;gap:32px;padding-top:36px}
+    .hero h1{font-size:30px}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width: 520px){
+    .feat-grid{grid-template-columns:1fr}
+    .shot-grid{grid-template-columns:1fr}
+    nav.site-nav .nav-link{display:none}
+  }
+
+  [dir="rtl"] body, html[dir="rtl"]{direction:rtl}
+</style>
+<style>
+  main.doc{margin:12px 0 40px}
+  main.doc h1{font-size:28px;font-weight:800;margin-bottom:16px}
+  main.doc ol{margin:0 0 12px 22px}
+  main.doc[dir="rtl"] ul,main.doc[dir="rtl"] ol{margin:0 22px 12px 0}
+  main.doc li{margin-bottom:6px;color:#d7d7e4;font-size:14.5px}
+  main.doc hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+  main.doc code{background:var(--surface-3);border-radius:5px;padding:1px 5px;font-size:13px}
+  .doc-note{color:var(--dim);font-size:14px;margin-bottom:12px}
+  header.site .brand{text-decoration:none;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="../"><div class="mark"></div><strong>TimeTrack</strong></a>
+    <nav class="site-nav">
+      <a href="../">דף הבית</a>
+      <a href="privacy.html" aria-current="page">פרטיות</a>
+      <a href="changelog.html">יומן שינויים</a>
+      <a href="../privacy.html" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+  <main class="doc card rtl" lang="he" dir="rtl">
+<h1 id="מדיניות-פרטיות-timetrack">מדיניות פרטיות — TimeTrack</h1>
+<p><strong>תאריך תחילה:</strong> 2026-12-16<br>
+<strong>יצירת קשר:</strong> דרך מאגר ה-GitHub של הפרויקט — <a href="https://github.com/DrummingBird1/timetrack-extension/issues">פתיחת issue</a><br>
+<strong>שפות נוספות:</strong> <a href="../privacy.html">English</a> (הנוסח הראשי).</p>
+<hr>
+<p>TimeTrack הוא תוסף דפדפן למעקב אחר זמן הגלישה שלך. הפרטיות שלך היא עיקרון הליבה של המוצר: <strong>כל הנתונים נשמרים מקומית במכשיר שלך, ושום דבר לא נשלח לאף גורם</strong> — אלא אם תפעיל במפורש גיבוי, או סנכרון בין המכשירים שלך, למקום שאתה שולט בו.</p>
+<h3 id="אילו-נתונים-נאספים">אילו נתונים נאספים</h3>
+<p>התוסף מודד, באופן מקומי בלבד:</p>
+<ul>
+<li><strong>שם הדומיין</strong> של האתר הפעיל (לדוגמה <code>youtube.com</code>) — <strong>לא</strong> את הכתובת המלאה, לא פרמטרים, ולא את תוכן הדף.</li>
+<li><strong>משך הזמן הפעיל</strong> וכמות הביקורים לכל דומיין, מקובצים לפי יום ולפי שעה ביום.</li>
+<li><strong>איך הזמן נספר</strong> — כמה מהזמן באתר היה שימוש פעיל, צפייה או האזנה, או לא ודאי. צליל שמתנגן בלשוניות אחרות נרשם רק אם תפעיל את זה.</li>
+<li><strong>מה פועל עכשיו</strong> — האתר שנספר ברגע זה ומתי התחיל, כדי שסגירת הדפדפן לא תאבד אותו; סשן פוקוס פעיל; וכללי החסימה שלך, כולל שינוי שממתין להיכנס לתוקף.</li>
+<li><strong>יומן ביקורים (אופציונלי, כבוי כברירת מחדל)</strong> — אם תפעיל אותו: שעת ההתחלה ואורך כל ביקור באתר. נשאר מקומי, ואפשר למחוק אותו בכל עת.</li>
+<li><strong>היסטוריית סשני פוקוס</strong> — מתי התחיל כל סשן, כמה זמן נמשך והאם הושלם.</li>
+<li><strong>ההגדרות שלך</strong> (יעדים, מגבלות, קטגוריות, ערכת נושא וכו׳).</li>
+<li><strong>הישגים ומזהה מכשיר</strong> — התאריך שבו הושג כל אבן דרך לראשונה, ומזהה אקראי של ההתקנה הזו שנכלל בגיבויים כדי שאפשר יהיה להבחין בין מכשירים בשחזור. אף אחד מהם לא מזהה אותך. שמונת התווים הראשונים שלו הם גם חלק משמות קובצי הגיבוי שנכתבים לשרת WebDAV או לתיקייה מקומית, כדי שכל התקנה תמחק רק את הקבצים שלה. שם הקובץ גלוי שם גם כשהקובץ מוצפן.</li>
+</ul>
+<p>התוסף <strong>אינו</strong> אוסף: היסטוריית גלישה מלאה (URLs), תוכן דפים, כותרות, הקלדות, סיסמאות, מיקום, או כל מזהה אישי.</p>
+<h3 id="היכן-הנתונים-נשמרים">היכן הנתונים נשמרים</h3>
+<p>כל הנתונים נשמרים מקומית בלבד דרך <code>chrome.storage.local</code> בתוך הדפדפן שלך. אין לנו שרת, אין לנו גישה לנתונים שלך, ואיננו מבצעים שום מעקב אנליטי. לתוסף אין קוד חיצוני ולא מתבצעות קריאות רשת לא-רצוניות (גם האייקונים נוצרים מקומית).</p>
+<p>אם תבחר תיקייה במחשב שלך, קבצי גיבוי ודוחות מסכמים ייכתבו אליה; אלה קבצים רגילים שאתה שולט בהם.</p>
+<h3 id="גיבוי-בענן-אופציונלי-ביוזמתך-בלבד">גיבוי בענן (אופציונלי, ביוזמתך בלבד)</h3>
+<p>אם תבחר להפעיל גיבוי, הנתונים יישלחו <strong>אך ורק</strong> ליעד שאתה מגדיר ושולט בו:</p>
+<ol>
+<li><strong>חשבון Google שלך</strong> דרך <code>chrome.storage.sync</code> — מנגנון הסנכרון המובנה של Chrome, המשויך לחשבון שלך. איננו צד בכך.</li>
+<li><strong>שרת מותאם אישית</strong> שכתובתו (HTTPS בלבד) אתה מספק — הנתונים נשלחים לשרת שלך.</li>
+<li><strong>שרת WebDAV</strong> בכתובת HTTPS שאתה מספק — כל גיבוי נשמר שם כקובץ חדש, כך שגיבויים קודמים נשמרים; הנתונים נשלחים לשרת שלך. שם המשתמש והסיסמה נשמרים רק במכשיר הזה ונשלחים רק לשרת הזה לצורך התחברות; הם לעולם אינם חלק מגיבוי.</li>
+</ol>
+<p>ניתן להגדיר <strong>הצפנת AES-256 עם סיסמה</strong>; במצב זה הנתונים מוצפנים במכשיר שלך לפני היציאה, והיעד רואה רק טקסט מוצפן. הסיסמה נשמרת מקומית בלבד ולעולם אינה נשלחת.</p>
+<h3 id="סנכרון-בין-המכשירים-שלך-אופציונלי-כבוי-כברירת-מחדל">סנכרון בין המכשירים שלך (אופציונלי, כבוי כברירת מחדל)</h3>
+<p>אם תחבר את המכשירים שלך, כל אחד כותב את הנתונים שלו למקום שבחרת (שרת WebDAV שלך, תיקייה במחשב ששירות כמו Dropbox או Drive עשוי להעתיק בין מחשבים, או חשבון Google שלך דרך הסנכרון של Chrome) וקורא את מה שהמכשירים האחרים כתבו שם. אנחנו לא מקבלים דבר.</p>
+<ul>
+<li><strong>מה נשלח</strong> — לכל יום, הדומיינים עם הזמן הפעיל ומספר הביקורים, והזמן לפי שעה ביום (בסנכרון של Google רק הימים האחרונים, בלי פירוט שעות לכל אתר); איך הזמן נספר, ואם מופעל רישום האזנה ברקע, האתרים שהשמיעו צליל (שניהם לא דרך Google); התגיות וקטגוריות האתרים, עם השמות, הצבעים והציונים של הקטגוריות והציונים שקבעת לאתרים, כולל מה שהוסר ב-180 הימים האחרונים; שם המכשיר; ומזהי מכשיר אקראיים. מגבלות, תקציבים, שאר ההגדרות, יומן הביקורים, היסטוריית הפוקוס, סיסמאות ואסימונים לא נשלחים.</li>
+<li><strong>הצפנה</strong> — הסנכרון פועל לפי הגדרת הצפנת הגיבוי. בלעדיה, מי שיכול לקרוא את המקום הזה יכול לקרוא את האתרים והזמנים. איתה התוכן מוצפן, אבל שמות הקבצים (עם מזהה מכשיר אקראי והחודש), הגדלים והזמנים נשארים גלויים.</li>
+<li><strong>מה מגיע</strong> — נתונים מהמכשירים האחרים נשמרים גם במחשב הזה, בנפרד מהרישומים שלו, ונכללים בגיבויים לקובץ, לתיקייה, ל-WebDAV ולשרת מותאם (לא בגיבוי של Google Sync).</li>
+<li><strong>הפסקה</strong> — ניתוק מכשיר מוחק את הקבצים שלו מהמקום הזה; נשאר קובץ קטן עם המזהה והשם שלו, שאומר שהוא הפסיק. המכשירים האחרים שומרים את ההיסטוריה שכבר קיבלו עד שתסיר אותה בהם. &quot;מחק את כל הנתונים&quot; מציע למחוק גם את הקבצים האלה. הסרת התוסף אינה מוחקת קבצים שכבר נכתבו שם. החרגת אתר מהמעקב עוצרת רישום חדש; ההיסטוריה הקיימת שלו ממשיכה להסתנכרן.</li>
+</ul>
+<h3 id="שליטה-ומחיקה">שליטה ומחיקה</h3>
+<p>אתה שולט בכל הנתונים: ניתן לייצא (JSON/CSV), לייבא, להגדיר מחיקה אוטומטית של נתונים ישנים, או למחוק את הכל בלחיצה מתוך מסך ההגדרות. הסרת התוסף מוחקת את כל הנתונים המקומיים.</p>
+<h3 id="הרשאות">הרשאות</h3>
+<p><code>storage</code>/<code>unlimitedStorage</code> (שמירה מקומית), <code>tabs</code> (זיהוי דומיין הלשונית הפעילה — ללא גישה לתוכן), <code>idle</code> (השהיית ספירה בחוסר פעילות), <code>alarms</code> (שמירה וגיבוי תקופתיים), <code>notifications</code> (התראות מגבלה וסיכום). לא נדרשת הרשאת host. מי שמגבה לשרת WebDAV או לשרת מותאם משלו יכול לבחור לתת גישה לשרת הזה בלבד: Chrome שואל קודם, הגישה משמשת רק לשליחה ולהורדה של הגיבויים וקובצי הסנכרון בין המכשירים, והיא מוסרת כשמשנים או מוחקים את הכתובת. אין content scripts.</p>
+<h3 id="חנות-chrome-שימוש-מוגבל-limited-use">חנות Chrome: שימוש מוגבל (Limited Use)</h3>
+<p>השימוש במידע שמתקבל מ-Google APIs יעמוד ב<a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">מדיניות נתוני המשתמשים של חנות האינטרנט של Chrome</a>, כולל דרישות השימוש המוגבל (Limited Use).</p>
+<p>הנתונים משמשים רק לתכונות שמתוארות במדיניות הזו. הם לעולם לא נמכרים, לא משמשים לפרסום או להערכת כושר אשראי, ואין לנו אפשרות לקרוא אותם.</p>
+<h3 id="שינויים-וילדים">שינויים וילדים</h3>
+<p>המוצר אינו מיועד לילדים מתחת לגיל 13 ואינו אוסף מהם נתונים ביודעין. עדכונים למדיניות זו יפורסמו בעמוד זה עם תאריך תחילה מעודכן.</p>
+  </main>
+  <footer class="site">
+    <p>TimeTrack — מעקב זמן גלישה ששומר על הפרטיות ושומר הכול אצלכם.</p>
+    <p style="margin-top:6px"><a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> · <a href="https://solvaris-website.pages.dev/he/projects/timetrack/">Solvaris</a></p>
+  </footer>
+</div>
+</body>
+</html>
