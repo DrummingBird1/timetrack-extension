@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/DrummingBird1/timetrack-extension/actions/workflows/test.yml"><img src="https://github.com/DrummingBird1/timetrack-extension/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
   <a href="https://github.com/DrummingBird1/timetrack-extension/releases/latest"><img src="https://img.shields.io/github/v/release/DrummingBird1/timetrack-extension?label=release" alt="Latest release"></a>
-  <a href="https://drummingbird1.github.io/timetrack-extension/"><img src="https://img.shields.io/badge/website-live-6366f1" alt="Website"></a>
+  <a href="https://drummingbird1.github.io/timetrack-extension/he/"><img src="https://img.shields.io/badge/website-live-6366f1" alt="Website"></a>
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 ומקומית ל-Webtime Tracker, עם פילוח מעמיק, יעדים, גיבוי בענן וייצוא נתונים.
 
 **[🧩 הוספה ל-Chrome](https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp)** ·
-**[🌐 אתר התוסף](https://drummingbird1.github.io/timetrack-extension/)** ·
+**[🌐 אתר התוסף](https://drummingbird1.github.io/timetrack-extension/he/)** ·
 **[📋 יומן שינויים](../../CHANGELOG.md)** ·
 **[🔒 מדיניות פרטיות](../PRIVACY.he.md)**
 
