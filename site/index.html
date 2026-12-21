@@ -739,7 +739,9 @@
 </div>
 
 <script>
-  var PAGE_LANG = document.documentElement.getAttribute('data-page-lang') || 'en';
+  var PAGE_LANG = document.documentElement.getAttribute('data-page-lang') === 'he' ? 'he' : 'en';
+  var SHOTS = ['01-overview.jpg', '02-site-detail.jpg', '03-insights.jpg', '04-popup.jpg', '05-time-limit.jpg'];
+  var SHOT_DIRS = { en: 'en/', he: 'he/', ar: 'ar/', ru: 'ru/', es: 'es/', fr: 'fr/' };
   var STR = {
     en: {
       navFeatures: 'Features', navPrivacy: 'Privacy',
@@ -922,9 +924,10 @@
     document.querySelectorAll('.privacy-card').forEach(function (el) {
       el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
     });
-    var base = PAGE_LANG === 'he' ? '../img/' : 'img/';
-    document.querySelectorAll('img[data-shot]').forEach(function (img) {
-      img.src = base + lang + '/' + img.getAttribute('data-shot');
+    // Screenshot addresses come only from these fixed tables, never from text read out of the page.
+    var shotDir = SHOT_DIRS[lang] || SHOT_DIRS.en;
+    document.querySelectorAll('img[data-shot]').forEach(function (img, i) {
+      if (SHOTS[i]) img.src = (PAGE_LANG === 'he' ? '../img/' : 'img/') + shotDir + SHOTS[i];
     });
     document.getElementById('madeByLink').href = lang === 'he' ? 'https://solvaris-website.pages.dev/he/' : 'https://solvaris-website.pages.dev';
     var select = document.getElementById('langSelect');

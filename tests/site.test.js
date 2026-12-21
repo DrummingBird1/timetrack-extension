@@ -21,10 +21,18 @@ before(() => {
   files = buildSite(out);
 });
 
-/** The visible text of a page, with entities decoded and spaces collapsed. */
+/** Applies `re` until the text stops changing, so a removal can't leave a new match behind. */
+function untilStable(value, re, by) {
+  for (let previous = ''; previous !== value;) { previous = value; value = value.replace(re, by); }
+  return value;
+}
+
+/** The visible text of one of our built pages (a test helper, not a sanitizer), entities decoded, spaces collapsed. */
 function text(source) {
-  return source.replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>/g, ' ').replace(/<\/?(?:p|li|ul|ol|h\d|br|div|section|main|header|footer|nav|figure|figcaption|hr)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  let s = untilStable(source, /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ');
+  s = untilStable(s, /<\/?(?:p|li|ul|ol|h\d|br|div|section|main|header|footer|nav|figure|figcaption|hr)\b[^>]*>/gi, ' ');
+  s = untilStable(s, /<[^<>]*>/g, '');
+  return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 }
 
 /** A Markdown file's prose as plain text blocks: headings, paragraphs and list items. */
@@ -142,6 +150,13 @@ test('the site makes no external requests: no remote scripts, styles, fonts, ima
     assert.doesNotMatch(source, /@import|url\(\s*["']?(?:https?:)?\/\//i, `${name} pulls CSS from elsewhere`);
     assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|navigator\.connection|googletagmanager|gtag\(/, `${name} sends requests`);
   }
+});
+
+test('the script swaps screenshots from its own fixed list, which matches the images on the page', () => {
+  const home = page('index.html');
+  const list = JSON.parse(/var SHOTS = (\[[^\]]*\])/.exec(home)[1].replace(/'/g, '"'));
+  assert.deepEqual(list, [...home.matchAll(/data-shot="([^"]+)"/g)].map((m) => m[1]));
+  assert.doesNotMatch(home, /getAttribute\('data-shot'\)/, 'no image address may be built from text read out of the page');
 });
 
 test('the page links to its Solvaris page and the donation pages, and the images are not committed twice', () => {
