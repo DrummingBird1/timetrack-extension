@@ -16,6 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_URL = 'https://drummingbird1.github.io/timetrack-extension/';
 const REPO_BLOB = 'https://github.com/DrummingBird1/timetrack-extension/blob/main/';
 const SHOT_LANGS = ['en', 'he', 'ar', 'ru', 'es', 'fr'];
+export const PROJECT_URL = { en: 'https://solvaris-website.pages.dev/projects/timetrack/', he: 'https://solvaris-website.pages.dev/he/projects/timetrack/' };
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -137,6 +138,7 @@ function homePage(source, lang, STR) {
     page = page.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(UI.he.homeDesc)}"`);
     page = page.replace(/src="img\/en\//g, 'src="../img/he/');
     page = page.replace('<option value="he">', '<option value="he" selected>');
+    page = page.split(`href="${PROJECT_URL.en}"`).join(`href="${PROJECT_URL.he}"`);
     page = page.replace('href="https://solvaris-website.pages.dev" data-t="madeByMore"', 'href="https://solvaris-website.pages.dev/he/" data-t="madeByMore"');
   }
   return page;
@@ -187,7 +189,7 @@ ${body}
   </main>
   <footer class="site">
     <p>${esc(t.footer)}</p>
-    <p style="margin-top:6px"><a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> · <a href="https://solvaris-website.pages.dev/projects/timetrack/">Solvaris</a></p>
+    <p style="margin-top:6px"><a href="https://github.com/DrummingBird1/timetrack-extension">GitHub</a> · <a href="${PROJECT_URL[lang]}">Solvaris</a></p>
   </footer>
 </div>
 </body>

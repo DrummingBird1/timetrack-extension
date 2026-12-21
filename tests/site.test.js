@@ -151,6 +151,14 @@ test('the page links to its Solvaris page and the donation pages, and the images
     'https://chromewebstore.google.com/detail/icdbdpbaikdclkmichehckncihdgaofp']) {
     assert.ok(home.includes(`href="${url}"`), `the home page has no link to ${url}`);
   }
+  const he = 'https://solvaris-website.pages.dev/he/projects/timetrack/';
+  for (const name of ['he/index.html', 'he/privacy.html', 'he/changelog.html']) {
+    assert.ok(page(name).includes(`href="${he}"`), `${name} does not link to the Hebrew Solvaris page`);
+    assert.ok(!page(name).includes('href="https://solvaris-website.pages.dev/projects/timetrack/"'), `${name} links to the English Solvaris page`);
+  }
+  for (const name of ['privacy.html', 'changelog.html']) {
+    assert.ok(page(name).includes('href="https://solvaris-website.pages.dev/projects/timetrack/"'), `${name} does not link to the Solvaris page`);
+  }
   const committed = fs.readdirSync(path.join(ROOT, 'site'), { recursive: true }).map(String);
   assert.deepEqual(committed.filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), [], 'images belong in store-assets/, copied at build time');
 });
