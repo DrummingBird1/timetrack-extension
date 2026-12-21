@@ -9,6 +9,7 @@
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.mjs\"",
     "fixture": "node scripts/fixture.mjs",
     "build:firefox": "node scripts/build-firefox.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

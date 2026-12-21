@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); this project use
 
 ## [Unreleased]
 
+### Added
+
+- The website has a Hebrew version (`he/`), its own privacy-policy and changelog pages built from the documents,
+  real screenshots in every language, and links to the Solvaris page and to donations. It is built from `main`
+  by the Pages workflow; the addresses the store listings use are unchanged.
+
 ### Changed
 
 - Repository layout (for contributors; the extension is unchanged): the dev tooling moved from `dist/` to `dev/`,

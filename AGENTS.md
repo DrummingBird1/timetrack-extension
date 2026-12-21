@@ -52,7 +52,7 @@ it), the agent files (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.local.md`), `package.js
   description per language; the English one is generated from `STORE_LISTING.md`, the other five are edited by hand).
 - **`docs/`** — every other document: `PRIVACY.md` (English, primary) and `PRIVACY.he.md`, `BROWSER_SUPPORT.md`
   (Edge/Firefox notes), `CONTRIBUTING.md`, `ROADMAP.md`, `SECURITY.md`, and the translated READMEs in `docs/readme/`.
-- **`site/`** — the marketing website source, deployed to the `gh-pages` branch (see below).
+- **`site/`** — the website's home page source; `scripts/build-site.mjs` builds the whole site from it (see below).
 - **`scripts/`** — the build scripts (`build.ps1`, `build-firefox.mjs`, `make-release-banner.mjs`) and the generators
   and checks (see the file map). Nothing here ships inside the extension.
 - **`tests/`** — every test: unit and integration (`*.test.js`, `helpers/`), real-browser (`e2e/`), the typecheck's
@@ -72,10 +72,16 @@ Paths below are relative to `extension/`.
 
 ## Marketing site (GitHub Pages)
 
-`site/index.html` is the source of truth for the public site at
-`https://drummingbird1.github.io/timetrack-extension/` — a single self-contained
-file (inline CSS/SVG/JS, no external requests, no build step), matching the
-extension's own no-dependency ethos. It has a runtime language switcher (a
+`site/index.html` is the source of the home page of the public site at
+`https://drummingbird1.github.io/timetrack-extension/` — a self-contained file (inline CSS/SVG/JS, no external
+requests), matching the extension's own no-dependency ethos. `node scripts/build-site.mjs` (`pnpm build:site`,
+into `.artifacts/site/`) builds the site from it: English at the root and Hebrew in `he/` (right to left, its text
+already in Hebrew), `privacy.html` from `docs/PRIVACY.md` and `he/privacy.html` from `PRIVACY.he.md`,
+`changelog.html` from `CHANGELOG.md` (released versions only), and the screenshots copied from
+`store-assets/screenshots/<lang>/` into `img/` at build time (never committed twice). The store listings link to
+the root and to `#privacy` on it, so the home page keeps its six-language privacy section with that id;
+`site.test.js` checks those addresses, every link, the two policies and the changelog against their sources,
+and that no page loads anything remote (no analytics, fonts or CDNs). It has a runtime language switcher (a
 `STR` dict + `data-t` attributes, `localStorage`-persisted) covering the same
 six languages as the extension itself (he/en/ar/ru/es/fr) — deliberately a
 separate, much smaller pattern from `extension/src/lib/i18n.js` (the site isn't
@@ -87,9 +93,8 @@ in sync (across **all six languages**) when the policy changes. Any change to wh
 data is stored or where it can go (e.g. the optional session log, the focus
 history) **must** update the policy, the six site cards and `STORE_LISTING.md`'s
 data disclosures together; `docs.test.js` guards the parts it can.
-**Deploying:** `.github/workflows/pages.yml` copies `site/*` (including
-`.nojekyll`) to the `gh-pages` branch whenever that folder changes on `main`
-(or via "Run workflow"). First run (the 1.5.0 merge) succeeded and the live site matched
+**Deploying:** `.github/workflows/pages.yml` runs the site and docs tests, builds the site and publishes it to
+the `gh-pages` branch whenever its sources change on `main` (or via "Run workflow"). First run (the 1.5.0 merge) succeeded and the live site matched
 `site/index.html` byte for byte; the old manual fallback — copy the files to
 the `gh-pages` root and push — should not be needed.
 
@@ -430,6 +435,7 @@ IPv4/IPv6 addresses and single-label hosts (`localhost`) are never grouped.
 | `package.json` | Dev-only (scripts + devDependencies, `"type":"module"`); the extension has no deps/build. |
 | `scripts/build-firefox.mjs`, `scripts/firefox-strings.json` | The Firefox package: manifest rewrite and reworded strings (`firefox.test.js`). See `docs/BROWSER_SUPPORT.md` and `FIREFOX_LISTING.md`. |
 | `scripts/build.ps1` | Builds `timetrack-v<version>.zip` from `extension/` into `dist/chrome/` and `dist/edge/` (store uploads) and moves earlier versions' zips to `archive/<version>/<browser>/`. |
+| `scripts/build-site.mjs` | Builds the website (en at the root, he in `he/`, privacy and changelog pages) into `.artifacts/site/`; `site.test.js`. |
 | `scripts/make-release-banner.mjs` | Generates a themed per-version GitHub Release banner SVG — see "READMEs and release banners". |
 | `docs/PRIVACY.md` / `PRIVACY.he.md` / `docs/BROWSER_SUPPORT.md` / `store-assets/STORE_LISTING.md` | Privacy policy (English primary, Hebrew in its own file), Chrome Web Store submission pack (English; other languages in `listing-text/description-<lang>.txt`), Edge/Firefox notes. |
 | `icons/*` | Generated gradient clock icons (16/32/48/128). |
