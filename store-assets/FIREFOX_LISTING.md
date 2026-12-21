@@ -7,7 +7,7 @@ language; the Chrome ones in `listing-text/` name folders and Google sync, so do
 
 - **Add-on ID:** `timetrack@drummingbird1.github.io`
 - **Compatibility:** Firefox 140 or later, desktop only (leave Android off).
-- **Homepage:** https://solvaris-website.pages.dev/projects/timetrack/
+- **Homepage:** https://drummingbird1.github.io/timetrack-extension/ (Hebrew locale: https://drummingbird1.github.io/timetrack-extension/he/)
 - **Support website:** https://github.com/DrummingBird1/timetrack-extension/issues
 - **Privacy policy:** AMO asks for the text itself; use the section below.
 

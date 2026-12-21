@@ -22,11 +22,12 @@ confirmed [live in the Store](https://chromewebstore.google.com/detail/icdbdpbai
   detailed description (below). Screenshots can be localized per language too:
   `screenshots/he/*` for Hebrew, `screenshots/en/*` for the others.
 - **Publisher:** Solvaris.
-- **Form fields** (the same addresses are in the Links block of every description):
+- **Form fields** (support and privacy are also in the Links block of every description; the Website field is the
+  extension's own site, while the descriptions link to its Solvaris page):
 
   | Field | Chrome Web Store | Edge Add-ons | Firefox (AMO) | Address |
   |-------|------------------|--------------|---------------|---------|
-  | Website | Store listing → Homepage URL | Properties → Website URL | Homepage | https://solvaris-website.pages.dev/projects/timetrack/ |
+  | Website | Store listing → Homepage URL | Properties → Website URL | Homepage | https://drummingbird1.github.io/timetrack-extension/ (a Hebrew form or locale: https://drummingbird1.github.io/timetrack-extension/he/) |
   | Support | Store listing → Support URL | Properties → Support contact | Support website | https://github.com/DrummingBird1/timetrack-extension/issues |
   | Privacy policy | Privacy → Privacy policy URL | Properties → Privacy policy URL | Privacy policy (the text, see `FIREFOX_LISTING.md`) | https://drummingbird1.github.io/timetrack-extension/#privacy |
 
