@@ -27,7 +27,28 @@
 
 > Все данные хранятся **локально** на вашем устройстве. Ничего никуда не отправляется, пока вы не включите резервное копирование или синхронизацию между своими компьютерами в место, которое контролируете.
 
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="Обзор недели"></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/ru/02-site-detail.jpg" width="49%" alt="Подробности одного сайта">
+  <img src="../../store-assets/screenshots/ru/03-insights.jpg" width="49%" alt="Наблюдения: когда вы в сети">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/ru/04-popup.jpg" width="49%" alt="Всплывающее окно">
+  <img src="../../store-assets/screenshots/ru/05-time-limit.jpg" width="49%" alt="Когда время вышло">
+</p>
+
 ## ✨ Возможности
+
+- **Видно, куда уходит время** на каждом сайте: по часам, по дням и за год.
+- **Сеансы концентрации**, которые блокируют отвлекающие сайты, с перерывами.
+- **Лимиты и цели**, которые предупреждают или закрывают сайт до сброса.
+- **Ежедневная оценка концентрации** по категориям, которые можно менять.
+- **Синхронизация и зашифрованная резервная копия** в месте, которым управляете вы. Обе функции выключены, пока вы их не включите.
+- **Конфиденциально:** без аккаунта, все данные остаются на вашем устройстве.
+
+<details>
+<summary><b>Все возможности</b></summary>
 
 - **Умное автоматическое отслеживание** — учитывается сайт перед вами, пока вы им пользуетесь, а также пока вы смотрите или слушаете, ничего не нажимая. Заблокированный экран, спящий компьютер и окно позади других не учитываются, а каждая сумма показывает, из чего она сложилась: активность, просмотр или «неясно».
 - **Современный дизайн** — тёмная/светлая/автоматическая темы, полная поддержка RTL, плавные графики собственной разработки.
@@ -63,6 +84,8 @@
 - **Собственные категории** — добавляйте категории с названием, цветом и оценкой, меняйте оценку любой категории или сайта и одним нажатием распределяйте сайты, у которых ещё нет категории.
 - **Год на одном экране** — диапазоны «год» и «всё время» по месяцам, карта последних 12 месяцев и удаление истории одного сайта с возможностью отмены.
 - **Импорт из других трекеров** — читает распространённые файлы истории JSON и CSV и показывает их содержимое до добавления.
+
+</details>
 
 ## 🚀 Установка
 
@@ -136,4 +159,29 @@ archive/                 ← superseded assets (old images/build versions)
 
 Обязательных разрешений `host` нет, как и доступа к содержимому страниц: только доменное имя. Доступ к вашему серверу WebDAV или резервного копирования необязателен: Chrome спрашивает, только когда вы нажимаете соответствующую кнопку. Он используется только для резервных копий и синхронизации устройств.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center">
+  <b>Создано Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/ru/projects/timetrack/">Страница проекта</a> · <a href="https://solvaris-website.pages.dev/ru/">Другие приложения, игры и расширения</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center">
+  Проект бесплатный. Если он вам полезен, можно поддержать разработку:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

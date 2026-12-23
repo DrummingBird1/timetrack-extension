@@ -27,7 +27,28 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 
 > Toutes les données sont stockées **localement** sur votre appareil. Rien n'est envoyé nulle part, sauf si vous activez une sauvegarde, ou la synchronisation entre vos ordinateurs, vers un endroit que vous contrôlez.
 
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="La vue d’ensemble d’une semaine"></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/fr/02-site-detail.jpg" width="49%" alt="Le détail d’un site">
+  <img src="../../store-assets/screenshots/fr/03-insights.jpg" width="49%" alt="Analyses : quand vous naviguez">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/fr/04-popup.jpg" width="49%" alt="La fenêtre de l’extension">
+  <img src="../../store-assets/screenshots/fr/05-time-limit.jpg" width="49%" alt="Quand le temps est écoulé">
+</p>
+
 ## ✨ Fonctionnalités
+
+- **Voyez où passe votre temps** sur chaque site : par heure, par jour et sur une année.
+- **Des sessions de concentration** qui bloquent les sites distrayants, avec des pauses.
+- **Des limites et des objectifs** qui préviennent, ou ferment le site jusqu’à la remise à zéro.
+- **Un score de concentration quotidien** selon des catégories que vous pouvez modifier.
+- **Synchronisation et sauvegarde chiffrée** vers un endroit que vous contrôlez. Les deux sont désactivées tant que vous ne les activez pas.
+- **Privé :** sans compte, et toutes les données restent sur votre appareil.
+
+<details>
+<summary><b>Toutes les fonctionnalités</b></summary>
 
 - **Suivi intelligent et automatique** — compte le site devant vous pendant que vous l'utilisez, et aussi pendant que vous regardez ou écoutez sans rien toucher. Un écran verrouillé, un ordinateur en veille et une fenêtre derrière d'autres ne comptent pas, et chaque total montre comment il a été compté : actif, visionnage ou incertain.
 - **Design moderne** — thèmes sombre/clair/automatique, prise en charge complète du RTL, graphiques fluides conçus sur mesure.
@@ -63,6 +84,8 @@ Une extension Chrome moderne qui mesure le temps actif que vous passez sur chaqu
 - **Vos propres catégories** — ajoutez des catégories avec nom, couleur et score, modifiez le score de toute catégorie ou de tout site, et classez en un clic les sites encore sans catégorie.
 - **Une année en un coup d'œil** — plages d'un an et de tout l'historique par mois, carte des 12 derniers mois et suppression de l'historique d'un seul site, avec annulation.
 - **Import depuis d'autres outils de suivi** — lit les exports d'historique courants en JSON et CSV et montre le contenu du fichier avant tout ajout.
+
+</details>
 
 ## 🚀 Installation
 
@@ -136,4 +159,29 @@ archive/                 ← superseded assets (old images/build versions)
 
 Aucune permission `host` n'est exigée, et il n'y a aucun accès au contenu des pages : uniquement le nom de domaine. L'accès à votre serveur WebDAV ou de sauvegarde est facultatif : Chrome ne le demande que lorsque vous appuyez sur son bouton. Il ne sert qu'aux sauvegardes et à la synchronisation.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center">
+  <b>Créé par Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/fr/projects/timetrack/">Page du projet</a> · <a href="https://solvaris-website.pages.dev/fr/">Plus d’applications, de jeux et d’extensions</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center">
+  Ce projet est gratuit. S’il vous est utile, vous pouvez soutenir son développement :
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

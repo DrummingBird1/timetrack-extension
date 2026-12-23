@@ -35,7 +35,28 @@ analytics, goals, cloud backup, and data export.
 
 🗺 **Planned work: see [ROADMAP.md](docs/ROADMAP.md).**
 
+<p align="center"><img src="docs/images/demo.webp" width="800" alt="The overview of a week"></p>
+
+<p align="center">
+  <img src="store-assets/screenshots/en/02-site-detail.jpg" width="49%" alt="The details of one site">
+  <img src="store-assets/screenshots/en/03-insights.jpg" width="49%" alt="Insights: when you browse">
+</p>
+<p align="center">
+  <img src="store-assets/screenshots/en/04-popup.jpg" width="49%" alt="The popup">
+  <img src="store-assets/screenshots/en/05-time-limit.jpg" width="49%" alt="When the time is up">
+</p>
+
 ## ✨ Features
+
+- **See where your time goes**, for every site: by hour, by day and over a year.
+- **Focus sessions** that block distracting sites, with breaks.
+- **Limits and goals** that warn you, or close the site until it resets.
+- **A daily focus score** from categories that you can change.
+- **Sync and encrypted backup** to a place you control. Both are off until you turn them on.
+- **Private:** no account, and all data stays on your device.
+
+<details>
+<summary><b>Every feature</b></summary>
 
 - **Smart, automatic tracking** — counts the site in front of you while you use it,
   and also while you watch or listen without touching anything. A locked screen,
@@ -102,6 +123,8 @@ analytics, goals, cloud backup, and data export.
 - **Categories of your own** — add categories with a name, colour and score, change the score of any category or site, and sort the sites that have no category yet with one click.
 - **A year at a glance** — year and all-time ranges drawn by month, a map of the last 12 months, and deleting one site's history, with Undo.
 - **Import from other trackers** — reads common JSON and CSV history exports and shows what is in the file before anything is added.
+
+</details>
 
 ## 🚀 Installation
 
@@ -182,4 +205,29 @@ archive/                 ← superseded assets (old images/build versions)
 
 No required `host` permission, and no access to page content, only the domain name. Access to your own WebDAV or backup server is optional: Chrome asks only when you press the button for it. It is used for your backups and device sync only.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center">
+  <b>Made by Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/projects/timetrack/">Project page</a> · <a href="https://solvaris-website.pages.dev/">More apps, games and extensions</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center">
+  This project is free. If it helps you, you can support its development:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

@@ -34,7 +34,28 @@
 > כל הנתונים נשמרים **מקומית** במחשב שלכם. שום דבר לא נשלח לאף מקום אלא אם
 > תפעילו גיבוי, או סנכרון בין המחשבים שלכם, למקום שבשליטתכם.
 
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="מבט על שבוע"></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/he/02-site-detail.jpg" width="49%" alt="הפרטים של אתר אחד">
+  <img src="../../store-assets/screenshots/he/03-insights.jpg" width="49%" alt="תובנות: מתי גולשים">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/he/04-popup.jpg" width="49%" alt="החלון הקופץ">
+  <img src="../../store-assets/screenshots/he/05-time-limit.jpg" width="49%" alt="כשהזמן נגמר">
+</p>
+
 ## ✨ תכונות
+
+- **רואים לאן הולך הזמן**, לכל אתר: לפי שעה, לפי יום ולאורך שנה.
+- **סבבי ריכוז** שחוסמים אתרים מסיחים, עם הפסקות.
+- **מגבלות ויעדים** שמזהירים, או סוגרים את האתר עד האיפוס.
+- **ציון ריכוז יומי** לפי קטגוריות שאפשר לשנות.
+- **סנכרון וגיבוי מוצפן** למקום שבשליטתכם. שניהם כבויים עד שמפעילים אותם.
+- **פרטי:** בלי הרשמה, וכל הנתונים נשארים במכשיר.
+
+<details>
+<summary><b>כל התכונות</b></summary>
 
 - **מעקב אוטומטי וחכם** — סופר את האתר שמולכם בזמן שאתם משתמשים בו, וגם כשאתם צופים
   או מאזינים בלי לגעת בכלום. מסך נעול, מחשב ישן וחלון שמאחורי חלונות אחרים לא נספרים,
@@ -86,6 +107,8 @@
 - **קטגוריות משלכם** — אפשר להוסיף קטגוריה עם שם, צבע וציון, לשנות ציון של כל קטגוריה או אתר, ולסווג בלחיצה אתרים שעוד אין להם קטגוריה.
 - **שנה במבט אחד** — טווח של שנה ושל כל הזמן לפי חודשים, מפה של 12 החודשים האחרונים, ומחיקת ההיסטוריה של אתר אחד עם אפשרות ביטול.
 - **ייבוא מכלי מעקב אחרים** — קורא קובצי היסטוריה נפוצים ב-JSON וב-CSV, ומראה מה יש בקובץ לפני שמשהו נוסף.
+
+</details>
 
 ## 🚀 התקנה
 
@@ -162,6 +185,31 @@ archive/                 ← נכסים ישנים שהוחלפו (תמונות/
 
 אין הרשאת `host` נדרשת ואין גישה לתוכן הדפים, רק לכתובת הדומיין. גישה לשרת WebDAV או לשרת גיבוי משלכם היא אופציונלית: Chrome שואל רק כשלוחצים על הכפתור שלה. היא משמשת לגיבויים ולסנכרון בלבד.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
-
 </div>
+
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center" dir="rtl">
+  <b>נוצר על ידי Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/he/projects/timetrack/">דף הפרויקט</a> · <a href="https://solvaris-website.pages.dev/he/">עוד אפליקציות, משחקים ותוספים</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center" dir="rtl">
+  הפרויקט חינמי. אם הוא עוזר לכם, אפשר לתמוך בפיתוח שלו:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->
