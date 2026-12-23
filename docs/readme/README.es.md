@@ -27,7 +27,28 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 
 > Todos los datos se almacenan **localmente** en su dispositivo. No se envía nada a ningún lugar a menos que active una copia de seguridad, o la sincronización entre sus ordenadores, hacia un lugar que usted controle.
 
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="El resumen de una semana"></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/es/02-site-detail.jpg" width="49%" alt="Los detalles de un sitio">
+  <img src="../../store-assets/screenshots/es/03-insights.jpg" width="49%" alt="Análisis: cuándo navegas">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/es/04-popup.jpg" width="49%" alt="La ventana emergente">
+  <img src="../../store-assets/screenshots/es/05-time-limit.jpg" width="49%" alt="Cuando se acaba el tiempo">
+</p>
+
 ## ✨ Funciones
+
+- **Mira en qué se va tu tiempo** en cada sitio: por hora, por día y a lo largo de un año.
+- **Sesiones de concentración** que bloquean los sitios que distraen, con descansos.
+- **Límites y objetivos** que avisan, o cierran el sitio hasta que se reinician.
+- **Una puntuación diaria de concentración** según categorías que puedes cambiar.
+- **Sincronización y copia cifrada** en un lugar que controlas tú. Ambas están desactivadas hasta que las activas.
+- **Privado:** sin cuenta, y todos los datos se quedan en tu dispositivo.
+
+<details>
+<summary><b>Todas las funciones</b></summary>
 
 - **Seguimiento inteligente y automático** — cuenta el sitio que tienes delante mientras lo usas, y también mientras ves o escuchas algo sin tocar nada. No cuentan la pantalla bloqueada, el equipo en reposo ni una ventana detrás de otras, y cada total muestra cómo se contó: activo, viendo o dudoso.
 - **Diseño moderno** — temas oscuro/claro/automático, soporte completo para RTL y gráficos fluidos hechos a mano.
@@ -63,6 +84,8 @@ Una extensión moderna para Chrome que mide cuánto tiempo activo dedica a cada 
 - **Categorías propias** — añade categorías con nombre, color y puntuación, cambia la puntuación de cualquier categoría o sitio y clasifica con un clic los sitios que aún no tienen categoría.
 - **Un año de un vistazo** — rangos de un año y de todo el historial por meses, un mapa de los últimos 12 meses y borrado del historial de un solo sitio, con opción de deshacer.
 - **Importación desde otros rastreadores** — lee exportaciones de historial habituales en JSON y CSV y muestra qué contiene el archivo antes de añadir nada.
+
+</details>
 
 ## 🚀 Instalación
 
@@ -136,4 +159,29 @@ archive/                 ← recursos obsoletos (imágenes/versiones de compilac
 
 No se exige ningún permiso de `host` ni hay acceso al contenido de las páginas: solo el nombre de dominio. El acceso a tu propio servidor WebDAV o de copias es opcional: Chrome solo pregunta cuando pulsas su botón. Se usa solo para las copias y la sincronización.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center">
+  <b>Hecho por Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/es/projects/timetrack/">Página del proyecto</a> · <a href="https://solvaris-website.pages.dev/es/">Más aplicaciones, juegos y extensiones</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center">
+  Este proyecto es gratuito. Si te resulta útil, puedes apoyar su desarrollo:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

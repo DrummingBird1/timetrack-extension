@@ -29,7 +29,28 @@
 
 > تُخزَّن جميع البيانات **محليًا** على جهازك. لا يُرسَل أي شيء إلى أي مكان ما لم تُفعّل نسخًا احتياطيًا، أو مزامنة بين حواسيبك، إلى مكان تتحكم به.
 
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="نظرة على أسبوع"></p>
+
+<p align="center">
+  <img src="../../store-assets/screenshots/ar/02-site-detail.jpg" width="49%" alt="تفاصيل موقع واحد">
+  <img src="../../store-assets/screenshots/ar/03-insights.jpg" width="49%" alt="رؤى: متى تتصفح">
+</p>
+<p align="center">
+  <img src="../../store-assets/screenshots/ar/04-popup.jpg" width="49%" alt="النافذة المنبثقة">
+  <img src="../../store-assets/screenshots/ar/05-time-limit.jpg" width="49%" alt="عندما ينتهي الوقت">
+</p>
+
 ## ✨ الميزات
+
+- **اعرف أين يذهب وقتك** في كل موقع: بالساعة وباليوم وعلى مدار السنة.
+- **جلسات تركيز** تحجب المواقع المشتتة، مع فترات راحة.
+- **حدود وأهداف** تنبّهك، أو تغلق الموقع حتى إعادة الضبط.
+- **درجة تركيز يومية** بحسب فئات يمكنك تعديلها.
+- **مزامنة ونسخ احتياطي مشفّر** إلى مكان تتحكم فيه أنت. كلاهما متوقف حتى تشغّله.
+- **خصوصية:** بلا حساب، وتبقى كل البيانات على جهازك.
+
+<details>
+<summary><b>كل الميزات</b></summary>
 
 - **تتبع ذكي وتلقائي** — يحسب الموقع الذي أمامك أثناء استخدامه، وكذلك أثناء المشاهدة أو الاستماع دون لمس أي شيء. لا تُحتسب الشاشة المقفلة ولا الحاسوب النائم ولا النافذة خلف نوافذ أخرى، ويوضح كل مجموع كيف احتُسب: نشط أو مشاهدة أو غير مؤكد.
 - **تصميم عصري** — مظاهر داكن/فاتح/تلقائي، دعم كامل للكتابة من اليمين إلى اليسار (RTL)، ورسوم بيانية سلسة مصمَّمة يدويًا.
@@ -65,6 +86,8 @@
 - **تصنيفاتك الخاصة** — أضف تصنيفات باسم ولون ودرجة، وغيّر درجة أي تصنيف أو موقع، وصنّف بنقرة المواقع التي لا تصنيف لها بعد.
 - **سنة في لمحة** — نطاقا السنة وكل الوقت حسب الأشهر، وخريطة لآخر 12 شهرًا، وحذف سجل موقع واحد مع إمكانية التراجع.
 - **الاستيراد من أدوات تتبع أخرى** — يقرأ ملفات السجل الشائعة بصيغتي JSON وCSV ويعرض محتوى الملف قبل إضافة أي شيء.
+
+</details>
 
 ## 🚀 التثبيت
 
@@ -140,4 +163,29 @@ archive/                 ← superseded assets (old images/build versions)
 
 </div>
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center" dir="rtl">
+  <b>من تطوير Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/ar/projects/timetrack/">صفحة المشروع</a> · <a href="https://solvaris-website.pages.dev/ar/">المزيد من التطبيقات والألعاب والإضافات</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center" dir="rtl">
+  هذا المشروع مجاني. إذا أفادك، يمكنك دعم تطويره:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->
